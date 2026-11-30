@@ -171,3 +171,13 @@
 {"waktu": "2026-11-24T19:30:00-05:00", "mata_uang": "AUD", "nama": "Trimmed Mean CPI m/m", "dampak": "tinggi", "konsensus": "0.3%", "sebelumnya": "0.3%", "aktual": null, "dicatat_utc": "2026-11-23 10:24"}
 {"waktu": "2026-11-25T08:30:00-05:00", "mata_uang": "USD", "nama": "Core PCE Price Index m/m", "dampak": "tinggi", "konsensus": "0.3%", "sebelumnya": "0.3%", "aktual": null, "dicatat_utc": "2026-11-23 10:24"}
 {"waktu": "2026-11-25T08:30:00-05:00", "mata_uang": "USD", "nama": "Prelim GDP q/q", "dampak": "tinggi", "konsensus": "3.5%", "sebelumnya": "3.4%", "aktual": null, "dicatat_utc": "2026-11-23 10:24"}
+{"waktu": "2026-11-29T20:05:00-05:00", "mata_uang": "JPY", "nama": "BOJ Gov Ueda Speaks", "dampak": "tinggi", "konsensus": null, "sebelumnya": null, "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
+{"waktu": "2026-11-30T08:30:00-05:00", "mata_uang": "CAD", "nama": "GDP m/m", "dampak": "tinggi", "konsensus": "-0.1%", "sebelumnya": "0.0%", "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
+{"waktu": "2026-12-01T03:15:00-05:00", "mata_uang": "AUD", "nama": "RBA Gov Bullock Speaks", "dampak": "tinggi", "konsensus": null, "sebelumnya": null, "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
+{"waktu": "2026-12-01T19:30:00-05:00", "mata_uang": "AUD", "nama": "GDP q/q", "dampak": "tinggi", "konsensus": "0.5%", "sebelumnya": "0.4%", "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
+{"waktu": "2026-12-02T02:30:00-05:00", "mata_uang": "CHF", "nama": "CPI m/m", "dampak": "tinggi", "konsensus": "-0.3%", "sebelumnya": "0.2%", "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
+{"waktu": "2026-12-04T08:30:00-05:00", "mata_uang": "USD", "nama": "Average Hourly Earnings m/m", "dampak": "tinggi", "konsensus": "0.3%", "sebelumnya": "0.4%", "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
+{"waktu": "2026-12-04T08:30:00-05:00", "mata_uang": "CAD", "nama": "Employment Change", "dampak": "tinggi", "konsensus": "20.3K", "sebelumnya": "-4.7K", "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
+{"waktu": "2026-12-04T08:30:00-05:00", "mata_uang": "USD", "nama": "Non-Farm Employment Change", "dampak": "tinggi", "konsensus": "92K", "sebelumnya": "165K", "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
+{"waktu": "2026-12-04T08:30:00-05:00", "mata_uang": "CAD", "nama": "Unemployment Rate", "dampak": "tinggi", "konsensus": "6.7%", "sebelumnya": "6.7%", "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
+{"waktu": "2026-12-04T08:30:00-05:00", "mata_uang": "USD", "nama": "Unemployment Rate", "dampak": "tinggi", "konsensus": "4.1%", "sebelumnya": "4.1%", "aktual": null, "dicatat_utc": "2026-11-30 11:10"}
