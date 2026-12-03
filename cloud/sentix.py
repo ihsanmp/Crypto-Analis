@@ -11,6 +11,12 @@ diturunkan dari GEOMETRI grafik itu sendiri (garis nol dan label sumbu), tanpa O
 Divalidasi terhadap angka resmi di legenda: digitasi titik terakhir 0,315 vs legenda
 0,324 pada grafik 5 Sep 2026 — selisih 0,009, kurang dari satu piksel.
 
+DESAIN BARU (±Des 2026): warna, zona, dan sumbu berubah; label waktu hanya teks bulan
+berjarak tak seragam. Skala nilai dari garis nol + garis bantu tiap 0,2 (dicek silang:
+zona merah mulai di 0,6, garis bawah -0,4). Sumbu WAKTU ditanggali dengan mencocokkan garis
+harga BTC (abu) di grafik ke harga BTC asli — korelasi 0,994, rentang 3 Des 2024 s/d
+29 Nov 2026. Validasi: titik terakhir -0,152 vs label resmi -0,15 (3 Des 2026).
+
 APA INDIKATOR INI, DAN APA YANG BUKAN:
   - Ekspektasi investor untuk SATU BULAN ke depan, disurvei MINGGUAN. Rentangnya kira-kira
     -0,4 sampai +0,6 pada grafik ini.
@@ -54,6 +60,16 @@ UMUR_BASI_HARI = 9
 # Ambang zona ekstrem, dibaca dari arsiran zona pada grafik resminya.
 AMBANG_OPTIMIS = 0.30
 AMBANG_PESIMIS = -0.30
+
+
+# Desain grafik BARU (±Des 2026): garis biru terang, zona optimis merah muda di atas, garis
+# nol navy tebal, garis bantu putus-putus tiap 0,2, sumbu kanan 0,6 .. -0,4. Label waktu
+# hanya teks bulan berjarak tak seragam — tanpa tanda kuartal seperti desain lama.
+WARNA_GARIS_2 = (64, 140, 255)
+WARNA_ZONA_MERAH_2 = (249, 217, 211)
+WARNA_GRID_2 = (219, 227, 238)
+WARNA_BTC_2 = (122, 136, 156)  # garis harga BTC (abu) — dipakai menanggali sumbu waktu
+LANGKAH_GRID_2 = 0.2          # dicek silang: tepi atas zona merah = 0,6; garis bawah = -0,4
 
 
 class GagalKalibrasi(Exception):
@@ -240,14 +256,153 @@ def x_ke_tanggal(x, tanda, tgl_tanda):
     return d0 + timedelta(days=(x - x0) / (x1 - x0) * (d1 - d0).days)
 
 
-def digitasi(path, tgl_grafik):
-    """Urai grafik jadi deret mingguan [(tanggal, nilai)]. Raise GagalKalibrasi."""
+def _desain_baru(px, W, H):
+    y = H // 4
+    return sum(1 for x in range(W) if _dekat(px[x, y], WARNA_ZONA_MERAH_2, 6)) > W // 3
+
+
+def kalibrasi_2(px, W, H):
+    """Skala desain baru dari GEOMETRI: garis nol + garis bantu, dicek silang dua jangkar."""
+    baris_merah = [y for y in range(H)
+                   if sum(1 for x in range(0, W, 2) if _dekat(px[x, y], WARNA_ZONA_MERAH_2, 6))
+                   > W // 6]
+    if not baris_merah:
+        raise GagalKalibrasi("zona merah (desain baru) tidak ditemukan — tata letak berubah")
+    atas = baris_merah[0]
+    xs = [x for x in range(W) if _dekat(px[x, atas + 3], WARNA_ZONA_MERAH_2, 6)]
+    kiri, kanan = min(xs), max(xs)
+    lebar = kanan - kiri
+
+    gelap = [y for y in range(atas, H) if sum(1 for x in range(kiri, kanan, 2)
+                                             if sum(px[x, y]) < 200) > 0.8 * lebar / 2]
+    if not gelap:
+        raise GagalKalibrasi("garis nol tidak utuh")
+    nol = sum(gelap) / len(gelap)
+
+    grid = [y for y in range(atas, H) if sum(1 for x in range(kiri, kanan, 2)
+                                            if _dekat(px[x, y], WARNA_GRID_2, 8)) > 0.25 * lebar / 2]
+    garis = [sum(k) / len(k) for k in _kelompok(grid)]
+    if len(garis) < 2:
+        raise GagalKalibrasi(f"garis bantu cuma {len(garis)}")
+    jarak = sorted(abs(g - nol) for g in garis)
+    langkah = jarak[0]
+    if langkah < 20:
+        raise GagalKalibrasi("garis bantu terlalu rapat — bukan grid")
+    for g in garis:
+        k = abs(g - nol) / langkah
+        if abs(k - round(k)) > 0.05:
+            raise GagalKalibrasi("garis bantu tidak berjarak rata dari garis nol")
+    ppu = langkah / LANGKAH_GRID_2
+    bawah = max(garis)
+    # Dua jangkar independen untuk asumsi "grid tiap 0,2": zona merah mulai di 0,6 dan
+    # garis bawah sumbu di -0,4. Salah satunya meleset = skala/desain berubah -> tolak.
+    if abs((nol - atas) / ppu - 0.6) > 0.02:
+        raise GagalKalibrasi(f"tepi atas zona merah {((nol - atas) / ppu):.3f}, harusnya 0,6")
+    if abs((bawah - nol) / ppu - 0.4) > 0.02:
+        raise GagalKalibrasi(f"garis bawah {(-(bawah - nol) / ppu):.3f}, harusnya -0,4")
+    return {"kiri": kiri, "kanan": kanan, "atas": atas, "bawah": bawah, "nol": nol,
+            "px_per_satuan": ppu, "desain": 2}
+
+
+def _garis(px, kal, warna, tol):
+    """Pusat vertikal garis berwarna `warna` per kolom plot, kolom kosong diinterpolasi."""
+    xs, pusat = [], []
+    for x in range(kal["kiri"] + 1, kal["kanan"]):
+        ys = [y for y in range(kal["atas"], int(round(kal["bawah"])) + 1)
+              if _dekat(px[x, y], warna, tol)]
+        if ys:
+            # Pusat potongan TERPANJANG, bukan rata-rata semua piksel: titik akhir digambar
+            # sebagai bulatan besar, dan rata-rata kolom itu tertarik ke ekor garis yang
+            # masuk ke bulatan (-0,168 vs label resmi -0,15, cek 3 Des 2026).
+            potong = max(_kelompok(ys), key=len)
+            xs.append(x)
+            pusat.append(sum(potong) / len(potong))
+    if len(xs) < 0.6 * (kal["kanan"] - kal["kiri"]):
+        return None
+    peta = dict(zip(xs, pusat))
+    penuh = {}
+    for x in range(xs[0], xs[-1] + 1):
+        if x in peta:
+            penuh[x] = peta[x]
+        else:
+            a = max(k for k in xs if k < x)
+            b = min(k for k in xs if k > x)
+            penuh[x] = peta[a] + (peta[b] - peta[a]) * (x - a) / (b - a)
+    return penuh
+
+
+def _titik_akhir(px, kal, warna=WARNA_GARIS_2, tol=30, lebar=16):
+    """Nilai titik terakhir dari BULATAN penanda di ujung garis (desain baru).
+
+    Segmen terakhir bisa curam dan menyatu dengan bulatan di kolom paling kanan, sehingga
+    sampel kolom biasa tercampur (-0,168 vs label resmi -0,15, 3 Des 2026). Di beberapa
+    kolom sebelum tepi, bulatan tampil sebagai potongan TERPISAH dari garis; pusat
+    potongan itu stabil antar-kolom — itulah titik akhirnya. None bila tidak terlihat."""
+    calon = []
+    for x in range(kal["kanan"] - lebar, kal["kanan"]):
+        ys = [y for y in range(kal["atas"], int(round(kal["bawah"])) + 1)
+              if _dekat(px[x, y], warna, tol)]
+        potong = _kelompok(ys)
+        if len(potong) >= 2:
+            calon.append(potong)
+    if len(calon) < 2:
+        return None
+    # Bulatan = potongan paling atas atau paling bawah yang pusatnya stabil antar-kolom.
+    for pilih in (0, -1):
+        pusat = [sum(p[pilih]) / len(p[pilih]) for p in calon]
+        if max(pusat) - min(pusat) <= 2.0:
+            y = sorted(pusat)[len(pusat) // 2]
+            return round((kal["nol"] - y) / kal["px_per_satuan"], 3)
+    return None
+
+
+def _korelasi(a, b):
+    n = len(a)
+    ma, mb = sum(a) / n, sum(b) / n
+    sa = sum((x - ma) ** 2 for x in a) ** 0.5
+    sb = sum((y - mb) ** 2 for y in b) ** 0.5
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (sa * sb) if sa and sb else 0.0
+
+
+def tanggali_dari_btc(btc, harga, tgl_akhir, mundur_maks=10):
+    """Cari (tanggal kolom pertama, tanggal kolom terakhir) yang membuat garis BTC di grafik
+    paling cocok dengan harga BTC asli. Desain baru tidak punya tanda waktu yang bisa dibaca
+    tanpa OCR; bentuk garis harga BTC-nya sendiri adalah jam yang bisa diverifikasi.
+    Return (awal, akhir, korelasi)."""
+    import math
+    hari_ada = sorted(harga)
+    log_p = {d: math.log(v) for d, v in harga.items() if v and v > 0}
+    xs = sorted(btc)[::3]
+    x0, x1 = min(btc), max(btc)
+    tinggi = [-btc[x] for x in xs]                    # y piksel naik ke bawah
+    def harga_pada(d):
+        i = bisect.bisect_right(hari_ada, d) - 1
+        return log_p.get(hari_ada[i]) if i >= 0 else None
+    terbaik = (-2, None, None)
+    for mundur in range(0, mundur_maks + 1):
+        akhir = tgl_akhir - timedelta(days=mundur)
+        for rentang in range(300, 1500, 2):
+            awal = akhir - timedelta(days=rentang)
+            seri = [harga_pada(awal + timedelta(days=(x - x0) / (x1 - x0) * rentang)) for x in xs]
+            if None in seri:
+                continue
+            r = _korelasi(tinggi, seri)
+            if r > terbaik[0]:
+                terbaik = (r, awal, akhir)
+    return terbaik[1], terbaik[2], terbaik[0]
+
+
+def digitasi(path, tgl_grafik, harga=None):
+    """Urai grafik jadi deret mingguan [(tanggal, nilai)]. Raise GagalKalibrasi.
+    `harga` ({date: close} BTC) hanya dipakai desain baru untuk menanggali sumbu waktu."""
     Image = _pillow()
     if Image is None:
         raise GagalKalibrasi("Pillow tidak tersedia")
     img = Image.open(path).convert("RGB")
     W, H = img.size
     px = img.load()
+    if _desain_baru(px, W, H):
+        return _digitasi_2(px, W, H, tgl_grafik, harga)
     kal = kalibrasi(px, W, H)
 
     kolom = []
@@ -279,6 +434,58 @@ def digitasi(path, tgl_grafik):
         tgl -= timedelta(days=7)
     mingguan.reverse()
     return mingguan, kal
+
+
+def _digitasi_2(px, W, H, tgl_grafik, harga=None):
+    kal = kalibrasi_2(px, W, H)
+    senti = _garis(px, kal, WARNA_GARIS_2, 30)
+    btc = _garis(px, kal, WARNA_BTC_2, 20)
+    if not senti:
+        raise GagalKalibrasi("garis sentimen tidak utuh")
+    if not btc:
+        raise GagalKalibrasi("garis harga BTC tidak utuh — sumbu waktu tak bisa ditanggali")
+    harga = harga if harga is not None else _harga_btc_harian()
+    if not harga:
+        raise GagalKalibrasi("riwayat harga BTC tidak tersedia untuk menanggali grafik")
+    awal, akhir, r = tanggali_dari_btc(btc, harga, tgl_grafik)
+    if awal is None or r < 0.97:
+        raise GagalKalibrasi(f"garis BTC tidak cocok dengan harga asli (korelasi {r:.3f})")
+    x0, x1 = min(btc), max(btc)
+    hari = (akhir - awal).days
+    def x_untuk(d):
+        return x0 + (d - awal).days / hari * (x1 - x0)
+    kunci = sorted(senti)
+    mingguan, d = [], akhir
+    while d >= awal:
+        x = min(max(round(x_untuk(d)), kunci[0]), kunci[-1])
+        sekitar = [senti[k] for k in (x - 1, x, x + 1) if k in senti]
+        y = sum(sekitar) / len(sekitar)
+        mingguan.append((d, round((kal["nol"] - y) / kal["px_per_satuan"], 3)))
+        d -= timedelta(days=7)
+    mingguan.reverse()
+    akhir_bulat = _titik_akhir(px, kal)
+    if akhir_bulat is not None and abs(akhir_bulat - mingguan[-1][1]) <= 0.05:
+        mingguan[-1] = (mingguan[-1][0], akhir_bulat)
+    if any(abs(v) > 1.0 for _, v in mingguan):
+        raise GagalKalibrasi("nilai di luar [-1, 1] — skala salah")
+    kal.update({"tanggal_awal": awal.isoformat(), "tanggal_akhir": akhir.isoformat(),
+                "korelasi_btc": round(r, 4)})
+    return mingguan, kal
+
+
+def _harga_btc_harian():
+    """Harga BTC harian: Yahoo (tanpa kunci) lalu FRED sebagai cadangan."""
+    try:
+        import jam_likuiditas as jl
+        h = jl.harga_yahoo("BTC-USD")
+        if h:
+            return {date.fromisoformat(t): v for t, v in h.items()}
+    except Exception:
+        pass
+    try:
+        return _harga_btc()
+    except Exception:
+        return {}
 
 
 def zona(v):
@@ -314,6 +521,10 @@ def ambil(paksa=False):
 
     hari_ini = datetime.now(timezone.utc).date()
     t_akhir, v_akhir = deret[-1]
+    # Desain baru: header Last-Modified server kini = waktu unduh, bukan waktu survei.
+    # Tanggal titik terakhir (dari pencocokan garis BTC) yang dipakai untuk umur data.
+    if kal.get("tanggal_akhir"):
+        tgl_grafik = t_akhir
     umur = (hari_ini - tgl_grafik).days
     ringkas = lambda n: [v for _, v in deret[-n:]]
     hasil = {
@@ -329,8 +540,10 @@ def ambil(paksa=False):
         "jumlah_minggu": len(deret),
         "wajib_dibaca": (
             "Angka ini DIDIGITALKAN KODE dari grafik resmi sentix — sentix tidak menerbitkan "
-            "angkanya. Presisinya sekitar +/-0,01 (divalidasi: 0,315 hasil digitasi vs "
-            "0,324 di legenda). Sebut sebagai perkiraan dua desimal, bukan tiga. "
+            "angkanya. Presisinya sekitar +/-0,01 (divalidasi: desain lama 0,315 vs legenda "
+            "0,324; desain baru -0,152 vs label -0,15). Tanggal tiap titik pada desain baru "
+            "diturunkan dari pencocokan garis BTC di grafik dengan harga BTC asli. Sebut "
+            "sebagai perkiraan dua desimal, bukan tiga. "
             "Ini SENTIMEN, bukan VALUASI: ia mengukur ekspektasi dan emosi investor, bukan "
             "apakah harga mahal atau murah. Sentix sendiri membacanya secara KONTRARIAN — "
             "ekstrem negatif biasanya mendahului kenaikan, optimisme tinggi adalah "

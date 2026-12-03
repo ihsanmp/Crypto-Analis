@@ -7646,6 +7646,49 @@ def test_sentix_digitasi_cocok_dengan_legenda_resmi():
     assert abs((date(2026, 9, 5) - deret[-1][0]).days) <= 14
 
 
+FIXTURE_SENTIX_2 = os.path.join(AKAR, "tests", "fixtures", "sentix_20261203.png")
+BTC_FIXTURE = os.path.join(AKAR, "tests", "fixtures", "btc_harian_2024_2026.json")
+# Label resmi titik terakhir pada grafik desain baru itu: "-0.15".
+LABEL_SENTIX_2 = -0.15
+
+
+def _btc_fixture():
+    from datetime import date
+    return {date.fromisoformat(t): v
+            for t, v in json.load(open(BTC_FIXTURE, encoding="utf-8")).items()}
+
+
+def test_sentix_desain_baru_cocok_dengan_label_resmi_dan_harga_btc():
+    """Desember 2026 sentix mendesain ulang grafiknya: alamat gambar pindah, warna & zona
+    berubah, dan sumbu waktu hanya teks bulan. Sumbu nilai dari garis nol + grid 0,2 (dicek
+    silang 0,6 & -0,4); sumbu waktu dari pencocokan garis BTC di grafik dengan harga asli."""
+    pytest.importorskip("PIL")
+    from datetime import date
+    sx = _sx()
+    deret, kal = sx.digitasi(FIXTURE_SENTIX_2, date(2026, 12, 3), harga=_btc_fixture())
+    assert kal["desain"] == 2 and kal["korelasi_btc"] >= 0.99
+    assert abs(deret[-1][1] - LABEL_SENTIX_2) <= 0.01, deret[-1]
+    assert deret[-1][0] == date(2026, 11, 29)
+    assert abs(kal["px_per_satuan"] - 495) < 2
+    nilai = [v for _, v in deret]
+    assert 100 <= len(nilai) <= 108                       # ~2 tahun mingguan
+    assert min(nilai) < -0.25 and max(nilai) > 0.45       # sebaran sesuai grafik
+
+
+def test_sentix_desain_baru_menolak_bila_garis_btc_tak_cocok():
+    """Harga yang tidak cocok (diacak) harus ditolak, bukan dipaksakan jadi tanggal."""
+    pytest.importorskip("PIL")
+    import random
+    from datetime import date
+    sx = _sx()
+    harga = _btc_fixture()
+    nilai = list(harga.values())
+    random.Random(3).shuffle(nilai)
+    acak = dict(zip(harga, nilai))
+    with pytest.raises(sx.GagalKalibrasi):
+        sx.digitasi(FIXTURE_SENTIX_2, date(2026, 12, 3), harga=acak)
+
+
 def test_sentix_menolak_grafik_yang_tata_letaknya_berubah(tmp_path):
     """Angka salah yang terlihat presisi jauh lebih berbahaya daripada 'tidak tersedia'."""
     Image = pytest.importorskip("PIL.Image")
