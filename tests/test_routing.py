@@ -5406,8 +5406,16 @@ def test_workflow_melewati_pemasangan_mcp_untuk_obrolan():
     assert "npm install -g @anthropic-ai/claude-code\n" in alur, "CLI harus berdiri sendiri"
     i = alur.index("Install server MCP (Node)")
     assert "steps.obrolan.outputs.murni != 'ya'" in alur[i:i + 400]
-    j = alur.index("Install TradingView MCP")
-    assert "steps.obrolan.outputs.murni != 'ya'" in alur[j:j + 400]
+    # 3 Des 2026: paket MCP opsional hilang dari registri -> pemasangan gagal -> run berhenti
+    # tanpa balasan (run 47046209790). Pemasangan MCP tidak boleh lagi bisa menghentikan run.
+    assert "continue-on-error: true" in alur[i:i + 400]
+    assert "Install TradingView MCP" not in alur
+    mcp = json.load(open(os.path.join(AKAR, "cloud", ".mcp.cloud.json"), encoding="utf-8"))
+    assert "tradingview" not in mcp["mcpServers"]
+    assert not any("tradingview" in t for t in bot._MCP_PASAR)
+    # Kegagalan SEBELUM analisa (langkah `jalankan` skipped) tetap harus dikabarkan.
+    k_ = alur.index("- name: Kabari kalau gagal")
+    assert "failure()" in alur[k_:k_ + 400]
     # Step CLI TIDAK boleh ikut digerbangi.
     k = alur.index("Install Claude Code CLI (Node)")
     assert "steps.obrolan" not in alur[k:alur.index("Install server MCP")]

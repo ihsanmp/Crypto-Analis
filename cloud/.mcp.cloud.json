@@ -4,10 +4,6 @@
       "command": "coinmarketcap-mcp",
       "args": []
     },
-    "tradingview": {
-      "command": "tradingview-mcp",
-      "args": []
-    },
     "blockscout": {
       "type": "http",
       "url": "https://mcp.blockscout.com/mcp"

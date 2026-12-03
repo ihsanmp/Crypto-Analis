@@ -185,13 +185,14 @@ jobs:
       # Dipisah dari CLI: CLI-nya SELALU perlu, server MCP-nya tidak. Obrolan murni
       # dijalankan dengan TOOLS_SOSIAL dan run_claude() ikut membuang --mcp-config,
       # jadi paket ini tidak akan dicari sama sekali di giliran itu.
+      # continue-on-error: alat MCP itu OPSIONAL. 3 Des 2026 paket tradingview-mcp-server
+      # hilang dari PyPI; langkah pemasangannya gagal dan run 47046209790 berhenti sebelum
+      # menganalisa — user tidak menerima apa pun. Server yang gagal dipasang cukup tidak
+      # tersedia; analisanya tetap jalan dari data yang dikumpulkan kode.
       - name: Install server MCP (Node)
         if: (github.event_name == 'repository_dispatch' || steps.check.outputs.has_work == 'true') && steps.obrolan.outputs.murni != 'ya'
+        continue-on-error: true
         run: npm install -g @shinzolabs/coinmarketcap-mcp
-
-      - name: Install TradingView MCP (versi data)
-        if: (github.event_name == 'repository_dispatch' || steps.check.outputs.has_work == 'true') && steps.obrolan.outputs.murni != 'ya'
-        run: pip install tradingview-mcp-server
 
       - name: Jalankan analisa & balas ke Telegram
         id: jalankan
@@ -241,7 +242,9 @@ jobs:
       # ADA balasan sama sekali. Langkah ini memanggil Telegram langsung lewat curl,
       # sehingga tidak bergantung pada proses Python yang sudah mati.
       - name: Kabari kalau gagal
-        if: always() && steps.jalankan.outcome != 'success' && steps.jalankan.outcome != 'skipped'
+        # failure(): langkah SEBELUM analisa yang gagal membuat `jalankan` berstatus skipped —
+        # run 47046209790 gagal di pemasangan dan user tidak dikabari sama sekali.
+        if: always() && github.event_name == 'repository_dispatch' && (failure() || (steps.jalankan.outcome != 'success' && steps.jalankan.outcome != 'skipped'))
         env:
           TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CH: ${{ github.event.client_payload.chat_id }}
@@ -250,7 +253,7 @@ jobs:
             echo "token/chat id kosong — lewati pemberitahuan"
             exit 0
           fi
-          PESAN="⚠️ Maaf, pemrosesan pesanmu terhenti di tengah jalan (${{ steps.jalankan.outcome }}) jadi tidak ada hasil yang bisa dikirim.
+          PESAN="⚠️ Maaf, pemrosesan pesanmu terhenti di tengah jalan (${{ steps.jalankan.outcome || 'persiapan gagal' }}) jadi tidak ada hasil yang bisa dikirim.
           Silakan kirim ulang perintahnya. Kalau ini analisa berat, coba persempit (mis. sebut satu koin saja)."
           curl -s -o /dev/null -X POST "https://api.telegram.org/bot$TG/sendMessage" \
             --data-urlencode "chat_id=$CH" --data-urlencode "text=$PESAN" || true

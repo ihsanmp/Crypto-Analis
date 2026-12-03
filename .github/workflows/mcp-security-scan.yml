@@ -52,7 +52,6 @@ jobs:
           }
 
           scan "https://github.com/shinzo-labs/coinmarketcap-mcp.git"    coinmarketcap "$JS"
-          scan "https://github.com/atilaahmettaner/tradingview-mcp.git"  tradingview   "$PY"
 
           echo "================= RINGKASAN ================="
           cat "$summary"

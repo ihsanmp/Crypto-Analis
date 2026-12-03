@@ -63,8 +63,10 @@ MCP_CONFIG = os.path.join(BASE_DIR, ".mcp.cloud.json")
 # CoinGlass dicabut 20 Sep 2026: API-nya berbayar, jadi alatnya selalu gagal dan model
 # hanya membuang giliran memanggilnya. Funding/OI/likuidasi ditarik derivatif.py &
 # coinalyze.py lewat kode.
-_MCP_PASAR = ["mcp__blockscout__*",
-              "mcp__coinmarketcap__*", "mcp__tradingview__*"]
+# TradingView MCP dicabut 3 Des 2026: paket tradingview-mcp-server hilang dari PyPI (404),
+# pemasangannya gagal dan run 47046209790 berhenti TANPA membalas user. Teknikal sudah
+# dihitung kode (indicators.py / market.py); MCP itu hanya cross-check.
+_MCP_PASAR = ["mcp__blockscout__*", "mcp__coinmarketcap__*"]
 
 TOOLS_WEB = ",".join(_MCP_PASAR + ["WebSearch", "WebFetch"])   # baca web, TANPA shell
 TOOLS_SKRIP = ",".join(_MCP_PASAR + ["Bash"])                  # jalankan script, tanpa web
@@ -4176,7 +4178,7 @@ def _catat_pemakaian(hasil, model, max_turns):
 
 
 PETUNJUK_MCP = (
-    "\n\n(Catatan alat: alat MCP — mcp__coinmarketcap__*, mcp__tradingview__*, "
+    "\n\n(Catatan alat: alat MCP — mcp__coinmarketcap__*, "
     "mcp__blockscout__* — dimuat lewat ToolSearch. Kalau memang perlu, muat SEKALI dengan "
     "kueri `select:` berisi SEMUA nama persis yang dibutuhkan, mis. "
     "`select:mcp__coinmarketcap__cryptoQuotesLatest,mcp__coinmarketcap__fearAndGreedLatest`. "
