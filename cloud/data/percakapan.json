@@ -118,5 +118,16 @@
    "harga=3.665,8",
    "ema21=3.803"
   ]
+ },
+ {
+  "chat": "41df00a8496318d0",
+  "waktu": 1796282472.1271539,
+  "waktu_utc": "2026-12-03 07:21",
+  "pesan": "penyebab btc turun hari inu",
+  "balasan": "BTC turun -5,48% (24h) dan -6,28% (7h) per 3 Des 2026 07:20 UTC, harga $56.469. Ini BUKAN sekadar ikut pasar luas — BTC turun lebih dalam dari sisa top100 tanpa BTC (-2,75% 7h), dan malah berlawanan arah dengan saham growth (QQQ +5,10% 7h) dan emas (\n[...dipangkas...]\ns://defillama.com · SoSoValue https://sosovalue.com · SEC EDGAR https://www.sec.gov/edgar/search/ · Cleveland Fed https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting · Fear & Greed https://alternative.me/crypto/fear-and-greed-index/",
+  "angka_kunci": [
+   "harga=56.469",
+   "ema21=62.988"
+  ]
  }
 ]

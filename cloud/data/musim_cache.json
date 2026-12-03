@@ -6,26 +6,26 @@
   },
   "hasil_uji": "Diuji 16 Sep 2026: indeks 30 hari hitungan sendiri 30, terbitan blockchaincenter 33 — selisih 3 poin (1-2 koin dari 50).",
   "indeks_30h_dihitung_sendiri": {
-   "btc_30h_persen": -23.9,
-   "indeks": 40,
+   "btc_30h_persen": -25.6,
+   "indeks": 56,
    "n_altcoin": 49,
-   "n_unggul": 20,
+   "n_unggul": 28,
    "unggul_teratas": [
-    "TRX",
+    "BNB",
     "FIGR_HELOC",
+    "TRX",
     "HYPE",
-    "XMR",
+    "DOGE",
     "LEO",
-    "LINK",
-    "GRAM",
-    "USDY"
+    "WBT",
+    "LINK"
    ]
   },
   "indeks_terbitan_blockchaincenter": null,
   "periksa_silang": null,
   "vonis_30h": "tidak keduanya",
   "vonis_90h": null,
-  "waktu": 1795428131.622537
+  "waktu": 1796282412.268089
  },
  "kategori": {
   "id": [
@@ -61,9 +61,9 @@
    "btcvc",
    "bucket-protocol-buck-stablecoin",
    "bybit-staked-sol",
+   "cad-digital",
    "cap-usd",
    "cash-4",
-   "celo-dollar",
    "chain-key-bitcoin",
    "circle-wrapped-btc",
    "clbtc",
@@ -202,7 +202,6 @@
    "polymarket-usd",
    "precious-metals-usd",
    "re-protocol-reusd",
-   "renbtc",
    "resupply-usd",
    "ripple-usd",
    "robinhood-wrapped-eth-robinhood-chain",
@@ -224,6 +223,7 @@
    "sparkdex-staked-flr",
    "spol",
    "spring-staked-sui",
+   "stable-coin-2",
    "stable-mint-usd",
    "stader-ethx",
    "staked-aave",
@@ -264,7 +264,6 @@
    "treehouse-eth",
    "true-usd",
    "united-stables",
-   "unity-2",
    "unity-usd",
    "universal-btc",
    "universal-usd",
@@ -287,13 +286,13 @@
    "volo-staked-sui",
    "wbnb",
    "weth",
+   "wintermute-confidential-wbtc",
    "wmatic",
    "wormhole-bridged-wrapped-sol-sui",
    "wrapped-aave-arbitrum-usdcn",
    "wrapped-aave-ethereum-usdc",
    "wrapped-aave-ethereum-usdt",
    "wrapped-aave-ethereum-weth",
-   "wrapped-aave-plasma-usdt0",
    "wrapped-avax",
    "wrapped-beacon-eth",
    "wrapped-bitcoin",
@@ -325,6 +324,7 @@
    "wrapped-monad",
    "wrapped-nasdaq-xstock",
    "wrapped-near",
+   "wrapped-nvidia-xstock",
    "wrapped-nxm",
    "wrapped-oeth",
    "wrapped-okb",
@@ -349,6 +349,6 @@
    "ylds",
    "yuzu-usd"
   ],
-  "waktu": 1795428130.7062025
+  "waktu": 1796282411.3749275
  }
 }
