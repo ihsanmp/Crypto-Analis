@@ -39,7 +39,9 @@ from email.utils import parsedate_to_datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(BASE_DIR, "data", "sentix_cache.json")
-URL_GAMBAR = "https://www.crypto-sentiment.com/images/sntm_bitcoins.png"
+# Pindah ±Des 2026 ke /images/sentix_charts/ — alamat lama membalas 404 (HTML), dan bot
+# hanya melihat "bukan PNG" tanpa tahu sebabnya (run 47056999113).
+URL_GAMBAR = "https://www.crypto-sentiment.com/images/sentix_charts/sntm_bitcoins.png"
 URL_HALAMAN = "https://www.crypto-sentiment.com/bitcoin-sentiment"
 UA = "Mozilla/5.0 (riset-koin)"
 
