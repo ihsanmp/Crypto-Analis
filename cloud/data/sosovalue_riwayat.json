@@ -1,11 +1,11 @@
 {
- "ditarik_utc": "2026-11-29 13:56",
+ "ditarik_utc": "2026-12-06 14:09",
  "sumber": "SoSoValue OpenAPI /macro/events/{acara}/history",
  "acara": {
   "NFP": {
    "nama": "Nonfarm Payrolls",
-   "jumlah": 202,
-   "rentang": "2010-01-08 s/d 2026-11-06",
+   "jumlah": 203,
+   "rentang": "2010-01-08 s/d 2026-12-04",
    "data": [
     {
      "date": "2010-01-08",
@@ -1218,6 +1218,12 @@
      "actual": "165",
      "forecast": "65",
      "previous": "29"
+    },
+    {
+     "date": "2026-12-04",
+     "actual": "-6",
+     "forecast": "92",
+     "previous": "165"
     }
    ]
   },
