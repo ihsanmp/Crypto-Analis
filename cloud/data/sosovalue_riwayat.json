@@ -1,5 +1,5 @@
 {
- "ditarik_utc": "2026-12-06 14:09",
+ "ditarik_utc": "2026-12-13 19:41",
  "sumber": "SoSoValue OpenAPI /macro/events/{acara}/history",
  "acara": {
   "NFP": {
@@ -1229,8 +1229,8 @@
   },
   "CPI": {
    "nama": "CPI (MoM)",
-   "jumlah": 201,
-   "rentang": "2010-01-15 s/d 2026-11-10",
+   "jumlah": 202,
+   "rentang": "2010-01-15 s/d 2026-12-10",
    "data": [
     {
      "date": "2010-01-15",
@@ -2437,13 +2437,19 @@
      "actual": "0.4%",
      "forecast": "0.3%",
      "previous": "0.6%"
+    },
+    {
+     "date": "2026-12-10",
+     "actual": "-0.1%",
+     "forecast": "-0.1%",
+     "previous": "0.4%"
     }
    ]
   },
   "CORE CPI": {
    "nama": "Core CPI (MoM)",
-   "jumlah": 201,
-   "rentang": "2010-01-15 s/d 2026-11-10",
+   "jumlah": 202,
+   "rentang": "2010-01-15 s/d 2026-12-10",
    "data": [
     {
      "date": "2010-01-15",
@@ -3648,6 +3654,12 @@
     {
      "date": "2026-11-10",
      "actual": "0.3%",
+     "forecast": "0.2%",
+     "previous": "0.3%"
+    },
+    {
+     "date": "2026-12-10",
+     "actual": "0.2%",
      "forecast": "0.2%",
      "previous": "0.3%"
     }
