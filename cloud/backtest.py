@@ -163,7 +163,36 @@ def return_acak(candles, n_depan):
     return [(c[i + n_depan] - c[i]) / c[i] * 100 for i in range(len(c) - n_depan) if c[i]]
 
 
-def nilai_oos(kejadian, acak_per_tanggal, arah, biaya):
+# ~6 sinyal diuji tiap analisa: 0,05/6 dibulatkan -> 0,01 (Bonferroni). Dengan 0,05 per
+# sinyal, satu analisa di data ACAK masih memuat >=1 'BERTAHAN' palsu ~26% dari waktu.
+P_MAKS_SINYAL = 0.01
+GESER_PLACEBO = 500
+
+
+def p_placebo(acak, idx, arah, n=GESER_PLACEBO, benih=20261214):
+    """Peluang keunggulan setinggi ini muncul dari tanggal acak — placebo GESER MELINGKAR.
+
+    Semua indeks sinyal digeser bersama sejauh k (acak), sehingga pengelompokan sinyal
+    (RSI < 30 berhari-hari berturut-turut) tetap utuh; yang hilang hanya kaitannya dengan
+    harga. Cek kewarasan 14 Des 2026 (pola 'uji di data acak' dari awesome-claude-trading):
+    syarat 'unggul di kedua paruh' saja meloloskan 18-32% sinyal pada harga ACAK murni."""
+    import random
+    N = len(acak)
+    titik = [i for i in idx if i < N]
+    if len(titik) < 2 or N < 50:
+        return None
+    tanda = 1 if arah == "beli" else -1
+    amati = tanda * sum(acak[i] for i in titik) / len(titik)
+    rng = random.Random(benih)
+    lebih = 0
+    for _ in range(n):
+        k = rng.randrange(1, N)
+        if tanda * sum(acak[(i + k) % N] for i in titik) / len(titik) >= amati:
+            lebih += 1
+    return round((lebih + 1) / (n + 1), 4)
+
+
+def nilai_oos(kejadian, acak_per_tanggal, arah, biaya, p=None):
     """Keunggulan bersih vs acak, di keseluruhan dan per PARUH WAKTU (awal/akhir).
 
     Pembanding = rata-rata return 'masuk kapan saja' di SELURUH hari paruh yang sama (versi
@@ -203,8 +232,16 @@ def nilai_oos(kejadian, acak_per_tanggal, arah, biaya):
         # membayar biaya tambahan, cukup positif di kedua paruh.
         ambang = biaya if arah == "beli" else 0.0
         bertahan = awal["keunggulan"] > ambang and akhir["keunggulan"] > ambang
-        keluar["vonis"] = ("BERTAHAN (unggul di kedua paruh setelah biaya)" if bertahan
-                           else "TIDAK BERTAHAN — jangan dipakai sebagai alasan")
+        if p is not None:
+            keluar["p_placebo"] = p
+        if bertahan and p is not None and p >= P_MAKS_SINYAL:
+            keluar["vonis"] = (f"TIDAK BERTAHAN — unggul di kedua paruh tapi TIDAK signifikan "
+                               f"vs tanggal acak (p {p}); pola sebesar ini sering muncul "
+                               "kebetulan")
+        else:
+            keluar["vonis"] = ("BERTAHAN (unggul di kedua paruh setelah biaya, signifikan "
+                               "vs tanggal acak)" if bertahan
+                               else "TIDAK BERTAHAN — jangan dipakai sebagai alasan")
     else:
         keluar["vonis"] = (f"SAMPEL KECIL (< {KEJADIAN_MINIMUM_PARUH} kejadian per paruh) — "
                            "hanya catatan")
@@ -545,12 +582,14 @@ def main():
         if not r:
             uji[nama] = {"kejadian": 0, "catatan": "tidak pernah terjadi di rentang ini"}
             continue
-        r.update(nilai_oos(kejadian, acak_per_tanggal, ARAH_SINYAL.get(nama, "beli"), biaya))
+        arah = ARAH_SINYAL.get(nama, "beli")
+        r.update(nilai_oos(kejadian, acak_per_tanggal, arah, biaya,
+                           p=p_placebo(acak, idx, arah)))
         if args.ringkas:
             # Brief: yang menentukan keputusan saja. Rincian kotor tetap ada tanpa --ringkas.
             r = {k: r[k] for k in ("kejadian", "arah", "menang_bersih_persen",
                                    "expectancy_bersih_persen", "keunggulan_vs_acak_persen",
-                                   "paruh_awal_akhir", "nyeri_maks_rata2_persen", "vonis")
+                                   "paruh_awal_akhir", "nyeri_maks_rata2_persen", "p_placebo", "vonis")
                  if k in r}
         uji[nama] = r
     hasil["uji_teknikal"] = uji

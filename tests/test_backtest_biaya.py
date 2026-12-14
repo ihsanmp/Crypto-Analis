@@ -88,3 +88,52 @@ def test_strategi_jam_membayar_biaya_dan_punya_rincian_tahunan():
     assert dengan["biaya_total_persen"] > 0
     assert dengan["cagr_strategi"] < tanpa["cagr_strategi"]
     assert set(dengan["per_tahun"]) >= {2015, 2016}
+
+
+# ------------------------------------------------- kewarasan: uji balik pada harga ACAK
+def _jalan_acak(n, seed, vol=0.03, tanam=None):
+    import math
+    import random
+    rng = random.Random(seed)
+    p, out = 100.0, []
+    t0 = 1514764800000
+    for i in range(n):
+        o = p
+        r = rng.gauss(0, vol)
+        if tanam and i in tanam:
+            r += tanam[i]
+        p = p * math.exp(r)
+        h = max(o, p) * (1 + abs(rng.gauss(0, vol / 2)))
+        lo = min(o, p) * (1 - abs(rng.gauss(0, vol / 2)))
+        out.append([t0 + i * 86400000, o, h, lo, p, 1.0])
+    return out
+
+
+def test_vonis_bertahan_jarang_muncul_di_harga_acak():
+    """Pola 'uji di data acak' (awesome-claude-trading, CC BY 4.0). 14 Des 2026: syarat
+    'unggul di kedua paruh' saja meloloskan 18-32% sinyal di harga ACAK murni; satu analisa
+    hampir pasti memuat 'BERTAHAN' palsu. Kini wajib juga signifikan vs placebo geser."""
+    palsu = 0
+    for s in range(30):
+        c = _jalan_acak(2200, s)
+        acak = backtest.return_acak(c, 20)
+        hari = {date.fromtimestamp(c[i][0] / 1000).isoformat(): r for i, r in enumerate(acak)}
+        for nama, idx in backtest.cari_pemicu(c).items():
+            kej = backtest.uji_sinyal(c, idx, 20)
+            if not kej:
+                continue
+            arah = backtest.ARAH_SINYAL.get(nama, "beli")
+            r = backtest.nilai_oos(kej, hari, arah, 0.30,
+                                   p=backtest.p_placebo(acak, idx, arah, n=200))
+            palsu += bool(r and r["vonis"].startswith("BERTAHAN"))
+    assert palsu <= 3, f"{palsu} vonis BERTAHAN palsu dari 30 deret acak"
+
+
+def test_placebo_menangkap_keunggulan_yang_sungguh_ditanam():
+    import random
+    acak = [0.0] * 1000
+    idx = sorted(random.Random(5).sample(range(1000), 20))   # tak berjarak tetap
+    for i in idx:
+        acak[i] = 5.0                      # tiap sinyal diikuti +5%, hari lain 0
+    assert backtest.p_placebo(acak, idx, "beli", n=200) < 0.01
+    assert backtest.p_placebo(acak, idx, "hindari", n=200) > 0.9
