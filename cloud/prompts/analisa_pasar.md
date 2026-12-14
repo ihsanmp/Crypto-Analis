@@ -87,6 +87,8 @@ Yang biasanya menentukan reaksi: revenue & EPS vs konsensus, GUIDANCE ke depan, 
 sektor (tech: pertumbuhan & margin kotor; ritel: same-store sales; bank: NIM & kualitas kredit;
 industri: backlog). Jangan menebak hasilnya.
 
+**PERISTIWA SEC 8-K:** `peristiwa_penting` (restatement, delisting, default, pergantian direksi, dll.) WAJIB masuk RISIKO dengan tanggalnya; detailnya jangan dikarang.
+
 **KONTEKS PASAR & SEKTOR wajib disebut.** Sebagian besar gerak saham individual berasal dari
 pasar dan sektornya. Tambahkan satu baris di keluaran, mis.
 `Konteks: Nasdaq <arah>, VIX xx, sektor <nama> <di atas/di bawah> S&P 1 bulan`.

@@ -3897,6 +3897,9 @@ def data_mentah_pasar(simbol, jenis, proyeksi=True):
         # "seberapa besar" risiko earnings, bukan arahnya.
         tugas.append(("REAKSI EARNINGS (reaksi_earnings.py)",
                       ["cloud/reaksi_earnings.py", simbol]))
+        # Peristiwa material resmi (8-K: restatement, delisting, pergantian direksi, ...).
+        tugas.append(("PERISTIWA SEC 8-K (peristiwa_sec.py)",
+                      ["cloud/peristiwa_sec.py", simbol]))
         # HANYA CPI. FOMC dan NFP dibuang dari jalur saham setelah muatannya diukur: prompt
         # sintesis saham mencapai 110.911 karakter (~27.700 token), 2,5 kali angka yang jadi
         # acuan rencana hemat token. Untuk saham individual, tanggal earnings hampir selalu
