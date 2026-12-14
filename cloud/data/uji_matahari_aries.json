@@ -1,0 +1,913 @@
+{
+ "didaftarkan": "2026-12-14",
+ "BTC": {
+  "aset": "BTC",
+  "tahun": 14,
+  "rentang": "2012-2025",
+  "H1": {
+   "rata2_persentil_aries": 0.513,
+   "p_satu_sisi": 0.4223
+  },
+  "H2": {
+   "rata2_persentil_aries": 0.513,
+   "p_satu_sisi": 0.4254
+  },
+  "aries_naik": "9 dari 14",
+  "median_aries_30h_persen": 1.3,
+  "median_aries_90h_persen": 13.9,
+  "per_tahun": [
+   {
+    "tahun": 2012,
+    "masuk_aries_utc": "2012-03-20T05:08+00:00",
+    "aries_30h_persen": 7.1,
+    "aries_90h_persen": 26.5,
+    "median_musim_lain_persen": 13.1,
+    "persentil_H1": 0.364,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 2013,
+    "masuk_aries_utc": "2013-03-20T10:57+00:00",
+    "aries_30h_persen": 83.3,
+    "aries_90h_persen": 62.8,
+    "median_musim_lain_persen": 27.5,
+    "persentil_H1": 0.818,
+    "persentil_H2": 0.455
+   },
+   {
+    "tahun": 2014,
+    "masuk_aries_utc": "2014-03-20T16:46+00:00",
+    "aries_30h_persen": -15.0,
+    "aries_90h_persen": 3.2,
+    "median_musim_lain_persen": -9.4,
+    "persentil_H1": 0.364,
+    "persentil_H2": 0.909
+   },
+   {
+    "tahun": 2015,
+    "masuk_aries_utc": "2015-03-20T22:35+00:00",
+    "aries_30h_persen": -14.4,
+    "aries_90h_persen": -5.2,
+    "median_musim_lain_persen": 10.4,
+    "persentil_H1": 0.091,
+    "persentil_H2": 0.182
+   },
+   {
+    "tahun": 2016,
+    "masuk_aries_utc": "2016-03-20T04:25+00:00",
+    "aries_30h_persen": 5.9,
+    "aries_90h_persen": 83.5,
+    "median_musim_lain_persen": 2.2,
+    "persentil_H1": 0.545,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 2017,
+    "masuk_aries_utc": "2017-03-20T10:13+00:00",
+    "aries_30h_persen": 16.2,
+    "aries_90h_persen": 143.0,
+    "median_musim_lain_persen": 31.9,
+    "persentil_H1": 0.364,
+    "persentil_H2": 0.909
+   },
+   {
+    "tahun": 2018,
+    "masuk_aries_utc": "2018-03-20T16:02+00:00",
+    "aries_30h_persen": -0.5,
+    "aries_90h_persen": -24.7,
+    "median_musim_lain_persen": -10.2,
+    "persentil_H1": 0.818,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 2019,
+    "masuk_aries_utc": "2019-03-20T21:52+00:00",
+    "aries_30h_persen": 31.9,
+    "aries_90h_persen": 125.2,
+    "median_musim_lain_persen": 4.2,
+    "persentil_H1": 0.909,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 2020,
+    "masuk_aries_utc": "2020-03-20T03:40+00:00",
+    "aries_30h_persen": 14.8,
+    "aries_90h_persen": 51.0,
+    "median_musim_lain_persen": 21.4,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.545
+   },
+   {
+    "tahun": 2021,
+    "masuk_aries_utc": "2021-03-20T09:30+00:00",
+    "aries_30h_persen": -4.2,
+    "aries_90h_persen": -38.4,
+    "median_musim_lain_persen": -8.2,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.182
+   },
+   {
+    "tahun": 2022,
+    "masuk_aries_utc": "2022-03-20T15:18+00:00",
+    "aries_30h_persen": 0.3,
+    "aries_90h_persen": -54.0,
+    "median_musim_lain_persen": -1.8,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.0
+   },
+   {
+    "tahun": 2023,
+    "masuk_aries_utc": "2023-03-20T21:07+00:00",
+    "aries_30h_persen": 1.5,
+    "aries_90h_persen": -5.3,
+    "median_musim_lain_persen": 8.7,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.091
+   },
+   {
+    "tahun": 2024,
+    "masuk_aries_utc": "2024-03-20T02:57+00:00",
+    "aries_30h_persen": -6.0,
+    "aries_90h_persen": -4.0,
+    "median_musim_lain_persen": 5.3,
+    "persentil_H1": 0.182,
+    "persentil_H2": 0.273
+   },
+   {
+    "tahun": 2025,
+    "masuk_aries_utc": "2025-03-20T08:45+00:00",
+    "aries_30h_persen": 1.1,
+    "aries_90h_persen": 24.7,
+    "median_musim_lain_persen": -2.6,
+    "persentil_H1": 0.727,
+    "persentil_H2": 0.909
+   }
+  ]
+ },
+ "S&P 500": {
+  "aset": "S&P 500",
+  "tahun": 56,
+  "rentang": "1970-2025",
+  "H1": {
+   "rata2_persentil_aries": 0.458,
+   "p_satu_sisi": 0.8394
+  },
+  "H2": {
+   "rata2_persentil_aries": 0.51,
+   "p_satu_sisi": 0.4183
+  },
+  "aries_naik": "28 dari 56",
+  "median_aries_30h_persen": 0.2,
+  "median_aries_90h_persen": 2.2,
+  "per_tahun": [
+   {
+    "tahun": 1970,
+    "masuk_aries_utc": "1970-03-21T00:49+00:00",
+    "aries_30h_persen": -1.3,
+    "aries_90h_persen": -11.4,
+    "median_musim_lain_persen": 1.8,
+    "persentil_H1": 0.182,
+    "persentil_H2": 0.091
+   },
+   {
+    "tahun": 1971,
+    "masuk_aries_utc": "1971-03-21T06:38+00:00",
+    "aries_30h_persen": 3.0,
+    "aries_90h_persen": -2.7,
+    "median_musim_lain_persen": 0.3,
+    "persentil_H1": 0.727,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 1972,
+    "masuk_aries_utc": "1972-03-20T12:27+00:00",
+    "aries_30h_persen": 1.5,
+    "aries_90h_persen": 0.5,
+    "median_musim_lain_persen": 1.4,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 1973,
+    "masuk_aries_utc": "1973-03-20T18:16+00:00",
+    "aries_30h_persen": -0.3,
+    "aries_90h_persen": -7.5,
+    "median_musim_lain_persen": -2.4,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.273
+   },
+   {
+    "tahun": 1974,
+    "masuk_aries_utc": "1974-03-21T00:05+00:00",
+    "aries_30h_persen": -4.1,
+    "aries_90h_persen": -8.7,
+    "median_musim_lain_persen": -3.0,
+    "persentil_H1": 0.273,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 1975,
+    "masuk_aries_utc": "1975-03-21T05:54+00:00",
+    "aries_30h_persen": 4.6,
+    "aries_90h_persen": 10.3,
+    "median_musim_lain_persen": 2.1,
+    "persentil_H1": 0.636,
+    "persentil_H2": 0.636
+   },
+   {
+    "tahun": 1976,
+    "masuk_aries_utc": "1976-03-20T11:43+00:00",
+    "aries_30h_persen": 0.7,
+    "aries_90h_persen": 3.0,
+    "median_musim_lain_persen": 0.6,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.909
+   },
+   {
+    "tahun": 1977,
+    "masuk_aries_utc": "1977-03-20T17:32+00:00",
+    "aries_30h_persen": -0.9,
+    "aries_90h_persen": -0.9,
+    "median_musim_lain_persen": -2.4,
+    "persentil_H1": 0.636,
+    "persentil_H2": 0.727
+   },
+   {
+    "tahun": 1978,
+    "masuk_aries_utc": "1978-03-20T23:22+00:00",
+    "aries_30h_persen": 4.1,
+    "aries_90h_persen": 7.3,
+    "median_musim_lain_persen": 0.9,
+    "persentil_H1": 0.818,
+    "persentil_H2": 0.909
+   },
+   {
+    "tahun": 1979,
+    "masuk_aries_utc": "1979-03-21T05:10+00:00",
+    "aries_30h_persen": -0.0,
+    "aries_90h_persen": 0.3,
+    "median_musim_lain_persen": 1.8,
+    "persentil_H1": 0.364,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 1980,
+    "masuk_aries_utc": "1980-03-20T10:59+00:00",
+    "aries_30h_persen": -3.2,
+    "aries_90h_persen": 12.7,
+    "median_musim_lain_persen": 3.1,
+    "persentil_H1": 0.091,
+    "persentil_H2": 0.727
+   },
+   {
+    "tahun": 1981,
+    "masuk_aries_utc": "1981-03-20T16:48+00:00",
+    "aries_30h_persen": 1.0,
+    "aries_90h_persen": -1.8,
+    "median_musim_lain_persen": -1.3,
+    "persentil_H1": 0.636,
+    "persentil_H2": 0.636
+   },
+   {
+    "tahun": 1982,
+    "masuk_aries_utc": "1982-03-20T22:37+00:00",
+    "aries_30h_persen": 2.4,
+    "aries_90h_persen": -4.9,
+    "median_musim_lain_persen": 3.4,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.091
+   },
+   {
+    "tahun": 1983,
+    "masuk_aries_utc": "1983-03-21T04:26+00:00",
+    "aries_30h_persen": 6.3,
+    "aries_90h_persen": 11.8,
+    "median_musim_lain_persen": 0.5,
+    "persentil_H1": 1.0,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 1984,
+    "masuk_aries_utc": "1984-03-20T10:15+00:00",
+    "aries_30h_persen": -0.5,
+    "aries_90h_persen": -4.5,
+    "median_musim_lain_persen": -0.1,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.091
+   },
+   {
+    "tahun": 1985,
+    "masuk_aries_utc": "1985-03-20T16:04+00:00",
+    "aries_30h_persen": 0.9,
+    "aries_90h_persen": 4.6,
+    "median_musim_lain_persen": 2.5,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 1986,
+    "masuk_aries_utc": "1986-03-20T21:54+00:00",
+    "aries_30h_persen": 3.5,
+    "aries_90h_persen": 3.6,
+    "median_musim_lain_persen": 3.4,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 1987,
+    "masuk_aries_utc": "1987-03-21T03:42+00:00",
+    "aries_30h_persen": -5.0,
+    "aries_90h_persen": 1.9,
+    "median_musim_lain_persen": -0.6,
+    "persentil_H1": 0.091,
+    "persentil_H2": 0.545
+   },
+   {
+    "tahun": 1988,
+    "masuk_aries_utc": "1988-03-20T09:31+00:00",
+    "aries_30h_persen": -4.0,
+    "aries_90h_persen": 0.1,
+    "median_musim_lain_persen": 3.3,
+    "persentil_H1": 0.091,
+    "persentil_H2": 0.182
+   },
+   {
+    "tahun": 1989,
+    "masuk_aries_utc": "1989-03-20T15:21+00:00",
+    "aries_30h_persen": 5.6,
+    "aries_90h_persen": 11.0,
+    "median_musim_lain_persen": 0.2,
+    "persentil_H1": 1.0,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 1990,
+    "masuk_aries_utc": "1990-03-20T21:09+00:00",
+    "aries_30h_persen": -1.9,
+    "aries_90h_persen": 4.5,
+    "median_musim_lain_persen": 0.7,
+    "persentil_H1": 0.091,
+    "persentil_H2": 0.455
+   },
+   {
+    "tahun": 1991,
+    "masuk_aries_utc": "1991-03-21T02:59+00:00",
+    "aries_30h_persen": 3.9,
+    "aries_90h_persen": 2.3,
+    "median_musim_lain_persen": 0.5,
+    "persentil_H1": 0.727,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 1992,
+    "masuk_aries_utc": "1992-03-20T08:48+00:00",
+    "aries_30h_persen": -0.3,
+    "aries_90h_persen": -2.5,
+    "median_musim_lain_persen": 0.7,
+    "persentil_H1": 0.364,
+    "persentil_H2": 0.0
+   },
+   {
+    "tahun": 1993,
+    "masuk_aries_utc": "1993-03-20T14:36+00:00",
+    "aries_30h_persen": -0.8,
+    "aries_90h_persen": -1.2,
+    "median_musim_lain_persen": 0.6,
+    "persentil_H1": 0.091,
+    "persentil_H2": 0.0
+   },
+   {
+    "tahun": 1994,
+    "masuk_aries_utc": "1994-03-20T20:26+00:00",
+    "aries_30h_persen": -5.7,
+    "aries_90h_persen": -2.8,
+    "median_musim_lain_persen": 0.3,
+    "persentil_H1": 0.0,
+    "persentil_H2": 0.091
+   },
+   {
+    "tahun": 1995,
+    "masuk_aries_utc": "1995-03-21T02:15+00:00",
+    "aries_30h_persen": 2.1,
+    "aries_90h_persen": 10.1,
+    "median_musim_lain_persen": 2.3,
+    "persentil_H1": 0.273,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 1996,
+    "masuk_aries_utc": "1996-03-20T08:04+00:00",
+    "aries_30h_persen": -0.8,
+    "aries_90h_persen": 1.9,
+    "median_musim_lain_persen": 3.0,
+    "persentil_H1": 0.182,
+    "persentil_H2": 0.182
+   },
+   {
+    "tahun": 1997,
+    "masuk_aries_utc": "1997-03-20T13:53+00:00",
+    "aries_30h_persen": -2.8,
+    "aries_90h_persen": 13.6,
+    "median_musim_lain_persen": 2.6,
+    "persentil_H1": 0.091,
+    "persentil_H2": 0.818
+   },
+   {
+    "tahun": 1998,
+    "masuk_aries_utc": "1998-03-20T19:41+00:00",
+    "aries_30h_persen": 2.2,
+    "aries_90h_persen": 0.7,
+    "median_musim_lain_persen": 1.3,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.273
+   },
+   {
+    "tahun": 1999,
+    "masuk_aries_utc": "1999-03-21T01:31+00:00",
+    "aries_30h_persen": 0.7,
+    "aries_90h_persen": 4.0,
+    "median_musim_lain_persen": 1.0,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.455
+   },
+   {
+    "tahun": 2000,
+    "masuk_aries_utc": "2000-03-20T07:20+00:00",
+    "aries_30h_persen": -2.0,
+    "aries_90h_persen": 2.0,
+    "median_musim_lain_persen": -1.9,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.727
+   },
+   {
+    "tahun": 2001,
+    "masuk_aries_utc": "2001-03-20T13:09+00:00",
+    "aries_30h_persen": 8.8,
+    "aries_90h_persen": 5.8,
+    "median_musim_lain_persen": -2.4,
+    "persentil_H1": 1.0,
+    "persentil_H2": 0.909
+   },
+   {
+    "tahun": 2002,
+    "masuk_aries_utc": "2002-03-20T18:58+00:00",
+    "aries_30h_persen": -3.8,
+    "aries_90h_persen": -10.0,
+    "median_musim_lain_persen": -2.5,
+    "persentil_H1": 0.273,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 2003,
+    "masuk_aries_utc": "2003-03-21T00:47+00:00",
+    "aries_30h_persen": -0.4,
+    "aries_90h_persen": 11.0,
+    "median_musim_lain_persen": 3.5,
+    "persentil_H1": 0.091,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 2004,
+    "masuk_aries_utc": "2004-03-20T06:36+00:00",
+    "aries_30h_persen": 3.7,
+    "aries_90h_persen": 3.6,
+    "median_musim_lain_persen": -0.1,
+    "persentil_H1": 0.818,
+    "persentil_H2": 0.727
+   },
+   {
+    "tahun": 2005,
+    "masuk_aries_utc": "2005-03-20T12:25+00:00",
+    "aries_30h_persen": -2.6,
+    "aries_90h_persen": 2.7,
+    "median_musim_lain_persen": 0.1,
+    "persentil_H1": 0.0,
+    "persentil_H2": 0.636
+   },
+   {
+    "tahun": 2006,
+    "masuk_aries_utc": "2006-03-20T18:14+00:00",
+    "aries_30h_persen": 0.5,
+    "aries_90h_persen": -5.0,
+    "median_musim_lain_persen": 1.7,
+    "persentil_H1": 0.273,
+    "persentil_H2": 0.0
+   },
+   {
+    "tahun": 2007,
+    "masuk_aries_utc": "2007-03-21T00:03+00:00",
+    "aries_30h_persen": 3.4,
+    "aries_90h_persen": 6.9,
+    "median_musim_lain_persen": 0.1,
+    "persentil_H1": 0.818,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 2008,
+    "masuk_aries_utc": "2008-03-20T05:52+00:00",
+    "aries_30h_persen": 4.4,
+    "aries_90h_persen": 0.6,
+    "median_musim_lain_persen": -3.1,
+    "persentil_H1": 0.909,
+    "persentil_H2": 0.818
+   },
+   {
+    "tahun": 2009,
+    "masuk_aries_utc": "2009-03-20T11:41+00:00",
+    "aries_30h_persen": 8.3,
+    "aries_90h_persen": 19.5,
+    "median_musim_lain_persen": 2.2,
+    "persentil_H1": 0.909,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 2010,
+    "masuk_aries_utc": "2010-03-20T17:30+00:00",
+    "aries_30h_persen": 3.5,
+    "aries_90h_persen": -4.1,
+    "median_musim_lain_persen": 2.0,
+    "persentil_H1": 0.636,
+    "persentil_H2": 0.091
+   },
+   {
+    "tahun": 2011,
+    "masuk_aries_utc": "2011-03-20T23:19+00:00",
+    "aries_30h_persen": 2.5,
+    "aries_90h_persen": -1.5,
+    "median_musim_lain_persen": -1.0,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.273
+   },
+   {
+    "tahun": 2012,
+    "masuk_aries_utc": "2012-03-20T05:08+00:00",
+    "aries_30h_persen": -2.0,
+    "aries_90h_persen": -4.3,
+    "median_musim_lain_persen": 3.0,
+    "persentil_H1": 0.182,
+    "persentil_H2": 0.0
+   },
+   {
+    "tahun": 2013,
+    "masuk_aries_utc": "2013-03-20T10:57+00:00",
+    "aries_30h_persen": -0.2,
+    "aries_90h_persen": 6.0,
+    "median_musim_lain_persen": 2.6,
+    "persentil_H1": 0.182,
+    "persentil_H2": 0.545
+   },
+   {
+    "tahun": 2014,
+    "masuk_aries_utc": "2014-03-20T16:46+00:00",
+    "aries_30h_persen": -0.0,
+    "aries_90h_persen": 4.5,
+    "median_musim_lain_persen": 0.7,
+    "persentil_H1": 0.364,
+    "persentil_H2": 0.727
+   },
+   {
+    "tahun": 2015,
+    "masuk_aries_utc": "2015-03-20T22:35+00:00",
+    "aries_30h_persen": -0.4,
+    "aries_90h_persen": 0.6,
+    "median_musim_lain_persen": 0.4,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.545
+   },
+   {
+    "tahun": 2016,
+    "masuk_aries_utc": "2016-03-20T04:25+00:00",
+    "aries_30h_persen": 2.4,
+    "aries_90h_persen": 1.5,
+    "median_musim_lain_persen": 1.5,
+    "persentil_H1": 0.636,
+    "persentil_H2": 0.182
+   },
+   {
+    "tahun": 2017,
+    "masuk_aries_utc": "2017-03-20T10:13+00:00",
+    "aries_30h_persen": -1.5,
+    "aries_90h_persen": 3.4,
+    "median_musim_lain_persen": 2.0,
+    "persentil_H1": 0.0,
+    "persentil_H2": 0.455
+   },
+   {
+    "tahun": 2018,
+    "masuk_aries_utc": "2018-03-20T16:02+00:00",
+    "aries_30h_persen": -1.7,
+    "aries_90h_persen": 2.1,
+    "median_musim_lain_persen": 0.6,
+    "persentil_H1": 0.364,
+    "persentil_H2": 0.545
+   },
+   {
+    "tahun": 2019,
+    "masuk_aries_utc": "2019-03-20T21:52+00:00",
+    "aries_30h_persen": 3.0,
+    "aries_90h_persen": 3.3,
+    "median_musim_lain_persen": 3.0,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.545
+   },
+   {
+    "tahun": 2020,
+    "masuk_aries_utc": "2020-03-20T03:40+00:00",
+    "aries_30h_persen": 22.5,
+    "aries_90h_persen": 35.2,
+    "median_musim_lain_persen": 3.6,
+    "persentil_H1": 1.0,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 2021,
+    "masuk_aries_utc": "2021-03-20T09:30+00:00",
+    "aries_30h_persen": 5.7,
+    "aries_90h_persen": 5.7,
+    "median_musim_lain_persen": 1.6,
+    "persentil_H1": 1.0,
+    "persentil_H2": 0.727
+   },
+   {
+    "tahun": 2022,
+    "masuk_aries_utc": "2022-03-20T15:18+00:00",
+    "aries_30h_persen": -0.0,
+    "aries_90h_persen": -15.6,
+    "median_musim_lain_persen": 2.4,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.0
+   },
+   {
+    "tahun": 2023,
+    "masuk_aries_utc": "2023-03-20T21:07+00:00",
+    "aries_30h_persen": 4.5,
+    "aries_90h_persen": 11.1,
+    "median_musim_lain_persen": 1.5,
+    "persentil_H1": 0.909,
+    "persentil_H2": 0.909
+   },
+   {
+    "tahun": 2024,
+    "masuk_aries_utc": "2024-03-20T02:57+00:00",
+    "aries_30h_persen": -4.9,
+    "aries_90h_persen": 5.0,
+    "median_musim_lain_persen": 2.3,
+    "persentil_H1": 0.0,
+    "persentil_H2": 0.545
+   },
+   {
+    "tahun": 2025,
+    "masuk_aries_utc": "2025-03-20T08:45+00:00",
+    "aries_30h_persen": -8.9,
+    "aries_90h_persen": 5.6,
+    "median_musim_lain_persen": 1.4,
+    "persentil_H1": 0.0,
+    "persentil_H2": 0.636
+   }
+  ]
+ },
+ "Emas": {
+  "aset": "Emas",
+  "tahun": 25,
+  "rentang": "2001-2025",
+  "H1": {
+   "rata2_persentil_aries": 0.585,
+   "p_satu_sisi": 0.0932
+  },
+  "H2": {
+   "rata2_persentil_aries": 0.473,
+   "p_satu_sisi": 0.6578
+  },
+  "aries_naik": "18 dari 25",
+  "median_aries_30h_persen": 1.8,
+  "median_aries_90h_persen": 1.7,
+  "per_tahun": [
+   {
+    "tahun": 2001,
+    "masuk_aries_utc": "2001-03-20T13:09+00:00",
+    "aries_30h_persen": 1.7,
+    "aries_90h_persen": 4.6,
+    "median_musim_lain_persen": 1.3,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.636
+   },
+   {
+    "tahun": 2002,
+    "masuk_aries_utc": "2002-03-20T18:58+00:00",
+    "aries_30h_persen": 3.7,
+    "aries_90h_persen": 9.3,
+    "median_musim_lain_persen": 2.8,
+    "persentil_H1": 0.636,
+    "persentil_H2": 0.818
+   },
+   {
+    "tahun": 2003,
+    "masuk_aries_utc": "2003-03-21T00:47+00:00",
+    "aries_30h_persen": 2.3,
+    "aries_90h_persen": 10.8,
+    "median_musim_lain_persen": 0.8,
+    "persentil_H1": 0.727,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 2004,
+    "masuk_aries_utc": "2004-03-20T06:36+00:00",
+    "aries_30h_persen": -4.0,
+    "aries_90h_persen": -5.3,
+    "median_musim_lain_persen": 0.3,
+    "persentil_H1": 0.182,
+    "persentil_H2": 0.091
+   },
+   {
+    "tahun": 2005,
+    "masuk_aries_utc": "2005-03-20T12:25+00:00",
+    "aries_30h_persen": 0.4,
+    "aries_90h_persen": 1.7,
+    "median_musim_lain_persen": 1.0,
+    "persentil_H1": 0.364,
+    "persentil_H2": 0.182
+   },
+   {
+    "tahun": 2006,
+    "masuk_aries_utc": "2006-03-20T18:14+00:00",
+    "aries_30h_persen": 11.6,
+    "aries_90h_persen": 2.4,
+    "median_musim_lain_persen": 0.2,
+    "persentil_H1": 1.0,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 2007,
+    "masuk_aries_utc": "2007-03-21T00:03+00:00",
+    "aries_30h_persen": 5.0,
+    "aries_90h_persen": 0.3,
+    "median_musim_lain_persen": 3.7,
+    "persentil_H1": 0.727,
+    "persentil_H2": 0.182
+   },
+   {
+    "tahun": 2008,
+    "masuk_aries_utc": "2008-03-20T05:52+00:00",
+    "aries_30h_persen": -0.5,
+    "aries_90h_persen": -3.1,
+    "median_musim_lain_persen": 1.0,
+    "persentil_H1": 0.364,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 2009,
+    "masuk_aries_utc": "2009-03-20T11:41+00:00",
+    "aries_30h_persen": -7.2,
+    "aries_90h_persen": -2.3,
+    "median_musim_lain_persen": 3.5,
+    "persentil_H1": 0.0,
+    "persentil_H2": 0.182
+   },
+   {
+    "tahun": 2010,
+    "masuk_aries_utc": "2010-03-20T17:30+00:00",
+    "aries_30h_persen": 3.6,
+    "aries_90h_persen": 14.4,
+    "median_musim_lain_persen": 2.2,
+    "persentil_H1": 0.818,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 2011,
+    "masuk_aries_utc": "2011-03-20T23:19+00:00",
+    "aries_30h_persen": 5.1,
+    "aries_90h_persen": 8.1,
+    "median_musim_lain_persen": 2.0,
+    "persentil_H1": 0.909,
+    "persentil_H2": 0.727
+   },
+   {
+    "tahun": 2012,
+    "masuk_aries_utc": "2012-03-20T05:08+00:00",
+    "aries_30h_persen": -0.4,
+    "aries_90h_persen": -1.3,
+    "median_musim_lain_persen": 1.1,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.545
+   },
+   {
+    "tahun": 2013,
+    "masuk_aries_utc": "2013-03-20T10:57+00:00",
+    "aries_30h_persen": -13.2,
+    "aries_90h_persen": -15.0,
+    "median_musim_lain_persen": -0.8,
+    "persentil_H1": 0.0,
+    "persentil_H2": 0.091
+   },
+   {
+    "tahun": 2014,
+    "masuk_aries_utc": "2014-03-20T16:46+00:00",
+    "aries_30h_persen": -3.2,
+    "aries_90h_persen": -4.4,
+    "median_musim_lain_persen": 0.0,
+    "persentil_H1": 0.091,
+    "persentil_H2": 0.273
+   },
+   {
+    "tahun": 2015,
+    "masuk_aries_utc": "2015-03-20T22:35+00:00",
+    "aries_30h_persen": 0.7,
+    "aries_90h_persen": 1.4,
+    "median_musim_lain_persen": -1.2,
+    "persentil_H1": 0.545,
+    "persentil_H2": 0.727
+   },
+   {
+    "tahun": 2016,
+    "masuk_aries_utc": "2016-03-20T04:25+00:00",
+    "aries_30h_persen": 0.7,
+    "aries_90h_persen": 3.7,
+    "median_musim_lain_persen": 1.1,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.636
+   },
+   {
+    "tahun": 2017,
+    "masuk_aries_utc": "2017-03-20T10:13+00:00",
+    "aries_30h_persen": 3.9,
+    "aries_90h_persen": 0.9,
+    "median_musim_lain_persen": 0.6,
+    "persentil_H1": 0.909,
+    "persentil_H2": 0.273
+   },
+   {
+    "tahun": 2018,
+    "masuk_aries_utc": "2018-03-20T16:02+00:00",
+    "aries_30h_persen": 2.0,
+    "aries_90h_persen": -2.7,
+    "median_musim_lain_persen": -1.0,
+    "persentil_H1": 0.727,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 2019,
+    "masuk_aries_utc": "2019-03-20T21:52+00:00",
+    "aries_30h_persen": -2.1,
+    "aries_90h_persen": 3.5,
+    "median_musim_lain_persen": 1.3,
+    "persentil_H1": 0.182,
+    "persentil_H2": 0.364
+   },
+   {
+    "tahun": 2020,
+    "masuk_aries_utc": "2020-03-20T03:40+00:00",
+    "aries_30h_persen": 14.7,
+    "aries_90h_persen": 16.7,
+    "median_musim_lain_persen": 0.9,
+    "persentil_H1": 1.0,
+    "persentil_H2": 1.0
+   },
+   {
+    "tahun": 2021,
+    "masuk_aries_utc": "2021-03-20T09:30+00:00",
+    "aries_30h_persen": 1.9,
+    "aries_90h_persen": 1.8,
+    "median_musim_lain_persen": -0.0,
+    "persentil_H1": 0.818,
+    "persentil_H2": 0.636
+   },
+   {
+    "tahun": 2022,
+    "masuk_aries_utc": "2022-03-20T15:18+00:00",
+    "aries_30h_persen": 1.4,
+    "aries_90h_persen": -4.7,
+    "median_musim_lain_persen": 1.6,
+    "persentil_H1": 0.455,
+    "persentil_H2": 0.273
+   },
+   {
+    "tahun": 2023,
+    "masuk_aries_utc": "2023-03-20T21:07+00:00",
+    "aries_30h_persen": 1.8,
+    "aries_90h_persen": -1.8,
+    "median_musim_lain_persen": -0.6,
+    "persentil_H1": 0.727,
+    "persentil_H2": 0.182
+   },
+   {
+    "tahun": 2024,
+    "masuk_aries_utc": "2024-03-20T02:57+00:00",
+    "aries_30h_persen": 11.7,
+    "aries_90h_persen": 8.6,
+    "median_musim_lain_persen": 1.1,
+    "persentil_H1": 1.0,
+    "persentil_H2": 0.455
+   },
+   {
+    "tahun": 2025,
+    "masuk_aries_utc": "2025-03-20T08:45+00:00",
+    "aries_30h_persen": 12.5,
+    "aries_90h_persen": 12.0,
+    "median_musim_lain_persen": 3.4,
+    "persentil_H1": 1.0,
+    "persentil_H2": 0.455
+   }
+  ]
+ },
+ "vonis_btc": "TIDAK DIDUKUNG"
+}

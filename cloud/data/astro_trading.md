@@ -76,6 +76,28 @@ dan praktis menjadi penanda REZIM, bukan peristiwa. Dan ia tidak lolos FDR.
 
 Konsisten dengan uji fase bulan sebelumnya (`moon_phase_btc.md`): null.
 
+## Uji 4 — "Matahari masuk Aries → bull rally" (14 Des 2026)
+
+Klaim seorang time trader (gambar "Siklus Matahari 2027: Aquarius → Pisces → Aries").
+Di zodiak tropis Matahari masuk 0° Aries tepat di ekuinoks Maret **setiap tahun**
+(2027: 21 Mar 03.24 WIB — dihitung `astro.py`, cocok dengan gambarnya sampai 1 menit),
+jadi klaim ini setara klaim MUSIMAN dan diuji tiap tahun data. Kriteria dikunci di commit
+96c0fbe sebelum dijalankan (`cloud/uji_matahari_aries.py`, hasil `uji_matahari_aries.json`).
+
+Ukuran: peringkat persentil return musim Aries di antara 12 musim zodiak tahun yang sama
+(0,5 = tanpa efek), p dari simulasi acak.
+
+| Aset | Tahun | Musim Aries (~30 h) | 90 hari sesudahnya | Aries naik |
+|---|---|---|---|---|
+| **BTC** | 2012–2025 (14) | persentil 0,513, p 0,42 | 0,513, p 0,43 | 9 dari 14 |
+| S&P 500 | 1970–2025 (56) | 0,458, p 0,84 | 0,510, p 0,42 | 28 dari 56 |
+| Emas | 2001–2025 (25) | 0,585, p 0,09 | 0,473, p 0,66 | 18 dari 25 |
+
+**Vonis BTC: TIDAK DIDUKUNG.** Musim Aries BTC berada persis di tengah musim lain. Tahun-tahun
+dengan "rally" sesudah Aries (2013, 2016, 2017, 2019, 2020) adalah tahun bull siklus BTC
+secara keseluruhan; di tahun bear Aries tidak menolong (90 hari sesudahnya 2021 −38%,
+2022 −54%, 2018 −25%). Arah ditentukan siklus/likuiditas, bukan tanda zodiak Matahari.
+
 ## Aturan untuk agent
 
 - Kalender astro (stasiun retrograde, aspek eksak, bulan baru/purnama, Out of Bounds)

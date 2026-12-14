@@ -18,8 +18,10 @@ UKURAN (ditetapkan sebelum melihat hasil):
               1 = terbaik), dirata-rata lintas tahun. Nol (tanpa efek) = 0,5.
   p         : simulasi 100 rb kali peringkat acak seragam per tahun (satu sisi: Aries lebih
               baik).
-  Aset      : BTC (Bitstamp 2012-2026) = UTAMA; S&P 500 (1928-2026) & emas (2001-2026)
+  Aset      : BTC (Bitstamp 2012-2026) = UTAMA; S&P 500 & emas (riwayat Yahoo)
               sebagai pembanding berriwayat panjang.
+HASIL (dijalankan sesudah commit kriteria 96c0fbe): BTC 2012-2025 persentil 0,513 p 0,42
+-> TIDAK DIDUKUNG; S&P 500 1970-2025 0,458 p 0,84; emas 2001-2025 0,585 p 0,09.
 KRITERIA: klaim DIDUKUNG untuk BTC bila rata-rata persentil Aries > 0,5 dengan p < 0,025
 (Bonferroni 2 horizon) PADA H1. Selain itu: tidak didukung. Hasil apa adanya.
 

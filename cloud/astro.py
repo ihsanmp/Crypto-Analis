@@ -289,7 +289,9 @@ STATUS_BUKTI = (
     "retrograde: p=0,73. Sinyal jesse-astrology di luar sampel 47,6% (klaimnya 60%); "
     "metode pyAstroTrader tanpa kebocoran data 51,7% vs baseline 51,4%. Bulan baru "
     "sebagai pemicu REVERSAL diuji khusus (moon_phase_btc.md 4.10): +2,9 pp, p=0,33 — "
-    "tidak terbukti. Sajikan sebagai "
+    "tidak terbukti. 'Matahari masuk Aries -> bull rally' (uji_matahari_aries.py): musim "
+    "Aries BTC 2012-2025 persentil 0,51 di antara 12 musim, p 0,42 — tidak didukung; "
+    "Matahari masuk Aries tiap tahun di ekuinoks Maret. Sajikan sebagai "
     "KALENDER yang diperhatikan trader astro, BUKAN titik balik atau sinyal.")
 
 
