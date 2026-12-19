@@ -16,3 +16,5 @@
 {"jumat": "2026-12-04", "aset": "ETH", "horizon_minggu": 12, "peluang_naik_persen": 27, "laju_dasar_persen": 52, "dicatat_utc": "2026-12-05T08:15:50+00:00"}
 {"jumat": "2026-12-11", "aset": "BTC", "horizon_minggu": 12, "peluang_naik_persen": 52, "laju_dasar_persen": 58, "dicatat_utc": "2026-12-12T15:00:23+00:00"}
 {"jumat": "2026-12-11", "aset": "ETH", "horizon_minggu": 12, "peluang_naik_persen": 47, "laju_dasar_persen": 52, "dicatat_utc": "2026-12-12T15:00:32+00:00"}
+{"jumat": "2026-12-18", "aset": "BTC", "horizon_minggu": 12, "peluang_naik_persen": 42, "laju_dasar_persen": 58, "dicatat_utc": "2026-12-19T05:39:58+00:00"}
+{"jumat": "2026-12-18", "aset": "ETH", "horizon_minggu": 12, "peluang_naik_persen": 40, "laju_dasar_persen": 52, "dicatat_utc": "2026-12-19T05:40:06+00:00"}

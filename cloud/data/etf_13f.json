@@ -24,16 +24,17 @@
   "2025-09-30": "ia122025.zip (terdekat; tidak ada berkas <= 120 hari sebelum batas filing)",
   "2025-12-31": "ia020226.zip",
   "2026-03-31": "ia050126.zip",
-  "2026-06-30": "ia08032026_1.zip"
+  "2026-06-30": "ia08032026_1.zip",
+  "2026-09-30": "ia110226-registered.zip"
  },
  "catatan": "13F-HR asli saja. Jenis pemegang dari Form ADV Item 5.D (jenis klien dengan RAUM terbesar), lewat CRD/nomor berkas SEC di sampul 13F; berkas IA yang dipakai = yang terakhir terbit sebelum batas filing kuartal itu. Filer tanpa CRD dipetakan dari nama hanya untuk bank/institusi yang jelas. HEDGE_FUND_DANA_PRIVAT memuat pelaku basis trade (long ETF + short futures, netral arah) — bandingkan dengan short leveraged funds CFTC.",
- "diperbarui_utc": "2026-12-12T15:00:14+00:00",
+ "diperbarui_utc": "2026-12-19T05:39:48+00:00",
  "kuartal": [
   {
    "akhir_kuartal": "2024-03-31",
    "berkas_ia": "ia051023_1.zip (terdekat; tidak ada berkas <= 120 hari sebelum batas filing)",
-   "nilai_usd": 11187241213,
-   "pemegang": 987,
+   "nilai_usd": 11187686991,
+   "pemegang": 990,
    "per_jenis": {
     "BANK": {
      "nilai_usd": 410629858,
@@ -60,8 +61,8 @@
      "pemegang": 12
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 1646793811,
-     "pemegang": 684
+     "nilai_usd": 1647239589,
+     "pemegang": 687
     },
     "TIDAK_TERKLASIFIKASI": {
      "nilai_usd": 285629844,
@@ -134,8 +135,8 @@
   {
    "akhir_kuartal": "2024-06-30",
    "berkas_ia": "ia051023_1.zip (terdekat; tidak ada berkas <= 120 hari sebelum batas filing)",
-   "nilai_usd": 10902516562,
-   "pemegang": 1130,
+   "nilai_usd": 10903123816,
+   "pemegang": 1134,
    "per_jenis": {
     "BANK": {
      "nilai_usd": 748416150,
@@ -162,12 +163,12 @@
      "pemegang": 12
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 1715529850,
-     "pemegang": 782
+     "nilai_usd": 1715898124,
+     "pemegang": 785
     },
     "TIDAK_TERKLASIFIKASI": {
-     "nilai_usd": 807647994,
-     "pemegang": 122
+     "nilai_usd": 807886974,
+     "pemegang": 123
     }
    },
    "tak_terklasifikasi_terbesar": [
@@ -236,8 +237,8 @@
   {
    "akhir_kuartal": "2024-09-30",
    "berkas_ia": "ia122025.zip (terdekat; tidak ada berkas <= 120 hari sebelum batas filing)",
-   "nilai_usd": 12465584605,
-   "pemegang": 1169,
+   "nilai_usd": 12465946627,
+   "pemegang": 1174,
    "per_jenis": {
     "BANK": {
      "nilai_usd": 1067716718,
@@ -264,8 +265,8 @@
      "pemegang": 13
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 2024293701,
-     "pemegang": 793
+     "nilai_usd": 2024655723,
+     "pemegang": 798
     },
     "TIDAK_TERKLASIFIKASI": {
      "nilai_usd": 343918684,
@@ -338,8 +339,8 @@
   {
    "akhir_kuartal": "2024-12-31",
    "berkas_ia": "ia122025.zip (terdekat; tidak ada berkas <= 120 hari sebelum batas filing)",
-   "nilai_usd": 27382063422,
-   "pemegang": 1685,
+   "nilai_usd": 27407286324,
+   "pemegang": 1693,
    "per_jenis": {
     "BANK": {
      "nilai_usd": 2269905629,
@@ -366,12 +367,12 @@
      "pemegang": 16
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 3638683866,
-     "pemegang": 1186
+     "nilai_usd": 3656871494,
+     "pemegang": 1193
     },
     "TIDAK_TERKLASIFIKASI": {
-     "nilai_usd": 1262113182,
-     "pemegang": 188
+     "nilai_usd": 1269148456,
+     "pemegang": 189
     }
    },
    "tak_terklasifikasi_terbesar": [
@@ -440,16 +441,16 @@
   {
    "akhir_kuartal": "2025-03-31",
    "berkas_ia": "ia122025.zip (terdekat; tidak ada berkas <= 120 hari sebelum batas filing)",
-   "nilai_usd": 21221571510,
-   "pemegang": 1733,
+   "nilai_usd": 21252836603,
+   "pemegang": 1743,
    "per_jenis": {
     "BANK": {
      "nilai_usd": 2400617295,
      "pemegang": 79
     },
     "HEDGE_FUND_DANA_PRIVAT": {
-     "nilai_usd": 8347145595,
-     "pemegang": 99
+     "nilai_usd": 8347286025,
+     "pemegang": 100
     },
     "INSTITUSI": {
      "nilai_usd": 534538226,
@@ -468,12 +469,12 @@
      "pemegang": 17
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 3641737809,
-     "pemegang": 1245
+     "nilai_usd": 3662776636,
+     "pemegang": 1253
     },
     "TIDAK_TERKLASIFIKASI": {
-     "nilai_usd": 1336605620,
-     "pemegang": 176
+     "nilai_usd": 1346691456,
+     "pemegang": 177
     }
    },
    "tak_terklasifikasi_terbesar": [
@@ -542,16 +543,16 @@
   {
    "akhir_kuartal": "2025-06-30",
    "berkas_ia": "ia122025.zip (terdekat; tidak ada berkas <= 120 hari sebelum batas filing)",
-   "nilai_usd": 33073852432,
-   "pemegang": 2001,
+   "nilai_usd": 33125192682,
+   "pemegang": 2011,
    "per_jenis": {
     "BANK": {
      "nilai_usd": 3413094852,
      "pemegang": 83
     },
     "HEDGE_FUND_DANA_PRIVAT": {
-     "nilai_usd": 13263502600,
-     "pemegang": 117
+     "nilai_usd": 13264954746,
+     "pemegang": 118
     },
     "INSTITUSI": {
      "nilai_usd": 853712062,
@@ -570,12 +571,12 @@
      "pemegang": 16
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 5414188699,
-     "pemegang": 1453
+     "nilai_usd": 5442594887,
+     "pemegang": 1461
     },
     "TIDAK_TERKLASIFIKASI": {
-     "nilai_usd": 2987068393,
-     "pemegang": 199
+     "nilai_usd": 3008550309,
+     "pemegang": 200
     }
    },
    "tak_terklasifikasi_terbesar": [
@@ -644,16 +645,16 @@
   {
    "akhir_kuartal": "2025-09-30",
    "berkas_ia": "ia122025.zip (terdekat; tidak ada berkas <= 120 hari sebelum batas filing)",
-   "nilai_usd": 38299962660,
-   "pemegang": 2174,
+   "nilai_usd": 38365851593,
+   "pemegang": 2185,
    "per_jenis": {
     "BANK": {
      "nilai_usd": 5044095650,
      "pemegang": 93
     },
     "HEDGE_FUND_DANA_PRIVAT": {
-     "nilai_usd": 13655634596,
-     "pemegang": 116
+     "nilai_usd": 13655829596,
+     "pemegang": 117
     },
     "INSTITUSI": {
      "nilai_usd": 1323007229,
@@ -672,12 +673,12 @@
      "pemegang": 19
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 6717734489,
-     "pemegang": 1609
+     "nilai_usd": 6751188400,
+     "pemegang": 1618
     },
     "TIDAK_TERKLASIFIKASI": {
-     "nilai_usd": 4112137061,
-     "pemegang": 187
+     "nilai_usd": 4144377083,
+     "pemegang": 188
     }
    },
    "tak_terklasifikasi_terbesar": [
@@ -746,24 +747,24 @@
   {
    "akhir_kuartal": "2025-12-31",
    "berkas_ia": "ia020226.zip",
-   "nilai_usd": 28121459492,
-   "pemegang": 2204,
+   "nilai_usd": 28212936585,
+   "pemegang": 2223,
    "per_jenis": {
     "BANK": {
-     "nilai_usd": 3345212147,
-     "pemegang": 91
+     "nilai_usd": 3345920255,
+     "pemegang": 92
     },
     "HEDGE_FUND_DANA_PRIVAT": {
-     "nilai_usd": 7985550192,
-     "pemegang": 103
+     "nilai_usd": 7985723222,
+     "pemegang": 104
     },
     "INSTITUSI": {
      "nilai_usd": 1148705104,
      "pemegang": 74
     },
     "LAINNYA": {
-     "nilai_usd": 78114588,
-     "pemegang": 47
+     "nilai_usd": 102430149,
+     "pemegang": 48
     },
     "MANAJER_REKSA_DANA": {
      "nilai_usd": 2495444844,
@@ -774,12 +775,12 @@
      "pemegang": 20
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 5910150119,
-     "pemegang": 1636
+     "nilai_usd": 5949831061,
+     "pemegang": 1651
     },
     "TIDAK_TERKLASIFIKASI": {
-     "nilai_usd": 3454458404,
-     "pemegang": 205
+     "nilai_usd": 3481057856,
+     "pemegang": 206
     }
    },
    "tak_terklasifikasi_terbesar": [
@@ -848,20 +849,20 @@
   {
    "akhir_kuartal": "2026-03-31",
    "berkas_ia": "ia050126.zip",
-   "nilai_usd": 19592195759,
-   "pemegang": 2037,
+   "nilai_usd": 19661373654,
+   "pemegang": 2059,
    "per_jenis": {
     "BANK": {
-     "nilai_usd": 2589175234,
-     "pemegang": 90
+     "nilai_usd": 2590749040,
+     "pemegang": 92
     },
     "HEDGE_FUND_DANA_PRIVAT": {
-     "nilai_usd": 4511369449,
-     "pemegang": 86
+     "nilai_usd": 4511729675,
+     "pemegang": 87
     },
     "INSTITUSI": {
-     "nilai_usd": 1174707828,
-     "pemegang": 63
+     "nilai_usd": 1194693912,
+     "pemegang": 64
     },
     "LAINNYA": {
      "nilai_usd": 231325557,
@@ -876,12 +877,12 @@
      "pemegang": 16
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 4606050994,
-     "pemegang": 1521
+     "nilai_usd": 4625978914,
+     "pemegang": 1537
     },
     "TIDAK_TERKLASIFIKASI": {
-     "nilai_usd": 2202683218,
-     "pemegang": 191
+     "nilai_usd": 2230013077,
+     "pemegang": 193
     }
    },
    "tak_terklasifikasi_terbesar": [
@@ -942,28 +943,28 @@
      27737852
     ],
     [
-     "ALLEN OPERATIONS LLC",
-     25749084
+     "Daffy Charitable Fund",
+     26900477
     ]
    ]
   },
   {
    "akhir_kuartal": "2026-06-30",
    "berkas_ia": "ia08032026_1.zip",
-   "nilai_usd": 17346350753,
-   "pemegang": 1929,
+   "nilai_usd": 17420797553,
+   "pemegang": 1963,
    "per_jenis": {
     "BANK": {
-     "nilai_usd": 3326356198,
-     "pemegang": 95
+     "nilai_usd": 3328503808,
+     "pemegang": 98
     },
     "HEDGE_FUND_DANA_PRIVAT": {
-     "nilai_usd": 2558984205,
-     "pemegang": 75
+     "nilai_usd": 2559416975,
+     "pemegang": 76
     },
     "INSTITUSI": {
-     "nilai_usd": 1034495842,
-     "pemegang": 61
+     "nilai_usd": 1052469911,
+     "pemegang": 63
     },
     "LAINNYA": {
      "nilai_usd": 233282891,
@@ -978,12 +979,12 @@
      "pemegang": 17
     },
     "PENASIHAT_KEKAYAAN": {
-     "nilai_usd": 3985784445,
-     "pemegang": 1440
+     "nilai_usd": 4006837577,
+     "pemegang": 1463
     },
     "TIDAK_TERKLASIFIKASI": {
-     "nilai_usd": 1667444148,
-     "pemegang": 177
+     "nilai_usd": 1700283367,
+     "pemegang": 182
     }
    },
    "tak_terklasifikasi_terbesar": [
@@ -1048,6 +1049,108 @@
      25824218
     ]
    ]
+  },
+  {
+   "akhir_kuartal": "2026-09-30",
+   "berkas_ia": "ia110226-registered.zip",
+   "nilai_usd": 29345677300,
+   "pemegang": 2188,
+   "per_jenis": {
+    "BANK": {
+     "nilai_usd": 7353469907,
+     "pemegang": 98
+    },
+    "HEDGE_FUND_DANA_PRIVAT": {
+     "nilai_usd": 5094308634,
+     "pemegang": 86
+    },
+    "INSTITUSI": {
+     "nilai_usd": 1505954528,
+     "pemegang": 65
+    },
+    "LAINNYA": {
+     "nilai_usd": 237037797,
+     "pemegang": 44
+    },
+    "MANAJER_REKSA_DANA": {
+     "nilai_usd": 2956899032,
+     "pemegang": 30
+    },
+    "PEMBUAT_PASAR": {
+     "nilai_usd": 4188994553,
+     "pemegang": 17
+    },
+    "PENASIHAT_KEKAYAAN": {
+     "nilai_usd": 5891699257,
+     "pemegang": 1658
+    },
+    "TIDAK_TERKLASIFIKASI": {
+     "nilai_usd": 2117313592,
+     "pemegang": 190
+    }
+   },
+   "tak_terklasifikasi_terbesar": [
+    [
+     "Avenir Tech Ltd",
+     451113828
+    ],
+    [
+     "MACQUARIE GROUP LTD",
+     232685899
+    ],
+    [
+     "Laurore Ltd",
+     153678848
+    ],
+    [
+     "Copperwood Asset Management LP",
+     70132648
+    ],
+    [
+     "Intesa Sanpaolo S.p.A.",
+     61401510
+    ],
+    [
+     "Harvest Portfolios Group Inc.",
+     48937583
+    ],
+    [
+     "Blue Sparrow, LLC /DE",
+     47340000
+    ],
+    [
+     "WINTON GROUP Ltd",
+     47217552
+    ],
+    [
+     "OSAIC HOLDINGS, INC.",
+     47028962
+    ],
+    [
+     "MEITAV INVESTMENT HOUSE LTD",
+     46817486
+    ],
+    [
+     "NORTHWESTERN MUTUAL WEALTH MANAGEMENT CO",
+     45891471
+    ],
+    [
+     "United Capital Management of KS, Inc.",
+     40160964
+    ],
+    [
+     "Rising Stella Capital Pte. Ltd",
+     36723295
+    ],
+    [
+     "Daffy Charitable Fund",
+     35749639
+    ],
+    [
+     "Vise Technologies, Inc.",
+     35396789
+    ]
+   ]
   }
  ],
  "penerbit_cocok": {
@@ -1057,16 +1160,18 @@
   "ARK   21SHARES    BITCOIN     ETF": 4,
   "ARK   21SHARES   BITCOIN     ETF": 2,
   "ARK   21SHARES  BITCOIN       ETF": 1,
+  "ARK   21SHARES  BITCOIN     ETF": 1,
   "ARK 21 SHARES BITCOIN ETF": 7,
   "ARK 21 SHARS BITCOIN ETF": 2,
   "ARK 21S BITCOIN": 1,
+  "ARK 21SH BITCOIN ETF": 1,
   "ARK 21SHARES BITCOIN": 8,
   "ARK 21SHARES BITCOIN    ETF": 6,
-  "ARK 21SHARES BITCOIN ETF": 1469,
+  "ARK 21SHARES BITCOIN ETF": 1635,
   "ARK 21SHARES BITCOIN ETF BEN O": 1,
   "ARK 21SHARES BITCOIN ETF BEN OF INT": 61,
   "ARK 21SHARES BITCOIN ETF SHS": 1,
-  "ARK 21SHARES BITCOIN ETF SHS B": 4,
+  "ARK 21SHARES BITCOIN ETF SHS B": 5,
   "ARK 21SHARES BITCOIN ETF SHS BEN ETF": 1,
   "ARK 21SHARES BITCOIN ETF SHS BEN INT": 14,
   "ARK21SHARESBITCOINETF": 1,
@@ -1075,22 +1180,25 @@
   "BITCOIN INVESTMENT TRST": 1,
   "BITCOIN INVESTMENT TRUST": 17,
   "BITWISE   BITCOIN      ETF    TR": 1,
-  "BITWISE   BITCOIN      ETF  TR": 9,
-  "BITWISE BITCOIN": 21,
-  "BITWISE BITCOIN ETF": 139,
+  "BITWISE   BITCOIN      ETF  TR": 10,
+  "BITWISE BITCOIN": 23,
+  "BITWISE BITCOIN ETF": 162,
   "BITWISE BITCOIN ETF (TR SHS BEN INT)": 4,
   "BITWISE BITCOIN ETF COMMON SHARES OF BENEFICIAL INTEREST": 3,
   "BITWISE BITCOIN ETF SHS BEN INT": 2,
-  "BITWISE BITCOIN ETF TR": 2165,
-  "BITWISE BITCOIN ETF TR SHS BEN INT": 34,
-  "BITWISE BITCOIN ETF TRUST": 229,
+  "BITWISE BITCOIN ETF TR": 2476,
+  "BITWISE BITCOIN ETF TR SHS": 1,
+  "BITWISE BITCOIN ETF TR SHS BEN INT": 36,
+  "BITWISE BITCOIN ETF TRUST": 253,
   "BITWISE BITCOIN ETP  ETF": 1,
   "BITWISE BITCOIN ETP  ETF TR": 5,
+  "BITWISE BITCOIN ETP ETF TR": 1,
   "BITWISE BITCOIN/SHS BEN INT": 2,
   "BITWISEBITCOINETFTR": 2,
   "COINSHARES BITCOIN": 1,
-  "COINSHARES BITCOIN ETF": 60,
+  "COINSHARES BITCOIN ETF": 75,
   "COINSHARES BITCOIN ETF COM": 1,
+  "COINSHARES ETF TR BITCOIN MING": 1,
   "COINSHARES VALKYRIE BITCOIN": 49,
   "COINSHARES VALKYRIE BITCOIN COM": 1,
   "COINSHARES VALKYRIE BITCOIN FUND": 1,
@@ -1103,35 +1211,36 @@
   "FIDELITY  WISE       ORIGIN    BITCOIN": 1,
   "FIDELITY  WISE       ORIGIN  BITCOIN": 1,
   "FIDELITY  WISE     ORIGIN   BITCOIN": 1,
-  "FIDELITY  WISE     ORIGIN  BITCOIN": 2,
+  "FIDELITY  WISE     ORIGIN  BITCOIN": 3,
   "FIDELITY  WISE  ORIGIN  BITCOIN": 1,
   "FIDELITY BITCOIN": 3,
-  "FIDELITY BITCOIN FUND": 3,
+  "FIDELITY BITCOIN FUND": 4,
   "FIDELITY WISE BITCOIN": 1,
-  "FIDELITY WISE BITCOIN FUND": 10,
-  "FIDELITY WISE ORIGIN    BITCOIN FUND": 26,
-  "FIDELITY WISE ORIGIN (BITCOIN FUND)": 20,
-  "FIDELITY WISE ORIGIN BITCOIN": 4601,
-  "FIDELITY WISE ORIGIN BITCOIN E": 11,
-  "FIDELITY WISE ORIGIN BITCOIN ETF": 34,
+  "FIDELITY WISE BITCOIN FUND": 11,
+  "FIDELITY WISE ORIGIN    BITCOIN FUND": 32,
+  "FIDELITY WISE ORIGIN (BITCOIN FUND)": 22,
+  "FIDELITY WISE ORIGIN BITCOIN": 5249,
+  "FIDELITY WISE ORIGIN BITCOIN E": 12,
+  "FIDELITY WISE ORIGIN BITCOIN ETF": 37,
   "FIDELITY WISE ORIGIN BITCOIN ETF ETV": 4,
   "FIDELITY WISE ORIGIN BITCOIN EXCHANGE TRADED FUND": 1,
-  "FIDELITY WISE ORIGIN BITCOIN F": 82,
+  "FIDELITY WISE ORIGIN BITCOIN F": 86,
   "FIDELITY WISE ORIGIN BITCOIN F SHS ETF": 3,
   "FIDELITY WISE ORIGIN BITCOIN FD SHS": 11,
-  "FIDELITY WISE ORIGIN BITCOIN FUND": 643,
-  "FIDELITY WISE ORIGIN BITCOIN FUND BENEFICIAL INTEREST": 8,
-  "FIDELITY WISE ORIGIN BITCOIN FUND ETF": 13,
-  "FIDELITY WISE ORIGIN BITCOIN SHS": 14,
-  "FIDELITY WISE ORIGIN BITCOIN TRUST": 3,
+  "FIDELITY WISE ORIGIN BITCOIN FUND": 719,
+  "FIDELITY WISE ORIGIN BITCOIN FUND BENEFICIAL INTEREST": 9,
+  "FIDELITY WISE ORIGIN BITCOIN FUND ETF": 16,
+  "FIDELITY WISE ORIGIN BITCOIN SHS": 15,
+  "FIDELITY WISE ORIGIN BITCOIN TRUST": 4,
   "FIDELITY WISE ORIGIN BITCOINSHS": 12,
   "FIDELITYWISEORIGINBITCOIN": 1,
-  "FRANKLIN BITCOIN": 23,
-  "FRANKLIN BITCOIN ETF": 76,
+  "FRANKLIN BITCOIN": 28,
+  "FRANKLIN BITCOIN ETF": 84,
   "FRANKLIN TEMPLETON DIGITAL H BITCOIN ETF": 5,
   "FRANKLIN TEMPLETON DIGITAL HBITCOIN ETF": 1,
   "FRANKLIN TEMPLETON DIGITAL HLD BITCOIN ETF SHS": 1,
   "FRANKLIN TEMPLETON DIGITAL HLDGS TR BITCOIN ETF SHS": 1,
+  "FRANKLIN TEMPLETON DIGITAL HOLDINGS TRUST SHARES OF FRANKLIN BITCOIN": 1,
   "GRAYSCALE     BITCOIN     MINI     TR    ET": 1,
   "GRAYSCALE     BITCOIN     TRUST      ETF": 1,
   "GRAYSCALE     BITCOIN    MINI   TR    ET": 1,
@@ -1146,96 +1255,98 @@
   "GRAYSCALE    BITCOIN    TRUST   ETF": 1,
   "GRAYSCALE    BITCOIN    TRUST  ETF": 1,
   "GRAYSCALE    BITCOIN   MINI      TR   ET": 1,
-  "GRAYSCALE    BITCOIN   MINI     TR   ET": 1,
+  "GRAYSCALE    BITCOIN   MINI     TR   ET": 2,
   "GRAYSCALE    BITCOIN   TRUST      ETF": 1,
-  "GRAYSCALE    BITCOIN   TRUST    ETF": 1,
+  "GRAYSCALE    BITCOIN   TRUST    ETF": 2,
   "GRAYSCALE  BITCOIN MINI TRUST ETF": 3,
-  "GRAYSCALE BITCION MINI TR BTC": 5,
+  "GRAYSCALE BITCION MINI TR BTC": 7,
   "GRAYSCALE BITCION MINI TR ET": 1,
-  "GRAYSCALE BITCOIN": 201,
-  "GRAYSCALE BITCOIN    ETF": 6,
+  "GRAYSCALE BITCOIN": 224,
+  "GRAYSCALE BITCOIN    ETF": 7,
   "GRAYSCALE BITCOIN    ETF MINI TR NEW": 4,
   "GRAYSCALE BITCOIN ETF": 38,
   "GRAYSCALE BITCOIN EXCHANGE TRADED FUND": 1,
   "GRAYSCALE BITCOIN INVESTMENT TRUST": 9,
-  "GRAYSCALE BITCOIN MINI": 83,
-  "GRAYSCALE BITCOIN MINI  TRUST ETF": 41,
-  "GRAYSCALE BITCOIN MINI ETF": 16,
+  "GRAYSCALE BITCOIN MINI": 206,
+  "GRAYSCALE BITCOIN MINI  TRUST ETF": 49,
+  "GRAYSCALE BITCOIN MINI ETF": 18,
   "GRAYSCALE BITCOIN MINI SHS NEW": 1,
-  "GRAYSCALE BITCOIN MINI T": 5,
+  "GRAYSCALE BITCOIN MINI T": 6,
   "GRAYSCALE BITCOIN MINI TR": 9,
   "GRAYSCALE BITCOIN MINI TR   BTC NPV": 1,
-  "GRAYSCALE BITCOIN MINI TR BT": 384,
+  "GRAYSCALE BITCOIN MINI TR BT": 387,
   "GRAYSCALE BITCOIN MINI TR BT SHS": 2,
   "GRAYSCALE BITCOIN MINI TR BTC": 3,
   "GRAYSCALE BITCOIN MINI TR BTC SHS": 4,
   "GRAYSCALE BITCOIN MINI TR BTSHS": 1,
-  "GRAYSCALE BITCOIN MINI TR E": 5,
-  "GRAYSCALE BITCOIN MINI TR ET": 2512,
+  "GRAYSCALE BITCOIN MINI TR E": 6,
+  "GRAYSCALE BITCOIN MINI TR ET": 2985,
+  "GRAYSCALE BITCOIN MINI TR ET S": 1,
   "GRAYSCALE BITCOIN MINI TR ET SHS N": 1,
   "GRAYSCALE BITCOIN MINI TR ET SHS NE": 1,
-  "GRAYSCALE BITCOIN MINI TR ET SHS NEW": 22,
+  "GRAYSCALE BITCOIN MINI TR ET SHS NEW": 24,
   "GRAYSCALE BITCOIN MINI TR ET SHS NEW ADDED": 1,
-  "GRAYSCALE BITCOIN MINI TR ETF": 24,
+  "GRAYSCALE BITCOIN MINI TR ETF": 28,
   "GRAYSCALE BITCOIN MINI TR ETF GRAYSCALE BITCOIN MINI TRUST ETF SHARES": 1,
-  "GRAYSCALE BITCOIN MINI TR ETF NEW": 8,
-  "GRAYSCALE BITCOIN MINI TR ETF SHS NEW": 52,
-  "GRAYSCALE BITCOIN MINI TR ETSHS NEW": 11,
+  "GRAYSCALE BITCOIN MINI TR ETF NEW": 12,
+  "GRAYSCALE BITCOIN MINI TR ETF SHS NEW": 60,
+  "GRAYSCALE BITCOIN MINI TR ETSHS NEW": 12,
   "GRAYSCALE BITCOIN MINI TRET": 3,
   "GRAYSCALE BITCOIN MINI TRT ETF GRAYSCALE BITCOIN MINI TR ETF SHS (P/S)": 3,
-  "GRAYSCALE BITCOIN MINI TRUST": 25,
-  "GRAYSCALE BITCOIN MINI TRUST (BTC)": 36,
+  "GRAYSCALE BITCOIN MINI TRUST": 26,
+  "GRAYSCALE BITCOIN MINI TRUST (BTC)": 37,
   "GRAYSCALE BITCOIN MINI TRUST (BTC) ETV": 1,
   "GRAYSCALE BITCOIN MINI TRUST B": 2,
   "GRAYSCALE BITCOIN MINI TRUST BTC": 2,
-  "GRAYSCALE BITCOIN MINI TRUST E": 12,
-  "GRAYSCALE BITCOIN MINI TRUST ETF": 601,
-  "GRAYSCALE BITCOIN MINI TRUST ETF COMMON UNITS OF FRACTIONAL UNDIVIDED BENEFICIAL INTEREST": 1,
+  "GRAYSCALE BITCOIN MINI TRUST E": 14,
+  "GRAYSCALE BITCOIN MINI TRUST ETF": 684,
+  "GRAYSCALE BITCOIN MINI TRUST ETF COMMON UNITS OF FRACTIONAL UNDIVIDED BENEFICIAL INTEREST": 3,
   "GRAYSCALE BITCOIN MINI TRUST ETF IV": 1,
   "GRAYSCALE BITCOIN MINI TRUST ETF SHS NEW": 1,
-  "GRAYSCALE BITCOIN MINITRUST ETF": 7,
-  "GRAYSCALE BITCOIN TR": 8,
-  "GRAYSCALE BITCOIN TR (BTC SHS)": 1,
-  "GRAYSCALE BITCOIN TR BTC": 1836,
+  "GRAYSCALE BITCOIN MINITRUST ETF": 8,
+  "GRAYSCALE BITCOIN TR": 9,
+  "GRAYSCALE BITCOIN TR (BTC SHS)": 2,
+  "GRAYSCALE BITCOIN TR BTC": 1855,
   "GRAYSCALE BITCOIN TR BTC         S": 1,
   "GRAYSCALE BITCOIN TR BTC     SHS REP COM UT": 1,
-  "GRAYSCALE BITCOIN TR BTC    SHS": 10,
+  "GRAYSCALE BITCOIN TR BTC    SHS": 11,
   "GRAYSCALE BITCOIN TR BTC    SHS REP COM UT": 1,
-  "GRAYSCALE BITCOIN TR BTC SHS": 38,
+  "GRAYSCALE BITCOIN TR BTC SHS": 40,
   "GRAYSCALE BITCOIN TR BTC SHS REP": 7,
   "GRAYSCALE BITCOIN TR BTC SHS REP COM UT": 27,
   "GRAYSCALE BITCOIN TR BTC SHS REP COM UT ADDED": 4,
   "GRAYSCALE BITCOIN TR BTC SHS REPSTG COM UNIT": 25,
-  "GRAYSCALE BITCOIN TR ETF": 32,
-  "GRAYSCALE BITCOIN TR ETF SHS": 2,
-  "GRAYSCALE BITCOIN TR ETF SHS REPSTG COM UNIT": 6,
-  "GRAYSCALE BITCOIN TRUST": 344,
-  "GRAYSCALE BITCOIN TRUST (BTC)": 47,
+  "GRAYSCALE BITCOIN TR ETF": 38,
+  "GRAYSCALE BITCOIN TR ETF SHS": 3,
+  "GRAYSCALE BITCOIN TR ETF SHS REPSTG COM UNIT": 7,
+  "GRAYSCALE BITCOIN TRUST": 589,
+  "GRAYSCALE BITCOIN TRUST (BTC)": 51,
   "GRAYSCALE BITCOIN TRUST (BTC) (GBTC)": 1,
   "GRAYSCALE BITCOIN TRUST (BTC) ETF": 1,
   "GRAYSCALE BITCOIN TRUST - REST": 1,
-  "GRAYSCALE BITCOIN TRUST BTC": 63,
+  "GRAYSCALE BITCOIN TRUST BTC": 65,
   "GRAYSCALE BITCOIN TRUST BTC ACCD INVS": 3,
   "GRAYSCALE BITCOIN TRUST BTC COM": 3,
   "GRAYSCALE BITCOIN TRUST BTC FRACT UNDIV BENEFIC INTEREST": 1,
   "GRAYSCALE BITCOIN TRUST BTC NPV COMMON STOCK": 4,
   "GRAYSCALE BITCOIN TRUST BTC SHS ACCD INVS": 2,
   "GRAYSCALE BITCOIN TRUST COMMON": 3,
-  "GRAYSCALE BITCOIN TRUST ETF": 4860,
+  "GRAYSCALE BITCOIN TRUST ETF": 5609,
   "GRAYSCALE BITCOIN TRUST ETF  SHS REP COM UT": 1,
   "GRAYSCALE BITCOIN TRUST ETF (BTC)": 9,
   "GRAYSCALE BITCOIN TRUST ETF GBTC US": 2,
-  "GRAYSCALE BITCOIN TRUST ETF NPV COMMON STOCK": 6,
+  "GRAYSCALE BITCOIN TRUST ETF NPV COMMON STOCK": 7,
   "GRAYSCALE BITCOIN TRUST ETF S": 1,
-  "GRAYSCALE BITCOIN TRUST ETF SH": 17,
+  "GRAYSCALE BITCOIN TRUST ETF SH": 18,
   "GRAYSCALE BITCOIN TRUST ETF SHS": 1,
-  "GRAYSCALE BITCOIN TRUST ETF SHS REP COM UT": 19,
+  "GRAYSCALE BITCOIN TRUST ETF SHS REP": 1,
+  "GRAYSCALE BITCOIN TRUST ETF SHS REP COM UT": 20,
   "GRAYSCALE BITCOIN TRUST ETF SHS REPSTG COM UNIT": 1,
   "GRAYSCALE BITCOIN TRUST SHS REP COM UT": 2,
   "GRAYSCALE BITCOIN UIT": 2,
   "GRAYSCALE BITCOIN UNT": 1,
-  "GRAYSCALE BITCON TR BTC": 8,
-  "GRAYSCALE INVESTMENTS LLC BITCOIN TRUST": 2,
+  "GRAYSCALE BITCON TR BTC": 9,
+  "GRAYSCALE INVESTMENTS LLC BITCOIN TRUST": 4,
   "GRAYSCALEBITCOINMINITRETF": 1,
   "GRAYSCALEBITCOINTRUSTETF": 3,
   "GREYSCALE BITCOIN MINI TR ETF": 3,
@@ -1247,7 +1358,7 @@
   "INVESCO   GALAXY     BITCOIN   ETF": 1,
   "INVESCO GALAXY BITCOIN": 1,
   "INVESCO GALAXY BITCOIN  ETF": 2,
-  "INVESCO GALAXY BITCOIN ETF": 450,
+  "INVESCO GALAXY BITCOIN ETF": 503,
   "INVESCO GALAXY BITCOIN ETF C": 1,
   "INVESCO GALAXY BITCOIN ETF COM": 7,
   "INVESCO GALAXY BITCOIN ETF COM SHS BEN INT": 1,
@@ -1257,68 +1368,72 @@
   "ISHARES  BITCOIN      TRUST  ETF": 2,
   "ISHARES  BITCOIN   TR": 2,
   "ISHARES  BITCOIN   TRUST  ETF": 5,
-  "ISHARES  BITCOIN  TRUST  ETF": 1,
+  "ISHARES  BITCOIN  TRUST  ETF": 2,
   "ISHARES - BITCOIN TRUST ETF": 1,
-  "ISHARES BITCOIN": 181,
+  "ISHARES BITCOIN": 203,
   "ISHARES BITCOIN      TRUST  ETF": 5,
   "ISHARES BITCOIN  TRUST  ETF": 1,
-  "ISHARES BITCOIN (TRUST ETF)": 5,
-  "ISHARES BITCOIN ETF": 946,
-  "ISHARES BITCOIN ETF IV": 11,
+  "ISHARES BITCOIN (TRUST ETF)": 7,
+  "ISHARES BITCOIN ETF": 964,
+  "ISHARES BITCOIN ETF IV": 12,
   "ISHARES BITCOIN EXCHANGE TRADED FUND": 1,
-  "ISHARES BITCOIN TR": 1019,
+  "ISHARES BITCOIN TR": 1038,
   "ISHARES BITCOIN TR               S": 1,
   "ISHARES BITCOIN TR          SHS": 11,
-  "ISHARES BITCOIN TR   ETF": 40,
+  "ISHARES BITCOIN TR   ETF": 41,
   "ISHARES BITCOIN TR (IBIT)": 2,
   "ISHARES BITCOIN TR (SHS)": 7,
   "ISHARES BITCOIN TR COM NPV": 4,
   "ISHARES BITCOIN TR EFT": 1,
-  "ISHARES BITCOIN TR ETF": 11,
-  "ISHARES BITCOIN TR ETF SHS BEN": 5,
-  "ISHARES BITCOIN TR ETF SHS BEN INT": 31,
+  "ISHARES BITCOIN TR ETF": 14,
+  "ISHARES BITCOIN TR ETF SHS BEN": 6,
+  "ISHARES BITCOIN TR ETF SHS BEN INT": 33,
   "ISHARES BITCOIN TR ISHARES BITCOIN TRUST ETF": 6,
-  "ISHARES BITCOIN TR SHS": 33,
+  "ISHARES BITCOIN TR SHS": 35,
   "ISHARES BITCOIN TR SHS ADDED": 3,
   "ISHARES BITCOIN TR SHS BEN INT": 8,
   "ISHARES BITCOIN TR SHS ETF": 8,
+  "ISHARES BITCOIN TRETFT ETF": 1,
   "ISHARES BITCOIN TRUS": 1,
   "ISHARES BITCOIN TRUS T": 1,
-  "ISHARES BITCOIN TRUST": 289,
-  "ISHARES BITCOIN TRUST   ETF": 46,
+  "ISHARES BITCOIN TRUST": 363,
+  "ISHARES BITCOIN TRUST   ETF": 65,
   "ISHARES BITCOIN TRUST (IBIT)": 4,
   "ISHARES BITCOIN TRUST BENEFICIAL INTEREST": 1,
-  "ISHARES BITCOIN TRUST ETF": 10829,
+  "ISHARES BITCOIN TRUST ETF": 12646,
   "ISHARES BITCOIN TRUST ETF           S": 2,
-  "ISHARES BITCOIN TRUST ETF    SHS BEN INT": 3,
-  "ISHARES BITCOIN TRUST ETF   SHS BEN INT": 13,
-  "ISHARES BITCOIN TRUST ETF (THE) BENEFICIAL INTEREST": 6,
+  "ISHARES BITCOIN TRUST ETF    SHS BEN INT": 4,
+  "ISHARES BITCOIN TRUST ETF   SHS BEN INT": 14,
+  "ISHARES BITCOIN TRUST ETF (THE) BENEFICIAL INTEREST": 17,
   "ISHARES BITCOIN TRUST ETF - RE": 1,
-  "ISHARES BITCOIN TRUST ETF - US ETP": 9,
-  "ISHARES BITCOIN TRUST ETF BENEFICIAL INTEREST": 13,
+  "ISHARES BITCOIN TRUST ETF - US ETP": 10,
+  "ISHARES BITCOIN TRUST ETF BENEFICIAL INTEREST": 14,
   "ISHARES BITCOIN TRUST ETF ETF": 2,
   "ISHARES BITCOIN TRUST ETF ETF-A": 5,
   "ISHARES BITCOIN TRUST ETF HEDGEFUND": 1,
-  "ISHARES BITCOIN TRUST ETF NPV COMMON STOCK": 7,
+  "ISHARES BITCOIN TRUST ETF NPV COMMON STOCK": 8,
   "ISHARES BITCOIN TRUST ETF S": 1,
-  "ISHARES BITCOIN TRUST ETF SHS": 12,
+  "ISHARES BITCOIN TRUST ETF SHS": 15,
   "ISHARES BITCOIN TRUST ETF SHS BEN ETF": 1,
-  "ISHARES BITCOIN TRUST ETF SHS BEN INT": 108,
+  "ISHARES BITCOIN TRUST ETF SHS BEN INT": 121,
   "ISHARES BITCOIN TRUST ETF-A": 1,
   "ISHARES BITCOIN TRUST ETFSHS BEN INT": 1,
   "ISHARES BITCOIN TRUST HEDGEFUND": 21,
-  "ISHARES BITCOIN TRUST REGISTERED": 92,
+  "ISHARES BITCOIN TRUST REGISTERED": 98,
+  "ISHARES BITCOIN TRUST SHS BEN": 1,
   "ISHARES BITCOIN TRUST UIE": 1,
-  "ISHARES BITCOIN/SHS BEN INT": 6,
+  "ISHARES BITCOIN/SHS BEN INT": 7,
   "ISHARESBITCOINETF": 1,
   "ISHARESBITCOINTR": 1,
   "ISHARESBITCOINTRUSTETF": 2,
+  "ISHS BITCOIN TR ETF": 1,
   "ISHS BITCOIN TRUST": 1,
   "ITWISE BITCOIN ETF TR": 2,
-  "MORGAN STANLEY BITCOIN TR": 20,
-  "MORGAN STANLEY BITCOIN TRUST E": 1,
-  "MORGAN STANLEY BITCOIN TRUST ETF": 4,
-  "MORGAN STANLEY BITCOIN TRUST ETP": 1,
+  "MORGAN STANLEY BITCOIN TR": 51,
+  "MORGAN STANLEY BITCOIN TRUST": 2,
+  "MORGAN STANLEY BITCOIN TRUST E": 2,
+  "MORGAN STANLEY BITCOIN TRUST ETF": 10,
+  "MORGAN STANLEY BITCOIN TRUST ETP": 2,
   "NVESCO GALAXY BITCOIN ETF": 2,
   "OINSHARES VALKYRIE BITCOIN": 1,
   "RAYSCALE BITCOIN MINI TR ET": 2,
@@ -1332,24 +1447,24 @@
   "VALKYRIE BITCOIN FD": 25,
   "VALKYRIE BITCOIN FUND": 4,
   "VANECK BITCOIN": 1,
-  "VANECK BITCOIN /SH SH": 1,
-  "VANECK BITCOIN ETF": 847,
+  "VANECK BITCOIN /SH SH": 2,
+  "VANECK BITCOIN ETF": 996,
   "VANECK BITCOIN ETF FORWARD SPL": 1,
   "VANECK BITCOIN ETF IV": 1,
   "VANECK BITCOIN ETF SH BEN INT": 8,
   "VANECK BITCOIN TR": 67,
   "VANECK BITCOIN TR SH BEN INT": 2,
-  "VANECK BITCOIN TRUST": 33,
+  "VANECK BITCOIN TRUST": 37,
   "VANECK BITCOIN TRUST    ETF": 1,
-  "VANECK BITCOIN TRUST ETF": 3,
-  "WISDOMTREE BITCOIN": 5,
+  "VANECK BITCOIN TRUST ETF": 4,
+  "WISDOMTREE BITCOIN": 8,
   "WISDOMTREE BITCOIN   ETF FD SHS BEN INT": 1,
-  "WISDOMTREE BITCOIN ETF": 12,
-  "WISDOMTREE BITCOIN FD": 161,
+  "WISDOMTREE BITCOIN ETF": 13,
+  "WISDOMTREE BITCOIN FD": 187,
   "WISDOMTREE BITCOIN FD SHS": 2,
   "WISDOMTREE BITCOIN FD SHS BEN INT": 2,
   "WISDOMTREE BITCOIN FDSHS BEN INT": 1,
-  "WISDOMTREE BITCOIN FUND": 38,
+  "WISDOMTREE BITCOIN FUND": 42,
   "WISE ORIGIN BITCOIN INDEX FUND": 4
  },
  "per_data_set": {
@@ -4630,6 +4745,547 @@
      "WoodTrust Financial Corp": 725.0,
      "XY Planning Network, Inc.": 231496.0,
      "Yarbrough Capital, LLC": 34073845.0
+    }
+   }
+  },
+  "01sep2026-30nov2026_form13f.zip": {
+   "2021-09-30": {
+    "filer": 1,
+    "nilai_usd": 16252.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 16252.0
+     }
+    }
+   },
+   "2021-12-31": {
+    "filer": 1,
+    "nilai_usd": 15147.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 15147.0
+     }
+    }
+   },
+   "2022-03-31": {
+    "filer": 1,
+    "nilai_usd": 14166.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 14166.0
+     }
+    }
+   },
+   "2022-06-30": {
+    "filer": 1,
+    "nilai_usd": 5415.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 5415.0
+     }
+    }
+   },
+   "2022-09-30": {
+    "filer": 1,
+    "nilai_usd": 5154.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 5154.0
+     }
+    }
+   },
+   "2022-12-31": {
+    "filer": 1,
+    "nilai_usd": 83.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 83.0
+     }
+    }
+   },
+   "2023-03-31": {
+    "filer": 1,
+    "nilai_usd": 1669.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 1669.0
+     }
+    }
+   },
+   "2023-06-30": {
+    "filer": 1,
+    "nilai_usd": 2740.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 2740.0
+     }
+    }
+   },
+   "2023-09-30": {
+    "filer": 1,
+    "nilai_usd": 2606.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 2606.0
+     }
+    }
+   },
+   "2023-12-31": {
+    "filer": 1,
+    "nilai_usd": 5331.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1,
+      "nilai_usd": 5331.0
+     }
+    }
+   },
+   "2024-03-31": {
+    "filer": 3,
+    "nilai_usd": 445778.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 3,
+      "nilai_usd": 445778.0
+     }
+    }
+   },
+   "2024-06-30": {
+    "filer": 4,
+    "nilai_usd": 607254.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 3,
+      "nilai_usd": 368274.0
+     },
+     "TIDAK_TERKLASIFIKASI": {
+      "filer": 1,
+      "nilai_usd": 238980.0
+     }
+    },
+    "tak_terklasifikasi": {
+     "HURRICANE CAPITAL ADVISORS LLC": 238980.0
+    }
+   },
+   "2024-09-30": {
+    "filer": 5,
+    "nilai_usd": 362022.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 5,
+      "nilai_usd": 362022.0
+     }
+    }
+   },
+   "2024-12-31": {
+    "filer": 8,
+    "nilai_usd": 25222902.0,
+    "per_jenis": {
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 7,
+      "nilai_usd": 18187628.0
+     },
+     "TIDAK_TERKLASIFIKASI": {
+      "filer": 1,
+      "nilai_usd": 7035274.0
+     }
+    },
+    "tak_terklasifikasi": {
+     "Daffy Charitable Fund": 7035274.0
+    }
+   },
+   "2025-03-31": {
+    "filer": 10,
+    "nilai_usd": 31265093.0,
+    "per_jenis": {
+     "HEDGE_FUND_DANA_PRIVAT": {
+      "filer": 1,
+      "nilai_usd": 140430.0
+     },
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 8,
+      "nilai_usd": 21038827.0
+     },
+     "TIDAK_TERKLASIFIKASI": {
+      "filer": 1,
+      "nilai_usd": 10085836.0
+     }
+    },
+    "tak_terklasifikasi": {
+     "Daffy Charitable Fund": 10085836.0
+    }
+   },
+   "2025-06-30": {
+    "filer": 10,
+    "nilai_usd": 51340250.0,
+    "per_jenis": {
+     "HEDGE_FUND_DANA_PRIVAT": {
+      "filer": 1,
+      "nilai_usd": 1452146.0
+     },
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 8,
+      "nilai_usd": 28406188.0
+     },
+     "TIDAK_TERKLASIFIKASI": {
+      "filer": 1,
+      "nilai_usd": 21481916.0
+     }
+    },
+    "tak_terklasifikasi": {
+     "Daffy Charitable Fund": 21481916.0
+    }
+   },
+   "2025-09-30": {
+    "filer": 11,
+    "nilai_usd": 65888933.0,
+    "per_jenis": {
+     "HEDGE_FUND_DANA_PRIVAT": {
+      "filer": 1,
+      "nilai_usd": 195000.0
+     },
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 9,
+      "nilai_usd": 33453911.0
+     },
+     "TIDAK_TERKLASIFIKASI": {
+      "filer": 1,
+      "nilai_usd": 32240022.0
+     }
+    },
+    "tak_terklasifikasi": {
+     "Daffy Charitable Fund": 32240022.0
+    }
+   },
+   "2025-12-31": {
+    "filer": 19,
+    "nilai_usd": 91477093.0,
+    "per_jenis": {
+     "BANK": {
+      "filer": 1,
+      "nilai_usd": 708108.0
+     },
+     "HEDGE_FUND_DANA_PRIVAT": {
+      "filer": 1,
+      "nilai_usd": 173030.0
+     },
+     "LAINNYA": {
+      "filer": 1,
+      "nilai_usd": 24315561.0
+     },
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 15,
+      "nilai_usd": 39680942.0
+     },
+     "TIDAK_TERKLASIFIKASI": {
+      "filer": 1,
+      "nilai_usd": 26599452.0
+     }
+    },
+    "tak_terklasifikasi": {
+     "Daffy Charitable Fund": 26599452.0
+    }
+   },
+   "2026-03-31": {
+    "filer": 22,
+    "nilai_usd": 69177895.0,
+    "per_jenis": {
+     "BANK": {
+      "filer": 2,
+      "nilai_usd": 1573806.0
+     },
+     "HEDGE_FUND_DANA_PRIVAT": {
+      "filer": 1,
+      "nilai_usd": 360226.0
+     },
+     "INSTITUSI": {
+      "filer": 1,
+      "nilai_usd": 19986084.0
+     },
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 16,
+      "nilai_usd": 19927920.0
+     },
+     "TIDAK_TERKLASIFIKASI": {
+      "filer": 2,
+      "nilai_usd": 27329859.0
+     }
+    },
+    "tak_terklasifikasi": {
+     "Daffy Charitable Fund": 26900477.0,
+     "MLG Wealth Management DBA Pine Grove Financial Group": 429382.0
+    }
+   },
+   "2026-06-30": {
+    "filer": 34,
+    "nilai_usd": 74446800.0,
+    "per_jenis": {
+     "BANK": {
+      "filer": 3,
+      "nilai_usd": 2147610.0
+     },
+     "HEDGE_FUND_DANA_PRIVAT": {
+      "filer": 1,
+      "nilai_usd": 432770.0
+     },
+     "INSTITUSI": {
+      "filer": 2,
+      "nilai_usd": 17974069.0
+     },
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 23,
+      "nilai_usd": 21053132.0
+     },
+     "TIDAK_TERKLASIFIKASI": {
+      "filer": 5,
+      "nilai_usd": 32839219.0
+     }
+    },
+    "tak_terklasifikasi": {
+     "Daffy Charitable Fund": 25059584.0,
+     "Jaffetilchin Investment Partners, LLC": 4524025.0,
+     "MLG Wealth Management DBA Pine Grove Financial Group": 313444.0,
+     "REYL & Cie S.A.": 2305262.0,
+     "Vantage Investment Partners, LLC": 636904.0
+    }
+   },
+   "2026-09-30": {
+    "filer": 2188,
+    "nilai_usd": 29345677300.0,
+    "per_jenis": {
+     "BANK": {
+      "filer": 98,
+      "nilai_usd": 7353469907.0
+     },
+     "HEDGE_FUND_DANA_PRIVAT": {
+      "filer": 86,
+      "nilai_usd": 5094308634.0
+     },
+     "INSTITUSI": {
+      "filer": 65,
+      "nilai_usd": 1505954528.0
+     },
+     "LAINNYA": {
+      "filer": 44,
+      "nilai_usd": 237037797.0
+     },
+     "MANAJER_REKSA_DANA": {
+      "filer": 30,
+      "nilai_usd": 2956899032.0
+     },
+     "PEMBUAT_PASAR": {
+      "filer": 17,
+      "nilai_usd": 4188994553.0
+     },
+     "PENASIHAT_KEKAYAAN": {
+      "filer": 1658,
+      "nilai_usd": 5891699257.0
+     },
+     "TIDAK_TERKLASIFIKASI": {
+      "filer": 190,
+      "nilai_usd": 2117313592.0
+     }
+    },
+    "tak_terklasifikasi": {
+     "1832 Asset Management L.P.": 352967.0,
+     "ABOUND FINANCIAL, LLC": 2504272.0,
+     "ACT Capital Partners, L.P.": 1061196.0,
+     "ALBION FINANCIAL GROUP /UT": 1446.0,
+     "ALLEN OPERATIONS LLC": 31727268.0,
+     "ARP Global Capital Ltd": 33414040.0,
+     "AlTi Global, Inc.": 18742366.0,
+     "Alamea Verwaltungs GmbH": 16943973.0,
+     "American Trust": 1442395.0,
+     "Amtrust Financial Services, Inc.": 4189590.0,
+     "Arbor Wealth Management LLC\\AZ": 1635976.0,
+     "Associated Banc-Corp": 443249.0,
+     "Atlantic Union Bankshares Corp": 1514591.0,
+     "Avenir Tech Ltd": 451113828.0,
+     "BANQUE PICTET & CIE SA": 217764.0,
+     "BENJAMIN EDWARDS INC": 4422547.0,
+     "BESSEMER GROUP INC": 1358.0,
+     "BLUEFIN CAPITAL MANAGEMENT, LLC": 482705.0,
+     "BOYD WATTERSON ASSET MANAGEMENT LLC/OH": 9301.0,
+     "BROWN ADVISORY INC": 9616732.0,
+     "Banco Santander, S.A.": 4351067.0,
+     "BankPlus Trust Department": 212617.0,
+     "Banque Transatlantique SA": 32428.0,
+     "Bay Colony Advisory Group, Inc d/b/a Bay Colony Advisors": 1475871.0,
+     "Belvedere Trading LLC": 11062742.0,
+     "Blue Sparrow, LLC /DE": 47340000.0,
+     "Blue Trust, Inc.": 9825257.0,
+     "Broadhurst Jeffrey B": 3584146.0,
+     "CAMBRIDGE ASSOCIATES LLC /MA/ /ADV": 1396388.0,
+     "CAPITAL MANAGEMENT ASSOCIATES /NY/": 426060.0,
+     "CARY STREET PARTNERS FINANCIAL LLC": 4912808.0,
+     "CITIZENS FINANCIAL GROUP INC/RI": 3279250.0,
+     "CITY HOLDING CO": 59981.0,
+     "CMT Capital Markets Trading GmbH": 340469.0,
+     "COHEN & STEERS, INC.": 1235.0,
+     "COMPASS CAPITAL CORP /MA/ /ADV": 1695868.0,
+     "CREATIVE FINANCIAL DESIGNS INC /ADV": 49294.0,
+     "CSS LLC/IL": 47908.0,
+     "Capital Markets Trading UK LLP": 1042237.0,
+     "Capstone Capital Management Ltd": 765908.0,
+     "Chevy Chase Trust Holdings, LLC": 656880.0,
+     "Claar Advisors LLC": 17150814.0,
+     "Clear Street Group Inc.": 10846162.0,
+     "Clearstead Trust, LLC": 18433.0,
+     "Compagnie Lombard Odier SCmA": 2835138.0,
+     "Compass Financial Group, Inc. (Ohio)": 1678290.0,
+     "Comprehensive Financial Planning, Inc./PA": 18552.0,
+     "Copperwood Asset Management LP": 70132648.0,
+     "Corecam AG": 1701400.0,
+     "Corecam Pte. Ltd.": 3758796.0,
+     "Cypress Capital Group": 443813.0,
+     "DCF Advisers, LLC": 946800.0,
+     "DELTA ASSET MANAGEMENT LLC/TN": 34550.0,
+     "Daffy Charitable Fund": 35749639.0,
+     "Dakota Wealth Management": 7876067.0,
+     "Deeter Investments LLP": 236700.0,
+     "Dixon Mitchell Investment Counsel Inc.": 30592.0,
+     "Donor Advised Charitable Giving, Inc.": 233860.0,
+     "EDMOND DE ROTHSCHILD HOLDING S.A.": 198056.0,
+     "EFG International AG": 8441049.0,
+     "Empirical Finance, LLC": 1162240.0,
+     "Empirical Financial Services, LLC d.b.a. Empirical Wealth Management": 505544.0,
+     "Equitable Holdings, Inc.": 11035929.0,
+     "FARMERS & MERCHANTS INVESTMENTS INC": 12356.0,
+     "FELL CAPITAL MANAGEMENT /ADV": 1133871.0,
+     "FIRST HORIZON CORP": 7101.0,
+     "FORT WASHINGTON INVESTMENT ADVISORS INC /OH/": 302645.0,
+     "FRANKLIN TEMPLETON INC": 5979779.0,
+     "Federation des caisses Desjardins du Quebec": 2642189.0,
+     "Financial Security Advisor, Inc.": 5395523.0,
+     "Franchise GP Ltd": 10956038.0,
+     "GROUP ONE TRADING LLC": 249905.0,
+     "GUGGENHEIM CAPITAL LLC": 7843024.0,
+     "GW HENSSLER & ASSOCIATES LTD": 328862.0,
+     "Gerald Baker Financial Group LLC": 241576.0,
+     "Gruss & Co., LLC": 1027278.0,
+     "Gunpowder Capital Management, LLC dba Oliver Wealth Management": 293566.0,
+     "HRT FINANCIAL LP": 166715.0,
+     "Harvest Portfolios Group Inc.": 48937583.0,
+     "Hilltop Holdings Inc.": 797907.0,
+     "Humankind Investments LLC": 11621970.0,
+     "Indiana Trust & Investment Management Co": 216310.0,
+     "Indie Asset Partners, LLC": 215681.0,
+     "Intesa Sanpaolo S.p.A.": 61401510.0,
+     "Intesa Sanpaolo Wealth Management": 14202.0,
+     "Intesa Sanpaolo Wealth Management SA": 3711191.0,
+     "J. Safra Sarasin Holding AG": 17737670.0,
+     "JONES FINANCIAL COMPANIES LLLP": 90698.0,
+     "JTC Employer Solutions Trustee Ltd": 2707.0,
+     "Jaffetilchin Investment Partners, LLC": 6526663.0,
+     "Janus Henderson Group Ltd.": 17118494.0,
+     "Jump Financial, LLC": 1440585.0,
+     "K.J. Harrison & Partners Inc": 2486676.0,
+     "K2 PRINCIPAL FUND, L.P.": 6880490.0,
+     "KEYBANK NATIONAL ASSOCIATION/OH": 1657660.0,
+     "Koshinski Asset Management, Inc.": 850582.0,
+     "Kozak & Associates, Inc.": 61105.0,
+     "LFA - Lugano Financial Advisors SA": 188487.0,
+     "Laurore Ltd": 153678848.0,
+     "Longitude (Cayman) Ltd.": 18344250.0,
+     "MACQUARIE GROUP LTD": 232685899.0,
+     "MEITAV INVESTMENT HOUSE LTD": 46817486.0,
+     "MERCER GLOBAL ADVISORS INC /ADV": 14970813.0,
+     "MIRAE ASSET GLOBAL ETFS HOLDINGS Ltd.": 29892938.0,
+     "MLG Wealth Management DBA Pine Grove Financial Group": 427923.0,
+     "Marathon Trading Investment Management LLC": 3399675.0,
+     "MassMutual Private Wealth & Trust, FSB": 212900.0,
+     "Mechanics Financial Corp": 165690.0,
+     "Mirabaud & Cie SA": 781110.0,
+     "NATIXIS": 399502.0,
+     "NEUBERGER BERMAN GROUP LLC": 3559971.0,
+     "NICOLET BANKSHARES INC": 9992859.0,
+     "NKCFO LLC": 3182.0,
+     "NORTHERN TRUST CORP": 2034214.0,
+     "NORTHWESTERN MUTUAL WEALTH MANAGEMENT CO": 45891471.0,
+     "Nan Fung Group Holdings Ltd": 755925.0,
+     "National Philanthropic Trust": 3625363.0,
+     "New Vernon Capital Holdings II LLC": 126445.0,
+     "Noble Wealth Management PBC": 582331.0,
+     "Nuveen, LLC": 285180.0,
+     "OAKWORTH CAPITAL, INC.": 682399.0,
+     "OLD MISSION CAPITAL LLC": 30451892.0,
+     "ORBA Wealth Advisors, L.L.C.": 479860.0,
+     "OSAIC HOLDINGS, INC.": 47028962.0,
+     "Orland Properties Ltd": 2233785.0,
+     "PATTEN & PATTEN INC/TN": 747120.0,
+     "PBCay One RSC Ltd": 18939787.0,
+     "PEAPACK GLADSTONE FINANCIAL CORP": 1302.0,
+     "PFG Investments, LLC": 1459003.0,
+     "PPSC Investment Service Corp": 33068903.0,
+     "Pathstone Holdings, LLC": 18010768.0,
+     "Pinnacle Financial Partners, Inc.": 3570741.0,
+     "Power Alpha Investment Ltd": 25142274.0,
+     "Purpose Unlimited Inc.": 3312420.0,
+     "Quadrature Capital Ltd": 1764761.0,
+     "RBF Capital, LLC": 10797000.0,
+     "REGIONS FINANCIAL CORP": 907619.0,
+     "ROBERTS GLORE & CO INC /IL/": 531723.0,
+     "Rakuten Group, Inc.": 5893593.0,
+     "Rakuten Investment Management, Inc.": 20264185.0,
+     "Rathbones Group PLC": 834098.0,
+     "Regency Capital Management Inc.\\DE": 201668.0,
+     "Rising Stella Capital Pte. Ltd": 36723295.0,
+     "Robinhood Markets, Inc.": 53387.0,
+     "Russell Investments Group, Ltd.": 7432.0,
+     "SANDERS MORRIS HARRIS LLC": 765723.0,
+     "SANTA MONICA PARTNERS LP": 4674.0,
+     "SIG BROKERAGE, LP": 3212540.0,
+     "SIH Partners, LLLP": 1186672.0,
+     "SPROTT INC.": 1625989.0,
+     "STEPH & CO": 46157.0,
+     "Schear Investment Advisers, LLC": 707165.0,
+     "Select Asset Management & Trust": 1669.0,
+     "Seven Bridges Advisors LLC": 641457.0,
+     "Spear Holdings RSC Ltd": 18939740.0,
+     "StoneX Group Inc.": 3140682.0,
+     "Stonebridge Financial Group, LLC": 237126.0,
+     "Stonehage Fleming Financial Services Holdings Ltd": 595347.0,
+     "Strategic Advocates LLC": 115570.0,
+     "T3 Companies, LLC": 5401636.0,
+     "TCW GROUP INC": 911850.0,
+     "TD Waterhouse Canada Inc.": 729082.0,
+     "THURSTON, SPRINGER, MILLER, HERD & TITAK, INC.": 7205.0,
+     "TLT Family Holdco ULC": 8521200.0,
+     "TOEWS CORP /ADV": 189.0,
+     "TOMPKINS FINANCIAL CORP": 82122.0,
+     "TOWARZYSTWO FUNDUSZY INWESTYCYJNYCH PZU SA": 1030678.0,
+     "TRUIST FINANCIAL CORP": 10211236.0,
+     "Titan Wealth (CI) Ltd": 173399.0,
+     "Titiun Yejiel": 899460.0,
+     "Tolleson Wealth Management, Inc.": 3913473.0,
+     "Tower Research Capital LLC (TRC)": 285928.0,
+     "Trustees of Dartmouth College": 9540478.0,
+     "UHLMANN PRICE SECURITIES, LLC": 352967.0,
+     "Union Bancaire Privee, UBP SA": 1101552.0,
+     "United Capital Management of KS, Inc.": 40160964.0,
+     "VISION FINANCIAL MARKETS LLC": 60231.0,
+     "Vantage Investment Partners, LLC": 905709.0,
+     "Vise Technologies, Inc.": 35396789.0,
+     "Vontobel Holding Ltd.": 1846545.0,
+     "WINTON GROUP Ltd": 47217552.0,
+     "WIT Partners Advisory Pte. Ltd.": 527841.0,
+     "WIT, LLC": 3833120.0,
+     "Walleye Trading LLC": 6387069.0,
+     "Wealth Enhancement Trust Services, Inc.": 14486.0,
+     "Wealth High Governance Asset Management Ltda.": 1637254.0,
+     "WoodTrust Financial Corp": 626.0,
+     "XY Planning Network, Inc.": 394342.0,
+     "YANKCOM Partnership": 100772.0,
+     "Yarbrough Capital, LLC": 6735725.0
     }
    }
   }
