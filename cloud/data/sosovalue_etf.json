@@ -1,5 +1,5 @@
 {
- "ditarik_utc": "2026-12-13 19:42",
+ "ditarik_utc": "2026-12-20 10:34",
  "data": {
   "us-btc-spot/metrik": {
    "code": 0,
@@ -7,33 +7,33 @@
    "traceId": null,
    "data": {
     "totalNetAssets": {
-     "value": "54512034178.1310445300000000",
-     "lastUpdateDate": "2026-12-11",
+     "value": "52509380692.2243200000000000",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "totalNetAssetsPercentage": {
-     "value": "0.05822447",
-     "lastUpdateDate": "2026-12-11",
+     "value": "0.05712002",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "dailyNetInflow": {
-     "value": "-197185479.0000000100000000",
-     "lastUpdateDate": "2026-12-11",
+     "value": "12551830.0250000000000000",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "cumNetInflow": {
-     "value": "49993412668.1879985100500000",
-     "lastUpdateDate": "2026-12-11",
+     "value": "49091079668.8779985128500000",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "dailyTotalValueTraded": {
-     "value": "1899154891.0000000000000000",
-     "lastUpdateDate": "2026-12-11",
+     "value": "1921570234.3070000000000000",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "totalTokenHoldings": {
-     "value": "1171731.94182330",
-     "lastUpdateDate": "2026-12-11",
+     "value": "1149505.55928780",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "list": [
@@ -43,37 +43,37 @@
       "institute": "BlackRock ",
       "fee": {
        "value": "0.00250000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.03530179",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.03474744",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "33050915800.0000040000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "31942669320.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
-       "value": "-75821760.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "18569520.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "59989934743.6599989345000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "59556716623.6599989345000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "1356986067.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1386118399.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.001785239487978152",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0011244232484199923",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -83,77 +83,77 @@
       "institute": "Fidelity",
       "fee": {
        "value": "0.00000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00882680",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00837485",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "8263998681.4890400000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "7698839949.7203200000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
-       "value": "-121363719.0000000100000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "2972854.4250000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "10304094623.9749998607000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "9909372954.8249998627000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "268629105.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "261338338.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0013489945870891473",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0008058164502959819",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
      {
       "id": 1746110179697852418,
-      "ticker": "ARKB",
-      "institute": "Ark & 21Shares",
+      "ticker": "TBIT",
+      "institute": "21Shares",
       "fee": {
        "value": "0.00210000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00135123",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00134354",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "1265072469.6400000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1235095700.9300000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "831041138.4549999851000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "826873502.6949999849000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "32979654.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "31919507.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0013093871535054813",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.000694560809623157",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -163,37 +163,37 @@
       "institute": "Invesco",
       "fee": {
        "value": "0.00250000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
        "value": "0.00024570",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "230033107.2600000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "225869458.7400000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
        "value": "132682942.2550000071000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "1551589.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1714323.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "0.00029470862176106394",
-       "lastUpdateDate": "2026-12-11",
+       "value": "-0.00011714173375898529",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -203,37 +203,37 @@
       "institute": "WisdomTree",
       "fee": {
        "value": "0.00250000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00010074",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00008611",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "94317565.4400000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "79163808.9200000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
-       "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "-13234071.4000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "75895048.2250000100000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "62660976.8250000100000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "476542.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "937217.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0008210288257415321",
-       "lastUpdateDate": "2026-12-11",
+       "value": "-0.00021602573490719923",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -243,37 +243,37 @@
       "institute": "Valkyrie",
       "fee": {
        "value": "0.00250000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00028633",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00028819",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "268075048.0000000300000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "264930701.5000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
-       "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "2311002.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "301846857.4999999287000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "304157859.4999999287000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "1318911.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "867057.3070000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0006562080332073172",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00025703136561538997",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -283,37 +283,37 @@
       "institute": "Bitwise",
       "fee": {
        "value": "0.00200000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00167906",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00166368",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "1572001953.8300002000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1529390823.0600000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "1837201101.0099999821500000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1826435252.3099999821500000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "64788493.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "59762570.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0006667636941840582",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0022884777960139324",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -323,37 +323,37 @@
       "institute": "Franklin",
       "fee": {
        "value": "0.00190000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00026829",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00026768",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "251183159.1500000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "246072514.6000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
        "value": "308122930.9000000054000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "10357416.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "7452033.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0016567955885589125",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0019790320783759086",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -363,37 +363,37 @@
       "institute": "VanEck",
       "fee": {
        "value": "0.00250000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00069564",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00069758",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "651285941.2500000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "641276212.5000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
-       "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1932525.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "963554440.5999999733000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "966769352.5999999733000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "8758590.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "13293570.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0015702645876819465",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0012807078821748252",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -403,37 +403,37 @@
       "institute": "Grayscale",
       "fee": {
        "value": "0.01500000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00590439",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00575621",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "5527925351.4200000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "5291580468.1300000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "-28376179620.0000001865000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "-28509150237.0000001865000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "84841131.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "82844158.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0009549284920505885",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00024757194526081605",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -443,37 +443,37 @@
       "institute": "Grayscale",
       "fee": {
        "value": "0.00150000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00297939",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00306847",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "2789422764.2520003000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "2820788903.4840000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "2766203007.8880000080000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "2850388964.8880000080000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "49707533.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "51827871.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.00018010387612754641",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0003521318857901967",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -483,37 +483,37 @@
       "institute": "Morgan Stanley",
       "fee": {
        "value": "0.00140000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00058511",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00058057",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "547802336.4000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "533702830.6400000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "859015453.7200000016000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "856048545.4200000026000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "18759860.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "23495191.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0021400719239429433",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0026538539402189976",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      }
@@ -526,6 +526,41 @@
    "msg": null,
    "traceId": null,
    "data": [
+    {
+     "date": "2026-12-18",
+     "totalNetInflow": 12551830.025,
+     "totalValueTraded": 1900215193,
+     "totalNetAssets": 52509380692.22432,
+     "cumNetInflow": 49069663684.553
+    },
+    {
+     "date": "2026-12-17",
+     "totalNetInflow": -89352004.25,
+     "totalValueTraded": 2212769628,
+     "totalNetAssets": 52968532847.603035,
+     "cumNetInflow": 49057111854.528
+    },
+    {
+     "date": "2026-12-16",
+     "totalNetInflow": -281630563.625,
+     "totalValueTraded": 2305958445.6,
+     "totalNetAssets": 50469016527.55128,
+     "cumNetInflow": 49146463858.778
+    },
+    {
+     "date": "2026-12-15",
+     "totalNetInflow": -250804207.7,
+     "totalValueTraded": 2230802742.6,
+     "totalNetAssets": 52619953333.62648,
+     "cumNetInflow": 49428094422.403
+    },
+    {
+     "date": "2026-12-14",
+     "totalNetInflow": -293098053.76,
+     "totalValueTraded": 1723945747.6,
+     "totalNetAssets": 54255003881.70832,
+     "cumNetInflow": 49678898630.103
+    },
     {
      "date": "2026-12-11",
      "totalNetInflow": -197185479.0,
@@ -2590,41 +2625,6 @@
      "totalValueTraded": 9782200371,
      "totalNetAssets": 158964621380.81595,
      "cumNetInflow": 62769690702.083
-    },
-    {
-     "date": "2025-10-09",
-     "totalNetInflow": 197684064.68000004,
-     "totalValueTraded": 5317752881.17,
-     "totalNetAssets": 164793004460.25983,
-     "cumNetInflow": 62774194474.312996
-    },
-    {
-     "date": "2025-10-08",
-     "totalNetInflow": 440725128.4,
-     "totalValueTraded": 5150595741.34,
-     "totalNetAssets": 168002961067.15045,
-     "cumNetInflow": 62576510409.632996
-    },
-    {
-     "date": "2025-10-07",
-     "totalNetInflow": 875607450,
-     "totalValueTraded": 7780367922.7,
-     "totalNetAssets": 164909175396.5847,
-     "cumNetInflow": 62135785281.233
-    },
-    {
-     "date": "2025-10-06",
-     "totalNetInflow": 1205182658.7099998,
-     "totalValueTraded": 6529404780.5,
-     "totalNetAssets": 169543558663.73883,
-     "cumNetInflow": 61260177831.233
-    },
-    {
-     "date": "2025-10-03",
-     "totalNetInflow": 985081713.27,
-     "totalValueTraded": 7518173461.1,
-     "totalNetAssets": 164496693923.12054,
-     "cumNetInflow": 60054995172.522995
     }
    ],
    "tid": ""
@@ -2635,33 +2635,33 @@
    "traceId": null,
    "data": {
     "totalNetAssets": {
-     "value": "7153828863.7667605400000000",
-     "lastUpdateDate": "2026-12-11",
+     "value": "7495037556.9704801000000000",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "totalNetAssetsPercentage": {
-     "value": "0.04071422",
-     "lastUpdateDate": "2026-12-11",
+     "value": "0.04087640",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "dailyNetInflow": {
-     "value": "-3001759.5599999950000000",
-     "lastUpdateDate": "2026-12-11",
+     "value": "42999831.6200000000000000",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "cumNetInflow": {
-     "value": "10544559604.9858496322000000",
-     "lastUpdateDate": "2026-12-11",
+     "value": "10592390064.2758496321000000",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "dailyTotalValueTraded": {
-     "value": "254876054.3550000000000000",
-     "lastUpdateDate": "2026-12-11",
+     "value": "545107896.0000000000000000",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "totalTokenHoldings": {
-     "value": "4979332.77959778",
-     "lastUpdateDate": "2026-12-11",
+     "value": "5000014.16494240",
+     "lastUpdateDate": "2026-12-18",
      "status": "1"
     },
     "list": [
@@ -2671,37 +2671,37 @@
       "institute": "Grayscale",
       "fee": {
        "value": "0.02500000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00559061",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00551847",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "982316414.2500000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1011858434.0500001000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
-       "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "9567440.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "-5526229019.0000000626000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "-5536952995.0000000626000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "16997213.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "38511488.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0000435900788979815",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00005853185387105775",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -2711,37 +2711,37 @@
       "institute": "Bitwise",
       "fee": {
        "value": "0.00200000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00086318",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00086098",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "151667177.0400000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "157867233.1200000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
        "value": "386427191.1999999956500000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "5207106.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "7244773.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0015136896755152396",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0022801874263951305",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -2751,37 +2751,37 @@
       "institute": "BlackRock",
       "fee": {
        "value": "0.00250000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.02047548",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.02097683",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "3597713468.7257605000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "3846281692.2004800000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
-       "value": "42917677.4400000050000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "37903309.9200000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "10699927860.7248498647000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "10800319114.0048498647000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "152907979.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "339864155.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0019497196724352905",
-       "lastUpdateDate": "2026-12-11",
+       "value": "-0.00006621901900638605",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -2791,37 +2791,37 @@
       "institute": "VanEck",
       "fee": {
        "value": "0.00200000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00035552",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00034867",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "62467354.2500000100000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "63931637.2500000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "151057496.4999999984000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "150008254.4999999984000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "1116823.3550000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "3969929.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0008301015886230667",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0005961485054881699",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -2831,37 +2831,37 @@
       "institute": "21Shares",
       "fee": {
        "value": "0.00210000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00006504",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00006284",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "11428541.5800000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "11523091.5800000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "20325493.6099999982800000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "19971453.0799999982800000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "2300299.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1971817.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0010798910704056253",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.000998726767040159",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -2871,37 +2871,37 @@
       "institute": "Invesco",
       "fee": {
        "value": "0.00250000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00007292",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00007290",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "12812346.1080000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "13367599.2640000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
        "value": "22787860.9650000005700000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "226502.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "853682.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0005358977928103803",
-       "lastUpdateDate": "2026-12-11",
+       "value": "-0.00040091447193757457",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -2911,37 +2911,37 @@
       "institute": "Fidelity",
       "fee": {
        "value": "0.00250000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00386038",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00374896",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "678301227.2500000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "687403688.6250000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
-       "value": "-43043970.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "-4470918.3000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "2232058256.7999998683400000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "2215406994.8999998683400000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "25669889.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "39432558.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0012538341607429837",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00046560904501435907",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -2951,37 +2951,37 @@
       "institute": "Franklin",
       "fee": {
        "value": "0.00190000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00016108",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00016067",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "28303158.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "29460475.2000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
        "value": "63789199.8500000010000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "163176.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1075267.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0014541840172040965",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0021223282915681096",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -2991,37 +2991,37 @@
       "institute": "Grayscale",
       "fee": {
        "value": "0.00150000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00664269",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00655547",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "1167176565.2330000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1202001469.2810000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
-       "value": "-2875467.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "1823919874.7759999884000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "1809105799.7759999884000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "37486954.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "97871486.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0001971853615431174",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0004270542358879581",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -3031,37 +3031,37 @@
       "institute": "BlackRock",
       "fee": {
        "value": "0.00250000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00247862",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00241877",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "435515175.8400000300000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "443501706.2400000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "628697935.3599999786000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "619088852.2399999786000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "12506966.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "13522141.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.001913081073221079",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.0010802523491098004",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      },
@@ -3071,37 +3071,37 @@
       "institute": "Morgan Stanley",
       "fee": {
        "value": "0.00140000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssetsPercentage": {
-       "value": "0.00014870",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.00015184",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "netAssets": {
-       "value": "26127435.4900000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "27840530.1600000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyNetInflow": {
        "value": "0.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "cumNetInflow": {
-       "value": "41797454.2000000008600000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "42438338.7600000007600000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "dailyValueTraded": {
-       "value": "293147.0000000000000000",
-       "lastUpdateDate": "2026-12-11",
+       "value": "790600.0000000000000000",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       },
       "discountPremiumRate": {
-       "value": "-0.0006481879940525292",
-       "lastUpdateDate": "2026-12-11",
+       "value": "0.002312091028082719",
+       "lastUpdateDate": "2026-12-18",
        "status": "1"
       }
      }
@@ -3114,6 +3114,41 @@
    "msg": null,
    "traceId": null,
    "data": [
+    {
+     "date": "2026-12-18",
+     "totalNetInflow": 42999831.62,
+     "totalValueTraded": 545113863.2,
+     "totalNetAssets": 7495037556.97048,
+     "cumNetInflow": 10584077597.05085
+    },
+    {
+     "date": "2026-12-17",
+     "totalNetInflow": 49286845.7,
+     "totalValueTraded": 742461044.3,
+     "totalNetAssets": 7413154767.31476,
+     "cumNetInflow": 10541077765.43085
+    },
+    {
+     "date": "2026-12-16",
+     "totalNetInflow": -11960975,
+     "totalValueTraded": 467738944.1,
+     "totalNetAssets": 6684768119.0924,
+     "cumNetInflow": 10491790919.73085
+    },
+    {
+     "date": "2026-12-15",
+     "totalNetInflow": 13990878.88,
+     "totalValueTraded": 377416915.7,
+     "totalNetAssets": 6960288274.96856,
+     "cumNetInflow": 10503751894.73085
+    },
+    {
+     "date": "2026-12-14",
+     "totalNetInflow": -46486121.91,
+     "totalValueTraded": 274326711.9,
+     "totalNetAssets": 7097890950.341001,
+     "cumNetInflow": 10489761015.85085
+    },
     {
      "date": "2026-12-11",
      "totalNetInflow": -3001759.559999995,
@@ -5178,41 +5213,6 @@
      "totalValueTraded": 2820823999,
      "totalNetAssets": 28748375683.782997,
      "cumNetInflow": 14480074053.285997
-    },
-    {
-     "date": "2025-10-10",
-     "totalNetInflow": -174825972.20999902,
-     "totalValueTraded": 4769140558,
-     "totalNetAssets": 27508588712.695,
-     "cumNetInflow": 14908595831.086
-    },
-    {
-     "date": "2025-10-09",
-     "totalNetInflow": -8543553.710000003,
-     "totalValueTraded": 2340499192,
-     "totalNetAssets": 29901359532.66,
-     "cumNetInflow": 15083421803.296
-    },
-    {
-     "date": "2025-10-08",
-     "totalNetInflow": 69045977.79999886,
-     "totalValueTraded": 2053345313,
-     "totalNetAssets": 31172947812.433,
-     "cumNetInflow": 15091965357.005999
-    },
-    {
-     "date": "2025-10-07",
-     "totalNetInflow": 420865301.305,
-     "totalValueTraded": 4048457994,
-     "totalNetAssets": 30848237027.501003,
-     "cumNetInflow": 15022919379.206001
-    },
-    {
-     "date": "2025-10-06",
-     "totalNetInflow": 181727423.1,
-     "totalValueTraded": 2647106198,
-     "totalNetAssets": 32027479365.265,
-     "cumNetInflow": 14602054077.901001
     }
    ],
    "tid": ""
