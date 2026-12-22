@@ -125,5 +125,17 @@
    "rsi=34",
    "skor=54"
   ]
+ },
+ {
+  "chat": "41df00a8496318d0",
+  "waktu": 1797944035.8734264,
+  "waktu_utc": "2026-12-22 12:53",
+  "pesan": "analisa saham bca",
+  "balasan": "🕒 Data per 21 Des 2026 (penutupan) · sumber Yahoo Finance (native)\nCandle 22 Des belum ada di data.\n\n━━━━━━━━━━━━━━━━━━━━\n$BBCA.JK — Bank Central Asia, perbankan (BEI)\n━━━━━━━━━━━━━━━━━━━━\n\n🧮 SKOR 50/100 → NETRAL (penilaian kualitatif, belum terkalib\n[...dipangkas...]\n-november-2026 · https://finansial.bisnis.com/read/20261120/90/2023006/jadwal-dividen-interim-bca-bbca-rp35-per-saham-cum-date-27-november-2026 · https://economy.okezone.com/read/2026/03/12/278/3206574/bca-tebar-dividen-rp336-per-saham-naik-12-persen",
+  "angka_kunci": [
+   "invalid=5.400",
+   "rsi=56",
+   "skor=50"
+  ]
  }
 ]
