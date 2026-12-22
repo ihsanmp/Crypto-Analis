@@ -621,3 +621,5 @@ def test_banding_perubahan_dalam_hari_kalender(monkeypatch):
         b = banding.satu_aset("X", pasar, 60)
         assert b["perubahan_7h_persen"] == pytest.approx((399 / (399 - n7) - 1) * 100, abs=0.01)
         assert b["perubahan_30h_persen"] == pytest.approx((399 / (399 - n30) - 1) * 100, abs=0.01)
+        # Saham: candle terakhir sudah tutup dan harus ikut dihitung di EMA/RSI.
+        assert b["ema21_harian"] == pytest.approx(389 if pasar else 388, abs=0.01)

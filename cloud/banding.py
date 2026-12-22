@@ -69,7 +69,8 @@ def satu_aset(simbol, pasar, hari):
     tutup = [c[4] for c in candles]
     harga = tutup[-1]
 
-    a = analyze(candles)
+    # market.tarik sudah membuang candle berjalan; membuang lagi = telat satu hari bursa.
+    a = analyze(candles, drop_unclosed=not pasar)
     atr = (atr_series(tinggi, rendah, tutup, 14) or [None])[-1]
 
     def tgl(c):
