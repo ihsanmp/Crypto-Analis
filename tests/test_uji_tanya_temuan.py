@@ -281,3 +281,79 @@ def test_perbandingan_memakai_fear_greed_yang_sama(monkeypatch):
     assert "FEAR" not in bot.data_banding(["NVDA", "AMD"])
     monkeypatch.setattr(bot, "_jalankan_terukur", lambda label, args, *a: (None, "timeout"))
     assert bot._fear_greed() == ""
+
+
+# ---------- ronde ketiga (22 Des 2026) ----------
+
+def test_jatah_claude_habis_dijelaskan_dengan_jam_pulih(monkeypatch):
+    galat = ('{"type":"assistant","api_error":"usage_limit_reached","api_error_params":{"rate_limit_info":'
+             '{"status":"rejected","resetsAt":1797942000,"rateLimitType":"five_hour"}}}')
+    pesan = bot._pesan_jatah_habis(galat)
+    assert "5 jam" in pesan and "22 Des 19:20 WIB" in pesan and "exit" not in pesan
+    assert "beberapa jam lagi" in bot._pesan_jatah_habis('"usage_limit_reached"')
+    for lain in ("", None, '{"api_error":"overloaded"}', '{"error":"rate_limit"}'):
+        assert bot._pesan_jatah_habis(lain) is None
+
+    class Hasil:
+        returncode, stdout, stderr = 1, galat, ""
+    monkeypatch.setattr(bot.shutil, "which", lambda n: "claude")
+    monkeypatch.setattr(bot.subprocess, "run", lambda *a, **k: Hasil())
+    teks, err = bot.run_claude("halo", 10, 1, with_tools=False)
+    assert teks is None and "Pulih 22 Des 19:20 WIB" in err
+
+
+def test_penutupan_sebelumnya_bukan_harga_dua_tahun_lalu():
+    import market
+    from datetime import datetime, timezone
+
+    def d(*a):
+        return datetime(*a, tzinfo=timezone.utc).timestamp()
+    emas = [[d(2026, 12, 18, 5) * 1000, 0, 0, 0, 3677.9, 0], [d(2026, 12, 21, 5) * 1000, 0, 0, 0, 3635.9, 0]]
+    meta = {"chartPreviousClose": 2628.2, "gmtoffset": -18000, "regularMarketTime": d(2026, 12, 22, 12)}
+    assert market.penutupan_sebelumnya(emas, meta) == 3635.9
+    # Bursa sudah tutup: harga terakhir = candle terakhir, jadi yang dipakai sesi sebelumnya.
+    nvda = [[d(2026, 12, 18, 14, 30) * 1000, 0, 0, 0, 141.22, 0], [d(2026, 12, 21, 14, 30) * 1000, 0, 0, 0, 141.44, 0]]
+    assert market.penutupan_sebelumnya(nvda, dict(meta, regularMarketTime=d(2026, 12, 21, 21))) == 141.22
+    assert market.penutupan_sebelumnya(nvda, {"chartPreviousClose": 134.7}) is None
+    assert market.penutupan_sebelumnya([], meta) is None
+
+
+def test_target_dihitung_hanya_bila_stop_belum_kena():
+    import proyeksi
+
+    def c(tinggi, rendah, tutup):
+        return [0, tutup, tinggi, rendah, tutup, 0]
+    datar = c(100, 100, 100)
+    assert proyeksi.target_atau_stop([datar, c(111, 99, 110), datar], 2, 5, 10, True) == (100.0, 0.0)
+    # Jatuh ke stop dulu, baru menyentuh target: uji_target bilang kena, padahal rugi.
+    jatuh = [datar, c(100, 94, 95), c(111, 95, 110)]
+    assert proyeksi.target_atau_stop(jatuh, 2, 5, 10, True) == (0.0, 100.0)
+    assert proyeksi.target_atau_stop([datar, c(111, 94, 100), datar], 2, 5, 10, True) == (0.0, 100.0)
+    assert proyeksi.target_atau_stop([datar, datar], 5, 5, 10, True) is None
+    k = proyeksi.kelayakan([datar] + jatuh * 30, 100, 2, True)
+    for b in k["baris"]:
+        assert b["target_sebelum_stop_persen"] <= b["peluang_historis_persen"]
+        assert b["target_sebelum_stop_persen"] + b["stop_duluan_persen"] <= 100
+    assert "impasnya 33%" in k["wajib_dibaca"]
+
+
+def test_jarak_harga_ke_ema21_punya_nama_sendiri():
+    import indicators
+    candles = [[i * 86400000, 100 - i * .3, 101 - i * .3, 99 - i * .3, 100 - i * .3, 1] for i in range(120)]
+    a = indicators.analyze(candles, drop_unclosed=False)
+    assert "ema_gap_pct" not in a
+    assert a["harga_vs_ema21_persen"] < 0 < a["jarak_ema13_ke_ema21_persen"]
+    assert abs(a["harga_vs_ema21_persen"]) > a["jarak_ema13_ke_ema21_persen"]
+
+
+def test_jawaban_uji_aries_tidak_dituduh_dari_ingatan():
+    isi = "BTC 2012-2025: skor 0,513 (p 0,42), tidak didukung."
+    assert "BURUK" not in bot.audit_kesegaran(isi, "x\n\n" + bot._HASIL_ZODIAK)
+    assert "BURUK" in bot.audit_kesegaran(isi) and "BURUK" in bot.audit_kesegaran(isi, "brief lain")
+
+
+def test_perbandingan_mencantumkan_bursa_asal_harga():
+    brief = ('### PERBANDINGAN ANTAR-ASET (banding.py)\n{"aset": [{"sumber": "BTC (kraken)"}, '
+             '{"sumber": "ETH (kraken)"}, {"sumber": "X (entahapa)"}]}')
+    kaki = bot.jejak_sumber(brief)
+    assert kaki.count("Kraken https://www.kraken.com") == 1 and "entahapa" not in kaki

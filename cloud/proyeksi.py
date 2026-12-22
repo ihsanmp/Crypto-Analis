@@ -239,6 +239,30 @@ JARAK_STOP = (5, 10, 15, 20, 30)
 RASIO_DIWAJIBKAN = 2.0        # analisa.md meminta minimal 1:2
 
 
+def target_atau_stop(candles, n_hari, stop, target, pakai_high):
+    """(% jendela target kena DULUAN, % jendela stop kena duluan). None kalau riwayat kurang.
+
+    `uji_target` hanya bertanya apakah target pernah tersentuh. Run 51021073571 mengutipnya
+    sebagai "stop -5% ke target +10% kena di 68,5%", padahal sebagian jendela itu kena stop
+    lebih dulu. Candle yang menyentuh keduanya dihitung stop: urutannya tidak diketahui.
+    """
+    menang = kalah = n = 0
+    for i in range(len(candles) - n_hari):
+        acuan = candles[i][4]
+        if not acuan:
+            continue
+        n += 1
+        atas, bawah = acuan * (1 + target / 100.0), acuan * (1 - stop / 100.0)
+        for c in candles[i + 1:i + 1 + n_hari]:
+            if (c[3] if pakai_high else c[4]) <= bawah:
+                kalah += 1
+                break
+            if (c[2] if pakai_high else c[4]) >= atas:
+                menang += 1
+                break
+    return (round(menang / n * 100, 1), round(kalah / n * 100, 1)) if n else None
+
+
 def kelayakan(candles, harga, n_hari, pakai_high, rasio=RASIO_DIWAJIBKAN):
     """Untuk tiap jarak invalidasi: target apa yang DIBUTUHKAN, dan seberapa sering
     gerakan sebesar itu benar-benar terjadi.
@@ -264,12 +288,15 @@ def kelayakan(candles, harga, n_hari, pakai_high, rasio=RASIO_DIWAJIBKAN):
         u = uji_target(candles, harga, butuh, n_hari, None, pakai_high)
         if "tidak_tersedia" in u:
             continue
+        duluan = target_atau_stop(candles, n_hari, stop, stop * rasio, pakai_high)
         baris.append({
             "invalidasi_persen": -stop,
             "invalidasi_harga": round(harga * (1 - stop / 100.0), 8),
             "target_dibutuhkan_persen": round(stop * rasio, 1),
             "target_dibutuhkan_harga": round(butuh, 8),
             "peluang_historis_persen": u.get("peluang_historis_persen"),
+            "target_sebelum_stop_persen": duluan[0] if duluan else None,
+            "stop_duluan_persen": duluan[1] if duluan else None,
         })
     if not baris:
         return None
@@ -293,7 +320,10 @@ def kelayakan(candles, harga, n_hari, pakai_high, rasio=RASIO_DIWAJIBKAN):
             "pun yang peluangnya memadai, setup ini memang TIDAK LAYAK DIAMBIL — katakan "
             "begitu, jangan diperhalus jadi target yang lebih dekat. Peluang 0% berarti "
             "TIDAK PERNAH TERJADI dalam `jendela_riwayat` yang tertulis — bukan mustahil; "
-            "sebut rentangnya saat mengutipnya."),
+            "sebut rentangnya saat mengutipnya. `peluang_historis_persen` hanya menghitung "
+            "target TERSENTUH, termasuk yang kena stop lebih dulu. Untuk peluang rencana "
+            f"berhasil kutip `target_sebelum_stop_persen`; impasnya {100 / (1 + rasio):.0f}% "
+            f"pada R:R 1:{rasio:g}."),
     }
 
 

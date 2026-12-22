@@ -62,6 +62,23 @@ def simbol_yahoo(simbol):
     return simbol
 
 
+def penutupan_sebelumnya(harian, meta):
+    """Penutupan sesi SEBELUM sesi harga terakhir. None kalau tak bisa dipastikan.
+
+    `chartPreviousClose` adalah penutupan sebelum AWAL rentang grafik. Dengan range=2y itu
+    harga dua tahun lalu: emas tertulis 2.628 padahal kemarin 3.636 (run 51021065203).
+    """
+    waktu = (meta or {}).get("regularMarketTime")
+    if not waktu:
+        return (meta or {}).get("previousClose")
+    geser = meta.get("gmtoffset") or 0
+
+    def hari(detik):
+        return datetime.fromtimestamp(detik + geser, tz=timezone.utc).date()
+    lalu = [c[4] for c in harian or [] if hari(c[0] / 1000) < hari(waktu)]
+    return round(lalu[-1], 8) if lalu else meta.get("previousClose")
+
+
 def tarik(simbol, rentang, interval):
     """Ambil candle dari Yahoo. Return (candles, meta, error)."""
     simbol = simbol_yahoo(simbol)
@@ -187,7 +204,7 @@ def main():
             "nama_bursa": meta.get("fullExchangeName"),
             "mata_uang": meta.get("currency"),
             "harga_terakhir": meta.get("regularMarketPrice"),
-            "penutupan_sebelumnya": meta.get("chartPreviousClose") or meta.get("previousClose"),
+            "penutupan_sebelumnya": penutupan_sebelumnya(harian, meta),
             "zona_waktu": meta.get("exchangeTimezoneName"),
         }
 

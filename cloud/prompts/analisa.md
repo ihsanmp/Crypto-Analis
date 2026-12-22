@@ -603,6 +603,9 @@ Tabel ini mengubah aturan R:R 1:2 dari imbauan jadi fakta yang bisa diperiksa.
 3. Kalau tidak ada satu baris pun dengan peluang memadai, setup ini memang **TIDAK LAYAK
    DIAMBIL**. Katakan begitu; "TUNGGU DULU" adalah jawaban yang sah dan sering benar.
 
+**Peluang rencana berhasil = `target_sebelum_stop_persen`**, bukan `peluang_historis_persen`:
+yang kedua ikut menghitung jendela yang kena stop dulu baru menyentuh target.
+
 **Peluang 0% berarti tidak pernah terjadi DALAM `jendela_riwayat` yang tertulis** — bukan
 mustahil. Riwayat kripto gratis hanya sekitar satu tahun. Sebut rentangnya saat mengutip.
 

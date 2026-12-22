@@ -4346,6 +4346,24 @@ def _arg_system_prompt():
     return ["--system-prompt", SYSTEM_PROMPT_BOT]
 
 
+def _pesan_jatah_habis(mentah):
+    """Pesan untuk pengguna kalau jatah langganan Claude habis, atau None.
+
+    22 Des 2026: empat pertanyaan dijawab "Claude gagal (exit 1). Detailnya ada di log
+    Actions", padahal sebabnya jatah 5 jam habis dan jam pulihnya tertulis di keluaran.
+    """
+    if "usage_limit_reached" not in (mentah or ""):
+        return None
+    jenis = re.search(r'"rateLimitType":\s*"(\w+)', mentah)
+    batas = {"five_hour": " 5 jam", "seven_day": " mingguan"}.get(jenis.group(1) if jenis else "", "")
+    pulih = re.search(r'"resetsAt":\s*(\d{10})\b', mentah)
+    if not pulih:
+        return f"Jatah pemakaian Claude{batas} sudah habis. Coba lagi beberapa jam lagi."
+    w = datetime.fromtimestamp(int(pulih.group(1)), timezone.utc) + timedelta(hours=7)
+    return (f"Jatah pemakaian Claude{batas} sudah habis. Pulih {w.day} "
+            f"{_BULAN_ID[w.month - 1][:3]} {w:%H:%M} WIB; kirim ulang pesanmu setelah itu.")
+
+
 def run_claude(prompt, timeout, max_turns, model=None, with_tools=True, tools_override=None):
     claude = shutil.which("claude")
     if not claude:
@@ -4429,6 +4447,9 @@ def run_claude(prompt, timeout, max_turns, model=None, with_tools=True, tools_ov
         # bisa memuat potongan token, path, atau isi konfigurasi. Repo ini publik dan
         # chat ID pun sengaja di-hash; mengirim stderr mentah membatalkan kehati-hatian itu.
         print(f"[claude] exit {result.returncode}:\n{mentah[-2000:]}", file=sys.stderr)
+        habis_jatah = _pesan_jatah_habis((result.stderr or "") + (result.stdout or ""))
+        if habis_jatah:
+            return None, habis_jatah
         return None, f"Claude gagal (exit {result.returncode}). Detailnya ada di log Actions."
     return teks, None
 
@@ -5054,7 +5075,7 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
     # ("angka tanpa satu pun tanggal") jadi mustahil menyala — padahal justru itu yang
     # menandai jawaban dari ingatan. Terbukti: teks yang sama divonis BURUK sebelum
     # distempel dan OK sesudahnya.
-    kesegaran = audit_kesegaran(body)
+    kesegaran = audit_kesegaran(body, brief)
     if not body.startswith("❌"):
         body = betulkan_arah_batal(betulkan_jam_wib(buang_istilah_dalam(body)))
         body = pastikan_bertanggal(body)
@@ -5965,6 +5986,14 @@ _SUMBER_TAUT = (
     ("ppi_cpi.py", "FRED", "https://fred.stlouisfed.org"),
 )
 
+_BURSA_TAUT = {"kraken": ("Kraken", "https://www.kraken.com"),
+               "bybit": ("Bybit", "https://www.bybit.com"),
+               "binance": ("Binance", "https://www.binance.com"),
+               "okx": ("OKX", "https://www.okx.com"),
+               "coinbase": ("Coinbase", "https://www.coinbase.com"),
+               "kucoin": ("KuCoin", "https://www.kucoin.com")}
+
+
 def _bagian_terisi(brief, modul):
     """True bila modul punya BAGIAN sendiri di brief dan isinya tidak gagal.
 
@@ -6032,6 +6061,12 @@ def jejak_sumber(brief, simbol=None, jenis=None):
         terpakai.add("CoinGecko")
     for modul, nama, url in _SUMBER_TAUT:
         if _bagian_terisi(brief, modul) and modul not in gagal and nama not in terpakai:
+            taut.append((nama, url))
+            terpakai.add(nama)
+    # Harga banding.py datang dari bursa mana pun yang menjawab lebih dulu ("ETH (kraken)").
+    for bursa in dict.fromkeys(re.findall(r'"sumber":\s*"[^"(]*\((\w+)\)"', brief)):
+        nama, url = _BURSA_TAUT.get(bursa.lower(), (None, None))
+        if nama and nama not in terpakai:
             taut.append((nama, url))
             terpakai.add(nama)
     # Nowcast hanya diakui bila keluarannya sendiri yang menyebut sumbernya.
@@ -6451,7 +6486,7 @@ def audit_angka(brief, balasan):
             + (f"; contoh: {contoh}" if tak_terlacak else "") + ")")
 
 
-def audit_kesegaran(teks):
+def audit_kesegaran(teks, brief=""):
     """Ukur apakah balasan MENANGGALI angkanya — tanpa menuliskan isi balasan ke log.
 
     Dipakai sebagai sinyal mutu: jawaban berisi angka pasar tapi tanpa satu pun tanggal
@@ -6461,6 +6496,9 @@ def audit_kesegaran(teks):
     # tanggal" karena tahunnya tidak ditulis.
     tanggal = len({m.group(0) for r in (_TGL_RE, _TGL_PENDEK_RE) for m in r.finditer(teks)})
     angka_besar = len(re.findall(r"\b\d[\d.,]{3,}\b", teks))
+    if tanggal == 0 and _HASIL_ZODIAK in (brief or ""):
+        # Angkanya dari uji di repo ini dan bertahun ("2012-2025"), bukan dari ingatan.
+        return "kesegaran: OK — angka dari hasil uji Aries"
     if tanggal == 0 and angka_besar > 0:
         return (f"kesegaran: BURUK — {angka_besar} angka TANPA satu pun tanggal "
                 "(indikasi jawaban dari ingatan, bukan data baru)")

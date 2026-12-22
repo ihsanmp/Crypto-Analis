@@ -73,6 +73,15 @@ def main():
     if "--modul" in sys.argv:
         uji_modul()
         return
+    if "--kalender" in sys.argv:
+        # Tanggal rilis itu informasi publik; galatnya sudah tanpa URL (jadwal.rilis_fred).
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from jadwal import rilis_fred
+        acara, galat = rilis_fred()
+        for a in sorted(acara, key=lambda x: x["tanggal"]):
+            print(f"  {a['tanggal']}  {a['acara']}", flush=True)
+        print(f"  galat: {galat}", flush=True)
+        return
     if "--kunci" in sys.argv:
         kunci = os.environ.get("FRED_API_KEY", "").strip()
         print("== api.stlouisfed.org dengan FRED_API_KEY ==", flush=True)

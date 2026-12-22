@@ -911,7 +911,7 @@ def test_urutan_audit_sebelum_stempel_di_kode():
     """Penjaga urutan: audit_kesegaran harus dipanggil SEBELUM pastikan_bertanggal."""
     with open(os.path.join(AKAR, "cloud", "bot_oneshot.py"), encoding="utf-8") as f:
         kode = f.read()
-    for potong in ("kesegaran = audit_kesegaran(body)",
+    for potong in ("kesegaran = audit_kesegaran(body, brief)",
                    "kesegaran_foto = audit_kesegaran(body)"):
         i = kode.index(potong)
         j = kode.index("pastikan_bertanggal(body)", max(0, i - 900))
