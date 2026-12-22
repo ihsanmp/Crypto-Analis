@@ -6123,6 +6123,12 @@ def jejak_sumber(brief, simbol=None, jenis=None):
         if nama and nama not in terpakai:
             taut.append((nama, url))
             terpakai.add(nama)
+    # Perbandingan saham/forex: banding.py --pasar menulis simbolnya saja ("BBRI.JK") dan
+    # selalu lewat Yahoo. Run 51058455919 tidak mencantumkan sumber sama sekali.
+    if (_bagian_terisi(brief, "PERBANDINGAN ANTAR-ASET (banding.py") and not simbol
+            and re.search(r'"sumber":\s*"[^"( ]+"', brief)):
+        taut.append(("Yahoo Finance", "https://finance.yahoo.com"))
+        terpakai.add("Yahoo Finance")
     # Nowcast hanya diakui bila keluarannya sendiri yang menyebut sumbernya.
     if re.search(r'"sumber":\s*"Cleveland Fed', brief):
         taut.append(("Cleveland Fed", "https://www.clevelandfed.org/indicators-and-data/"

@@ -427,3 +427,11 @@ def test_jadwal_rilis_yang_belum_terbit_dikatakan(monkeypatch):
     monkeypatch.setattr(jadwal, "rilis_fred", lambda ada=(): ([], "FRED TimeoutError"))
     h = jadwal.rilis_bls()
     assert "belum_terbit" not in h and "TimeoutError" in h["tidak_lengkap"]
+
+
+def test_perbandingan_saham_mencantumkan_yahoo():
+    kepala = "### PERBANDINGAN ANTAR-ASET (banding.py)\n"
+    saham = kepala + '{"aset": [{"sumber": "BBRI.JK"}, {"sumber": "BMRI.JK"}]}'
+    assert "Yahoo Finance https://finance.yahoo.com" in bot.jejak_sumber(saham)
+    assert "Yahoo" not in bot.jejak_sumber(kepala + '{"aset": [{"sumber": "BTC (kraken)"}]}')
+    assert bot.jejak_sumber(kepala + "tidak tersedia: timeout") is None
