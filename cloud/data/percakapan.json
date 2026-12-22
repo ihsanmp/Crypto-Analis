@@ -1,26 +1,6 @@
 [
  {
   "chat": "41df00a8496318d0",
-  "waktu": 1793884161.2192683,
-  "waktu_utc": "2026-11-05 13:09",
-  "pesan": "jika diliat dari perspektif makro, nfp tanggal 6 november diperkirakan memberikan dampak baik atau buruk untuk btc?",
-  "balasan": "Belum bisa divonis baik atau buruk — yang menentukan arahnya adalah SELISIH data aktual nanti vs konsensus, bukan angka NFP-nya sendiri, dan rilisnya baru terjadi besok.\n\n• Jadwal & konsensus (dari TioMarkets, Morningstar, 2-3 Nov 2026): NFP Oktober\n[...dipangkas...]\n.com · SoSoValue https://sosovalue.com · SEC EDGAR https://www.sec.gov/edgar/search/ · Cleveland Fed https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting · Fear & Greed https://alternative.me/crypto/fear-and-greed-index/ (+1 lainnya)",
-  "angka_kunci": []
- },
- {
-  "chat": "41df00a8496318d0",
-  "waktu": 1793884386.1519234,
-  "waktu_utc": "2026-11-05 13:13",
-  "pesan": "jika berpacu pada forecast kira kira apa dampaknya?",
-  "balasan": "Forecast dari proyeksi.py (KIRA, per 5 Nov 2026 13:12 UTC) pakai metode jalan acak — titik tengahnya SAMA dengan harga sekarang ($0,00000317) karena sengaja tidak menebak arah. Jadi \"dampaknya\" bukan soal naik/turun, tapi soal LEBAR ketidakpastian ya\n[...dipangkas...]\n.com · SoSoValue https://sosovalue.com · SEC EDGAR https://www.sec.gov/edgar/search/ · Cleveland Fed https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting · Fear & Greed https://alternative.me/crypto/fear-and-greed-index/ (+1 lainnya)",
-  "angka_kunci": [
-   "harga=0,00000317",
-   "invalid=15",
-   "ema21=0,00000306"
-  ]
- },
- {
-  "chat": "41df00a8496318d0",
   "waktu": 1795428218.461824,
   "waktu_utc": "2026-11-23 10:03",
   "pesan": "bila dilihat pada daily chart btc, sepertinya akan terjadi reversal, tapi hal itu akan berlaku jika btc berhasil break range berapa?",
@@ -128,6 +108,22 @@
   "angka_kunci": [
    "harga=56.469",
    "ema21=62.988"
+  ]
+ },
+ {
+  "chat": "41df00a8496318d0",
+  "waktu": 1797943896.3694189,
+  "waktu_utc": "2026-12-22 12:51",
+  "pesan": "analisa btc",
+  "balasan": "🕒 Data per 22 Des 2026 19:49 WIB · sumber harga Kraken (native, candle tertutup)\n\n📊 PASAR\nBTC $45.232 · Dominasi 54,21% · Fear & Greed 12 (Extreme Fear) · Whale Index tidak tersedia\nDominasi turun dari 55,06% (15 Des) ke 54,10% (22 Des): BTC sedang l\n[...dipangkas...]\n//coinalyze.net · SoSoValue https://sosovalue.com · FRED https://fred.stlouisfed.org · Forex Factory https://www.forexfactory.com/calendar · Fear & Greed https://alternative.me/crypto/fear-and-greed-index/ · Kraken https://www.kraken.com (+7 lainnya)",
+  "angka_kunci": [
+   "harga=45.232",
+   "invalid=39.600",
+   "invalid=40.703",
+   "ema21=48.917",
+   "rsi=27",
+   "rsi=34",
+   "skor=54"
   ]
  }
 ]
