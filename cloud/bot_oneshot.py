@@ -1806,7 +1806,8 @@ def konteks_percakapan(chat_id, panjang=False, pesan=None, balas=None):
             "- Kalau pesan sekarang jelas LANJUTAN (pendek, memakai kata seperti 'itu',",
             "  'lanjutkan', 'kalau', 'bagaimana dengan', atau tidak menyebut asetnya),",
             "  sambungkan ke topik di atas. JANGAN meminta user mengulang topiknya.",
-            "- Kalau pesan sekarang topik BARU, ABAIKAN konteks ini sepenuhnya.",
+            "- Kalau pesan sekarang topik BARU, ABAIKAN konteks ini sepenuhnya. Langsung jawab;",
+            "  jangan menulis bahwa ini topik baru atau dari mana datanya sudah ada.",
         ]
     baris += [
         "- ANGKA di dalam konteks ini SUDAH LAMA. Jangan dikutip sebagai data terkini —",
@@ -3956,9 +3957,11 @@ def data_rilis(teks, ind, simbol=None, jenis="crypto"):
     if simbol:
         args += ["--simbol", simbol] + (["--pasar"] if jenis != "crypto" else [])
     keluar, err = _jalankan_terukur(f"PETA RILIS {ind} (kejutan.py --rilis)", args)
-    judul = f"### PETA RILIS {ind} (tanggal resmi BLS; kejutan.py --rilis)" + NL
+    # PCE dirilis BEA dan tanggal riwayatnya masih tebakan grafik; dulu ikut berlabel BLS.
+    asal = "tanggal resmi BLS" if "CPI" in ind.upper() else "tanggal PERKIRAAN, perilis BEA"
+    judul = f"### PETA RILIS {ind} ({asal}; kejutan.py --rilis)" + NL
     if err or not keluar:
-        return judul + f"tidak tersedia: {err or 'keluaran kosong'}"
+        return judul + f"GAGAL DIAMBIL — {err or 'keluaran kosong'}"
     return judul + keluar
 
 
@@ -5086,6 +5089,14 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
             if kal:
                 brief = (brief + chr(10) * 2 if brief else "") + kal
                 print(f"[proses] chat: kalender rilis {len(kal)} karakter", file=sys.stderr)
+        # "kapan fomc berikutnya?" dulu tidak membawa tanggal apa pun, dan "kapan rilis cpi?"
+        # dijawab jam ET + konversi buatan model.
+        if _KAPAN_RILIS.search(text or "") and not _ACARA_ASET.search(text or ""):
+            resmi, err_r = _jalankan_terukur("JADWAL RESMI (jadwal.py)",
+                                             ["cloud/jadwal.py", "--baris"])
+            if resmi and not err_r and not resmi.startswith("GAGAL"):
+                brief = ((brief + NL * 2 if brief else "") + "### JADWAL RESMI RILIS BERIKUTNYA "
+                         "(jadwal.py; BLS, BEA, The Fed)" + NL + resmi)
         # PPI -> KEJUTAN CPI BERDIRI SENDIRI, dengan alasan yang sama seperti riset
         # Telegram di bawah: pertanyaan PPI hampir tidak pernah menyebut aset.
         if _MINTA_PPI_CPI.search(text or ""):
@@ -5194,7 +5205,8 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
     # distempel dan OK sesudahnya.
     kesegaran = audit_kesegaran(body, brief)
     if not body.startswith("❌"):
-        body = betulkan_arah_batal(betulkan_jam_wib(buang_istilah_dalam(body)))
+        body = betulkan_arah_batal(betulkan_jam_wib(buang_istilah_dalam(
+            buang_pembuka_meta(body))))
         body = pastikan_bertanggal(body)
 
     # Audit lain dijalankan SEBELUM pengiriman supaya vonisnya bisa ikut ke user.
@@ -6101,6 +6113,10 @@ _SUMBER_TAUT = (
     ("sentiment.py", "Fear & Greed", "https://alternative.me/crypto/fear-and-greed-index/"),
     ("sentix.py", "sentix", "https://www.crypto-sentiment.com/bitcoin-sentiment"),
     ("ppi_cpi.py", "FRED", "https://fred.stlouisfed.org"),
+    ("jadwal.py", "BLS", "https://www.bls.gov/schedule/"),
+    ("tanggal resmi BLS; kejutan.py --rilis", "BLS", "https://www.bls.gov/schedule/news_release/cpi.htm"),
+    ("kejutan.py --rilis", "Cleveland Fed",
+     "https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting"),
 )
 
 _BURSA_TAUT = {"kraken": ("Kraken", "https://www.kraken.com"),
@@ -6193,7 +6209,7 @@ def jejak_sumber(brief, simbol=None, jenis=None):
         taut.append(("Yahoo Finance", "https://finance.yahoo.com"))
         terpakai.add("Yahoo Finance")
     # Nowcast hanya diakui bila keluarannya sendiri yang menyebut sumbernya.
-    if re.search(r'"sumber":\s*"Cleveland Fed', brief):
+    if re.search(r'"sumber":\s*"Cleveland Fed', brief) and "Cleveland Fed" not in terpakai:
         taut.append(("Cleveland Fed", "https://www.clevelandfed.org/indicators-and-data/"
                                       "inflation-nowcasting"))
     if jenis in ("saham", "forex") and simbol:
@@ -6279,7 +6295,7 @@ def _pesan_terakhir(chat_id):
 # ini" dijawab dengan judul "Masih tentang BBCA.JK" dan 25 ribu karakter data BBCA (run
 # 51063071121). Pesan_pasar() benar — ini soal pasar — tapi bukan soal aset tadi.
 _KAPAN_RILIS = re.compile(
-    r"\b(?:kapan|jam berapa|tanggal berapa)\b.{0,40}\b(?:cpi|ppi|pce|nfp|gdp|fomc|inflasi|"
+    r"\b(?:kapan|jam berapa|tanggal berapa|jadwal)\b.{0,40}\b(?:cpi|ppi|pce|nfp|gdp|fomc|inflasi|"
     r"payrolls?|the fed|fed|data ekonomi)\b|\b(?:cpi|ppi|pce|nfp|gdp|fomc)\b.{0,25}\bkapan\b", re.I)
 _ACARA_ASET = re.compile(
     r"\b(?:earnings?|laporan|lapkeu|laba|dividen|rups|unlock|vesting|airdrop|upgrade|listing|"
@@ -6455,6 +6471,18 @@ def sisipkan_peringatan(body, peringatan):
 
 _RE_ISTILAH_BRIEF = re.compile(
     r"\b(di|dari|dalam|pada|ke)\s+(?:data\s+)?brief\b(?:\s+(?:ini|itu|data))?", re.I)
+
+
+_RE_PEMBUKA_META = re.compile(
+    r"\A(\s*(?:[🕒📌][^\n]*\n\s*)*)(?:(?:ini|pesan ini)\s+)?topik baru\b"
+    r"(?=[^\n]*?(?:bukan lanjutan|sudah ada di|tidak perlu ambil|konteks sebelumnya))"
+    r"[^\n]*?(?:[.!](?=\s)|\n)\s*", re.I)
+
+
+def buang_pembuka_meta(body):
+    """Buang "Topik baru soal X, bukan lanjutan BBCA — datanya sudah ada ...": catatan model
+    untuk dirinya sendiri yang ikut terkirim (22 Des 2026, dua dari lima jawaban)."""
+    return _RE_PEMBUKA_META.sub(r"\1", body or "", count=1)
 
 
 def buang_istilah_dalam(body):

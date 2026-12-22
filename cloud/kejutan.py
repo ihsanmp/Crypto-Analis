@@ -180,11 +180,35 @@ _PAKAI_BLS = ("CPI", "CORE CPI")
 
 
 def _tabel_bls():
+    """Tanggal rilis CPI: `rilis` = sudah lewat saat tabel diambil, `jadwal` = sesudahnya."""
     try:
         with open(RILIS_CPI_PATH, encoding="utf-8") as f:
             return json.load(f)
     except (OSError, ValueError):
         return {}
+
+
+def _wajar(resmi, grafik):
+    """Tanggal grafik terbukti 0-6 hari lebih awal dari tanggal resmi. Di luar itu rilisnya
+    mungkin digeser (mis. pemerintah AS berhenti beroperasi), jadi jadwal lama tidak dipakai."""
+    try:
+        beda = (datetime.strptime(resmi, "%Y-%m-%d") - datetime.strptime(grafik, "%Y-%m-%d")).days
+    except (TypeError, ValueError):
+        return False
+    return 0 <= beda <= 6
+
+
+def _konsensus(indikator, tanggal):
+    """Aktual vs konsensus pasar pada tanggal rilis itu, atau None."""
+    try:
+        with open(SOSO_PATH, encoding="utf-8") as f:
+            isi = json.load(f)["acara"].get(indikator.upper()) or {}
+        baris = next((v for v in isi.values() if isinstance(v, list)), [])
+    except (OSError, ValueError, KeyError, AttributeError):
+        return None
+    b = next((x for x in baris if x.get("date") == tanggal), None)
+    return b and {"aktual": b.get("actual"), "konsensus": b.get("forecast"),
+                  "bulan_sebelumnya": b.get("previous"), "sumber": "SoSoValue"}
 
 
 def _tanggal_resmi(data, indikator):
@@ -199,12 +223,17 @@ def _tanggal_resmi(data, indikator):
     t = _tabel_bls()
     rilis, jadwal = t.get("rilis") or {}, t.get("jadwal") or {}
     for r in data.get("riwayat") or []:
-        resmi = rilis.get(r.get("bulan_target"))
+        bulan = r.get("bulan_target")
+        resmi, asal = rilis.get(bulan), "BLS (resmi)"
+        if not resmi and _wajar(jadwal.get(bulan), r.get("tanggal_rilis")):
+            # "rilis" berhenti di tanggal tabel diambil (12 Okt 2026); yang sesudahnya ada di
+            # "jadwal". Tanpa ini CPI November tertulis 8 Des, padahal 10 Des (run 51066126968).
+            resmi, asal = jadwal[bulan], "BLS (jadwal resmi)"
         if resmi:
             if r.get("tanggal_rilis") != resmi:
                 r.setdefault("tanggal_grafik", r.get("tanggal_rilis"))
             r["tanggal_rilis"] = resmi
-            r["tanggal_sumber"] = "BLS (resmi)"
+            r["tanggal_sumber"] = asal
         else:
             r["tanggal_sumber"] = "perkiraan grafik Cleveland Fed (tidak ada di tabel BLS)"
     data["riwayat"].sort(key=lambda x: x["tanggal_rilis"])
@@ -865,7 +894,10 @@ def peta_rilis(ind, data, bulan=None, simbol=None, pasar=False, hari_ini=None):
     def _ringkas_rilis(r):
         x = {k: r.get(k) for k in ("bulan_target", "tanggal_rilis", "tanggal_sumber",
                                    "aktual_mom_persen", "nowcast_mom_persen", "kejutan_pp")}
-        x["reaksi_harga"] = _reaksi(r)
+        if simbol:                      # tanpa aset, null terbaca "reaksinya tidak tercatat"
+            x["reaksi_harga"] = _reaksi(r)
+        if _konsensus(ind, r.get("tanggal_rilis")):
+            x["mom_vs_konsensus_pasar"] = _konsensus(ind, r["tanggal_rilis"])
         return x
 
     if bulan:
@@ -898,9 +930,12 @@ def peta_rilis(ind, data, bulan=None, simbol=None, pasar=False, hari_ini=None):
         nxt = sorted(jadwal.items(), key=lambda kv: kv[1])
         nxt = [kv for kv in nxt if kv[1] >= hari_ini.isoformat()][:1]
         if nxt:
+            from jadwal import jam_wib
             keluar["rilis_berikutnya"] = {"bulan_target": nxt[0][0],
-                                          "jadwal_rilis": nxt[0][1] + " 08:30 ET"}
-    keluar["sumber"] = ("tanggal: BLS resmi (CPI/Core CPI) · angka & ramalan: Cleveland Fed "
+                                          "jadwal_rilis": nxt[0][1] + " 08:30 ET",
+                                          "jadwal_rilis_wib": jam_wib(nxt[0][1])}
+    keluar["sumber"] = (("tanggal: BLS resmi" if ind in _PAKAI_BLS else
+                         "tanggal: perkiraan, bukan resmi (perilis: BEA)") + " · angka & ramalan: Cleveland Fed "
                         "nowcast (RAMALAN MODEL, bukan konsensus ekonom)")
     return keluar
 

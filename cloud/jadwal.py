@@ -31,7 +31,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(BASE_DIR, "data", "jadwal_cache.json")
@@ -101,8 +101,7 @@ def _ambil(kunci, url, data=None, headers=None, paksa=False):
 def rilis_bls(paksa=False):
     """Jadwal rilis RESMI dari kalender ICS milik BLS."""
     teks, dari_cache, err = _ambil("bls_ics", ICS_URL, paksa=paksa)
-    if err and not teks:
-        return {"tidak_tersedia": err}
+    teks = teks or ""
 
     # Format ICS: pasangan DTSTART/SUMMARY di dalam blok VEVENT.
     acara = []
@@ -126,17 +125,24 @@ def rilis_bls(paksa=False):
         acara.append({"acara": cocok, "tanggal": tgl.isoformat(),
                       "hari_lagi": (tgl - hari_ini).days})
     tambahan, galat_fred = rilis_fred({a["acara"] for a in acara})
-    acara = sorted(acara + tambahan, key=lambda x: x["tanggal"])
+    acara += tambahan
+    tabel = rilis_tabel({a["acara"] for a in acara})
+    acara = sorted(acara + tabel, key=lambda x: x["tanggal"])
+    if not acara and err:
+        return {"tidak_tersedia": err}
 
     hasil = {"berikutnya": acara[:6], "dari_cache": dari_cache,
              "sumber": "kalender ICS resmi BLS (bls.gov/schedule)"
-                       + (" + jadwal rilis FRED" if tambahan else "")}
+                       + (" + jadwal rilis FRED" if tambahan else "")
+                       + (" + jadwal resmi OMB 2027" if tabel else "")}
     kosong = [a for a in RILIS_FRED if a not in {x["acara"] for x in acara}]
     if kosong and not galat_fred:
-        # 22 Des 2026: BLS dan FRED sama-sama belum memuat jadwal 2027, tanpa galat apa pun.
-        hasil["belum_terbit"] = (", ".join(kosong) + ": tanggal berikutnya belum ada di BLS "
-                                 "maupun FRED. Katakan belum terbit; JANGAN menebak tanggalnya.")
-    if galat_fred:
+        # Versi pertama menyuruh model berkata "belum terbit". Itu keliru: berkas ICS BLS hanya
+        # memuat tahun berjalan, sedangkan halaman jadwal 2027-nya sudah terbit sejak Oktober.
+        hasil["tanggal_tidak_ditemukan"] = (
+            ", ".join(kosong) + ": tidak ada di sumber bot, dan itu BUKAN berarti belum terbit. "
+            "Arahkan ke bls.gov/schedule atau bea.gov; JANGAN menebak tanggalnya.")
+    if galat_fred and kosong:
         hasil["tidak_lengkap"] = (f"{galat_fred}: tanggal yang tidak ada di sini BUKAN berarti "
                                   "tidak ada rilis")
     if err:
@@ -147,6 +153,68 @@ def rilis_bls(paksa=False):
             f"{dekat[0]['acara']} kurang dari 3 hari lagi ({dekat[0]['tanggal']}) — "
             "gap risk tinggi. Untuk yang BELUM punya posisi, bias default TUNGGU DULU.")
     return hasil
+
+
+JADWAL_TABEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data",
+                            "jadwal_resmi_2027.json")
+
+
+def rilis_tabel(sudah_ada=()):
+    """Rilis berikutnya dari jadwal resmi OMB, hanya untuk acara yang BLS & FRED tidak punya."""
+    try:
+        with open(JADWAL_TABEL, encoding="utf-8") as f:
+            tabel = json.load(f)["rilis"]
+    except (OSError, ValueError, KeyError):
+        return []
+    hari_ini = datetime.now(timezone.utc).date()
+    keluar = []
+    for acara, tanggal in tabel.items():
+        nanti = [t for t in tanggal if t >= hari_ini.isoformat()]
+        if nanti and acara not in sudah_ada:
+            tgl = datetime.strptime(nanti[0], "%Y-%m-%d").date()
+            keluar.append({"acara": acara, "tanggal": nanti[0],
+                           "hari_lagi": (tgl - hari_ini).days, "dari": "OMB"})
+    return keluar
+
+
+_HARI = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+_BULAN = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+
+
+def jam_wib(tanggal, jam_et="08:30"):
+    """"2027-01-13" 08:30 ET -> "Rabu 13 Jan 2027 20:30 WIB". Musim panas AS dihitung sendiri
+    (Minggu ke-2 Maret s/d Minggu ke-1 November) karena runner Windows tidak punya tzdata."""
+    t = datetime.strptime(f"{tanggal} {jam_et}", "%Y-%m-%d %H:%M")
+
+    def minggu_ke(bulan, ke):
+        satu = datetime(t.year, bulan, 1)
+        return satu + timedelta(days=(6 - satu.weekday()) % 7 + 7 * (ke - 1), hours=2)
+    w = t + timedelta(hours=11 if minggu_ke(3, 2) <= t < minggu_ke(11, 1) else 12)
+    return f"{_HARI[w.weekday()]} {w.day} {_BULAN[w.month - 1]} {w.year} {w:%H:%M} WIB"
+
+
+def baris_jadwal(bls, rapat):
+    """Rilis berikutnya tiap indikator, siap baca, jam WIB dihitung kode. "" kalau kosong."""
+    baris, terlihat = [], set()
+    for a in bls.get("berikutnya") or []:
+        if a["acara"] in terlihat:
+            continue
+        terlihat.add(a["acara"])
+        t = datetime.strptime(a["tanggal"], "%Y-%m-%d")
+        lalu = t.replace(day=1) - timedelta(days=1)
+        baris.append((a["tanggal"], f"- {a['acara']}, data {_BULAN[lalu.month - 1]} {lalu.year}: "
+                      f"{jam_wib(a['tanggal'])} (08:30 ET) · {a['hari_lagi']} hari lagi"))
+    for r in (rapat.get("berikutnya") or [])[:1]:
+        baris.append((r["tanggal_keputusan"], f"- FOMC, keputusan suku bunga: "
+                      f"{jam_wib(r['tanggal_keputusan'], '14:00')} (14:00 ET tanggal "
+                      f"{r['tanggal_keputusan']}) · {r['hari_lagi']} hari lagi · "
+                      + ("dengan" if r["disertai_proyeksi_ekonomi"] else "tanpa")
+                      + " proyeksi ekonomi"))
+    baris = [b for _, b in sorted(baris)]
+    for k in ("tanggal_tidak_ditemukan", "tidak_lengkap"):
+        if bls.get(k) and baris:
+            baris.append(f"Catatan: {bls[k]}")
+    return "\n".join(baris)
 
 
 # Release id FRED (dicek di fred.stlouisfed.org/release?rid=..., 22 Des 2026).
@@ -299,8 +367,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--paksa", action="store_true", help="abaikan cache")
     ap.add_argument("--ringkas", action="store_true", help="buang panduan statis")
+    ap.add_argument("--baris", action="store_true", help="rilis berikutnya, siap baca, jam WIB")
     args = ap.parse_args()
 
+    if args.baris:
+        print(baris_jadwal(rilis_bls(args.paksa), fomc(args.paksa)) or "GAGAL: jadwal kosong")
+        return
     keluar = {
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
         "rilis_bls": rilis_bls(args.paksa),

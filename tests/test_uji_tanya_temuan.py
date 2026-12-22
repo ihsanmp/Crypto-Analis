@@ -422,11 +422,14 @@ def test_jadwal_rilis_yang_belum_terbit_dikatakan(monkeypatch):
     ics = "BEGIN:VEVENT\nDTSTART:20990108\nSUMMARY:Employment Situation\nEND:VEVENT"
     monkeypatch.setattr(jadwal, "_ambil", lambda *a, **k: (ics, False, None))
     monkeypatch.setattr(jadwal, "rilis_fred", lambda ada=(): ([], None))
+    monkeypatch.setattr(jadwal, "rilis_tabel", lambda ada=(): [])
     h = jadwal.rilis_bls()
-    assert "CPI" in h["belum_terbit"] and "NFP" not in h["belum_terbit"] and "JANGAN menebak" in h["belum_terbit"]
+    c = h["tanggal_tidak_ditemukan"]
+    assert "CPI" in c and "NFP" not in c and "JANGAN menebak" in c
+    assert "BUKAN berarti belum terbit" in c        # klaim lama "belum terbit" ternyata keliru
     monkeypatch.setattr(jadwal, "rilis_fred", lambda ada=(): ([], "FRED TimeoutError"))
     h = jadwal.rilis_bls()
-    assert "belum_terbit" not in h and "TimeoutError" in h["tidak_lengkap"]
+    assert "tanggal_tidak_ditemukan" not in h and "TimeoutError" in h["tidak_lengkap"]
 
 
 def test_perbandingan_saham_mencantumkan_yahoo():
@@ -623,3 +626,88 @@ def test_banding_perubahan_dalam_hari_kalender(monkeypatch):
         assert b["perubahan_30h_persen"] == pytest.approx((399 / (399 - n30) - 1) * 100, abs=0.01)
         # Saham: candle terakhir sudah tutup dan harus ikut dihitung di EMA/RSI.
         assert b["ema21_harian"] == pytest.approx(389 if pasar else 388, abs=0.01)
+
+
+# --- "kapan rilis cpi?" 22 Des 2026, run 51066126968 ---
+
+def test_cpi_november_memakai_tanggal_jadwal_resmi():
+    """Tertulis 8 Des (tebakan grafik) padahal 10 Des; tabel `rilis` berhenti di Agustus."""
+    import kejutan as k
+    d = k._tanggal_resmi({"riwayat": [
+        {"bulan_target": "2026-11", "tanggal_rilis": "2026-12-08", "aktual_mom_persen": -0.083}]}, "CPI")
+    r = d["riwayat"][0]
+    assert r["tanggal_rilis"] == "2026-12-10" and r["tanggal_sumber"] == "BLS (jadwal resmi)"
+    # Rilis yang tampaknya digeser jauh tidak dipaksa ke jadwal lama.
+    d = k._tanggal_resmi({"riwayat": [{"bulan_target": "2026-11", "tanggal_rilis": "2026-12-20"}]}, "CPI")
+    assert d["riwayat"][0]["tanggal_rilis"] == "2026-12-20"
+
+
+def test_peta_rilis_membawa_konsensus_dan_jam_wib():
+    import datetime as dt
+    import kejutan as k
+    d = k._tanggal_resmi({"riwayat": [{"bulan_target": "2026-11", "tanggal_rilis": "2026-12-08",
+                                       "aktual_mom_persen": -0.083}]}, "CPI")
+    p = k.peta_rilis("CPI", d, None, hari_ini=dt.date(2026, 12, 22))
+    assert p["rilis_berikutnya"]["jadwal_rilis_wib"] == "Rabu 13 Jan 2027 20:30 WIB"
+    assert p["rilis_terakhir"]["mom_vs_konsensus_pasar"]["konsensus"] == "-0.1%"
+    assert "reaksi_harga" not in p["rilis_terakhir"]
+
+
+def test_jam_wib_mengikuti_musim_panas_as():
+    import jadwal
+    assert jadwal.jam_wib("2027-03-12").endswith("20:30 WIB")      # Jumat sebelum jam digeser
+    assert jadwal.jam_wib("2027-03-31").endswith("19:30 WIB")
+    assert jadwal.jam_wib("2027-11-05").endswith("19:30 WIB")      # berakhir Minggu 7 Nov
+    assert jadwal.jam_wib("2027-11-10").endswith("20:30 WIB")
+    assert jadwal.jam_wib("2027-01-27", "14:00") == "Kamis 28 Jan 2027 02:00 WIB"
+
+
+def test_tabel_jadwal_resmi_cocok_dengan_tabel_cpi():
+    import json as _json
+    import kejutan as k
+    t = _json.load(open(os.path.join(AKAR, "cloud", "data", "jadwal_resmi_2027.json"), encoding="utf-8"))
+    assert all(len(v) == 12 and [x[5:7] for x in v] == [f"{i:02d}" for i in range(1, 13)]
+               for v in t["rilis"].values())
+    bls = [v for v in k._tabel_bls()["jadwal"].values() if v.startswith("2027")]
+    assert t["rilis"]["CPI"][:len(bls)] == bls
+
+
+def test_kapan_rilis_membawa_jadwal_resmi():
+    for q in ("kapan rilis cpi?", "kapan fomc berikutnya", "jadwal nfp", "cpi kapan keluar"):
+        assert bot._KAPAN_RILIS.search(q) and not bot._ACARA_ASET.search(q), q
+    for q in ("analisa btc", "kapan earnings nvda", "kapan unlock token arb"):
+        assert not (bot._KAPAN_RILIS.search(q) and not bot._ACARA_ASET.search(q)), q
+    import jadwal
+    b = jadwal.baris_jadwal(
+        {"berikutnya": [{"acara": "CPI", "tanggal": "2027-01-13", "hari_lagi": 22},
+                        {"acara": "CPI", "tanggal": "2027-02-11", "hari_lagi": 51}]},
+        {"berikutnya": [{"tanggal_keputusan": "2027-01-27", "hari_lagi": 36,
+                         "disertai_proyeksi_ekonomi": False}]})
+    assert b.count("CPI") == 1 and "data Des 2026: Rabu 13 Jan 2027 20:30 WIB" in b
+    assert "Kamis 28 Jan 2027 02:00 WIB" in b and "tanpa proyeksi" in b
+    assert jadwal.baris_jadwal({}, {}) == ""
+
+
+def test_peta_rilis_dicantumkan_sumbernya():
+    j = bot.jejak_sumber("### PETA RILIS CPI (tanggal resmi BLS; kejutan.py --rilis)\n{}")
+    assert "bls.gov" in j and "clevelandfed.org" in j
+    g = bot.jejak_sumber("### PETA RILIS CPI (tanggal resmi BLS; kejutan.py --rilis)\nGAGAL DIAMBIL — x")
+    assert not g or "bls.gov" not in g
+
+
+def test_pembuka_meta_dibuang():
+    b = bot.buang_pembuka_meta(
+        "Topik baru soal jadwal rilis CPI, bukan lanjutan BBCA/NVDA-AMD — datanya sudah ada di data "
+        "yang terkumpul, tidak perlu ambil ulang.\n\n**CPI berikutnya** 13 Januari.")
+    assert b == "**CPI berikutnya** 13 Januari."
+    for utuh in ("Topik baru di pasar minggu ini adalah AI.\n\nIsi.", "CPI naik. Topik baru, bukan lanjutan."):
+        assert bot.buang_pembuka_meta(utuh) == utuh
+
+
+def test_peta_rilis_pce_tidak_mengaku_bersumber_bls(monkeypatch):
+    monkeypatch.setattr(bot, "_jalankan_terukur", lambda *a, **k: ("{}", None))
+    j = bot.data_rilis("kapan rilis pce", "PCE")
+    assert "BLS" not in j and "BEA" in j
+    kaki = bot.jejak_sumber(j)
+    assert "bls.gov" not in kaki and "clevelandfed.org" in kaki
+    assert "tanggal resmi BLS" in bot.data_rilis("kapan rilis cpi", "CPI")
