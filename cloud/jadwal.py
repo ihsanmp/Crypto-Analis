@@ -131,6 +131,11 @@ def rilis_bls(paksa=False):
     hasil = {"berikutnya": acara[:6], "dari_cache": dari_cache,
              "sumber": "kalender ICS resmi BLS (bls.gov/schedule)"
                        + (" + jadwal rilis FRED" if tambahan else "")}
+    kosong = [a for a in RILIS_FRED if a not in {x["acara"] for x in acara}]
+    if kosong and not galat_fred:
+        # 22 Des 2026: BLS dan FRED sama-sama belum memuat jadwal 2027, tanpa galat apa pun.
+        hasil["belum_terbit"] = (", ".join(kosong) + ": tanggal berikutnya belum ada di BLS "
+                                 "maupun FRED. Katakan belum terbit; JANGAN menebak tanggalnya.")
     if galat_fred:
         hasil["tidak_lengkap"] = (f"{galat_fred}: tanggal yang tidak ada di sini BUKAN berarti "
                                   "tidak ada rilis")

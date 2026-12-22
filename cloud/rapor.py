@@ -75,6 +75,11 @@ _RE_ZONA = re.compile(r"(?:(\d{1,3})\s*%\s*(?:di|pada|@|:)?\s*)?" + _ANGKA_LEVEL
                       + r"(?:\s*(?:–|—|-|−|s/d|sampai)\s*" + _ANGKA_LEVEL + r")?(?!\s*%|[\d.,]*\d)")
 
 
+def _rupiah(teks):
+    """"Rp5.975" -> "$5.975", supaya rencana saham BEI terbaca pengurai yang sama."""
+    return re.sub(r"\bRp\.?\s?(?=\d)", "$", teks or "", flags=re.I)
+
+
 def urai_entry(balasan):
     """Harga masuk rencana, dari blok Entry. Return dict, atau None.
 
@@ -85,7 +90,7 @@ def urai_entry(balasan):
     hanya bila SETIAP tahap menyebutnya; kalau tidak, hanya tahap pertama yang dihitung —
     angka sesudahnya biasanya keterangan, bukan tahap.
     """
-    m = _RE_ENTRY.search(balasan or "")
+    m = _RE_ENTRY.search(_rupiah(balasan))
     if not m:
         return None
     tahap = []
@@ -116,7 +121,7 @@ def urai_panggilan(balasan):
     Diekstraksi oleh KODE, bukan dengan bertanya ke model — supaya tidak bisa dilewatkan
     dan tidak menambah biaya giliran.
     """
-    teks = balasan or ""
+    teks = _rupiah(balasan)
     m = _RE_BIAS.search(teks)
     bias = m.group(1).upper() if m else None
     if bias not in BIAS_SAH:

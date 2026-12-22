@@ -460,6 +460,34 @@ _NAMA_SAHAM = {"NVIDIA": "NVDA", "TESLA": "TSLA", "MICROSOFT": "MSFT", "GOOGLE":
                "ROBINHOOD": "HOOD"}
 
 
+# Saham Bursa Efek Indonesia. Di Yahoo tickernya berakhiran .JK; tanpa itu "analisa saham bbca"
+# (run 51057074786) membaca ETF Kanada di Cboe seharga $99, bukan Bank Central Asia. Semua
+# ticker di sini dicek ada di Yahoo dengan mata uang IDR, 22 Des 2026.
+_SAHAM_BEI = frozenset(
+    "BBCA BBRI BMRI BBNI BBTN BRIS BNGA NISP BDMN ARTO TLKM ISAT EXCL TOWR TBIG MTEL ASII UNTR "
+    "AUTO ANTM INCO MDKA MBMA NCKL AMMN TINS BRMS ADRO ADMR AADI PTBA ITMG HRUM BYAN BUMI DEWA "
+    "PGAS MEDC AKRA PGEO ENRG RAJA ESSA UNVR ICBP INDF MYOR KLBF SIDO HMSP GGRM CPIN JPFA AMRT "
+    "MAPI MAPA ACES ERAA SMGR INTP INKP TKIM BRPT TPIA BREN CUAN PTRO PANI DSSA GOTO BUKA EMTK "
+    "SCMA MNCN JSMR PWON BSDE CTRA SMRA MIKA HEAL SILO WIFI".split())
+# Yang ini juga kata biasa, nama orang, atau koin: hanya dihitung setelah kata "saham".
+_BEI_KATA_BIASA = frozenset(
+    "AUTO HEAL SILO WIFI BUMI DEWA RAJA CUAN PANI BUKA ACES MIKA ESSA TINS BREN SIDO".split())
+_NAMA_BEI = {"BCA": "BBCA", "BRI": "BBRI", "MANDIRI": "BMRI", "BNI": "BBNI", "BTN": "BBTN",
+             "BSI": "BRIS", "TELKOM": "TLKM", "ASTRA": "ASII", "ANTAM": "ANTM", "GOJEK": "GOTO",
+             "INDOSAT": "ISAT", "UNILEVER": "UNVR", "INDOFOOD": "INDF", "KALBE": "KLBF",
+             "ADARO": "ADRO", "BUKALAPAK": "BUKA"}
+
+
+def saham_bei(kata, eksplisit=False):
+    """"BBCA.JK" untuk ticker/nama saham Indonesia, atau None. eksplisit = didahului "saham"."""
+    k = (kata or "").upper().replace("$", "")
+    if re.fullmatch(r"[A-Z]{4}\.JK", k):
+        return k
+    if eksplisit:
+        k = _NAMA_BEI.get(k, k)
+    return k + ".JK" if k in _SAHAM_BEI and (eksplisit or k not in _BEI_KATA_BIASA) else None
+
+
 # Di KALIMAT BEBAS sebagian ticker & nama itu kata biasa: "dollar cost averaging", "cari di
 # google", "robinhood chain". Yang ini baru dihitung bila tickernya ditulis KAPITAL.
 _SAHAM_KATA_BIASA = frozenset("COST SHOP HOOD BABA SPY CRM UBER".split())
@@ -474,15 +502,15 @@ def _saham_di_kalimat(teks):
     for k in re.findall(r"\b[A-Za-z]{3,13}\b", teks or ""):
         atas = k.upper()
         if atas in _NAMA_SAHAM_TEGAS or (atas in _SAHAM_POPULER and (
-                k.isupper() or atas not in _SAHAM_KATA_BIASA)):
+                k.isupper() or atas not in _SAHAM_KATA_BIASA)) or saham_bei(atas):
             return saham_populer(atas)
     return None
 
 
 def saham_populer(kata):
-    """Ticker saham untuk kata yang jelas berarti saham AS, atau None."""
+    """Ticker saham untuk kata yang jelas berarti saham (AS atau BEI), atau None."""
     k = (kata or "").upper().replace("$", "")
-    return k if k in _SAHAM_POPULER else _NAMA_SAHAM.get(k)
+    return k if k in _SAHAM_POPULER else _NAMA_SAHAM.get(k) or saham_bei(k)
 
 
 def jenis_aset(sisa):
@@ -513,7 +541,9 @@ def jenis_aset(sisa):
 
     depan = kata[0].lower()
     if depan in ("saham", "stock", "stocks") and len(kata) > 1:
-        return "saham", kata[1].upper().replace("$", "")
+        if kata[1].lower() in ("bank", "pt") and len(kata) > 2:      # "saham bank bca"
+            kata = kata[1:]
+        return "saham", saham_bei(kata[1], True) or kata[1].upper().replace("$", "")
     if depan in ("forex", "fx", "mata") and len(kata) > 1:
         s = kata[1].upper().replace("$", "")
         return "forex", _ALIAS_PERINTAH.get(s, s)
@@ -2090,6 +2120,8 @@ _BUKAN_TICKER_SAHAM = {
     "LEBIH", "BAGUS", "MASIH", "SUDAH", "BELUM", "NANTI", "SAAT", "KALAU", "ADA", "AKU",
     "KAMU", "SAYA", "GIMANA", "KENAPA", "BERAPA", "HARGA", "PASAR", "KOIN", "BELI", "JUAL",
 }
+_SETELAH_KATA_SAHAM = frozenset(
+    "BANK AS US INDO LOKAL TECH TEKNO CHIP MURAH MAHAL BUMN BEI IDX PT SEMUA PALING".split())
 # Kata yang lazim MENGIKUTI kata kerja transaksi tapi jelas bukan nama aset.
 # Tanpa daftar ini, "beli banyak" terbaca sebagai koin BANYAK, "entry lagi" jadi koin
 # LAGI, dan "buy the dip" jadi koin THE — bot lalu mengumpulkan data untuk aset yang
@@ -2128,6 +2160,10 @@ def _semua_aset(teks):
             ketemu.add(atas)
         elif atas in _TICKER_UMUM and atas not in _KATA_BUKAN_TICKER:
             ketemu.add(atas)
+    for k in re.findall(r"\b[A-Za-z]{3,10}\b", teks or ""):
+        bei = saham_bei(k) or ("saham" in low and saham_bei(_NAMA_BEI.get(k.upper())))
+        if bei:
+            ketemu.add(bei)
 
     # Saham: dicocokkan ke peta ticker SEC, dengan penyaring kata Indonesia. Tanpa ini,
     # "bandingkan nvda dan amd" tidak terdeteksi sebagai perbandingan sama sekali.
@@ -2158,7 +2194,7 @@ def _semua_aset(teks):
             atas = k.upper()
             if (atas in peta and atas not in _BUKAN_TICKER_SAHAM
                     and atas not in _KATA_BUKAN_TICKER
-                    and atas not in sudah_punya_arti
+                    and atas not in sudah_punya_arti and not saham_bei(atas)
                     and (petunjuk or k.isupper())):
                 ketemu.add(atas)
     return ketemu
@@ -2259,8 +2295,15 @@ def aset_dari_pesan(teks, dalam=False):
             return "forex", k.upper()
 
     # 2. "saham NVDA" / "emiten AAPL" — jenisnya disebut eksplisit.
+    m = (re.search(r"\b(?:saham|emiten|stock)\s+(?:(?:bank|pt)\s+)?([A-Za-z]{3,10})\b",
+                   teks or "", re.I)
+         or re.search(r"\b([A-Za-z]{4}\.JK)\b", teks or "", re.I))
+    if m and saham_bei(m.group(1), True):
+        return "saham", saham_bei(m.group(1), True)
     m = re.search(r"\b(?:saham|emiten|stock)\s+([A-Za-z]{1,5})\b", teks or "", re.I)
-    if m:
+    # "saham apa yang bagus?" sempat berarti APA Corporation (22 Des 2026).
+    if m and (m.group(1).isupper() or m.group(1).upper() not in (
+            _BUKAN_TICKER_SAHAM | set(_KATA_BUKAN_TICKER) | _SETELAH_KATA_SAHAM)):
         return "saham", m.group(1).upper()
 
     # 2b. Pola "buy/beli/jual <TOKEN>" — niat transaksi menyebut asetnya secara eksplisit,
@@ -4020,7 +4063,12 @@ def data_mentah_pasar(simbol, jenis, proyeksi=True):
     # 60 hari = horizon PROYEKSI, supaya bagian WAKTU dan OUTLOOK membicarakan jendela sama.
     tugas.append(("WAKTU ASTRO (astro.py)", ["cloud/astro.py", "--ringkas", "--hari", "60"]))
     tugas.append(_TUGAS_KALENDER)
-    if jenis == "saham":
+    if jenis == "saham" and simbol.upper().endswith(".JK"):
+        # SEC dan Finnhub gratis hanya memuat emiten AS; pembanding yang tepat adalah IHSG.
+        tugas.append(("KINERJA VS IHSG (banding.py)",
+                      ["cloud/banding.py", simbol, "^JKSE", "--hari", "60", "--ringkas",
+                       "--pasar"]))
+    elif jenis == "saham":
         tugas.append(("FUNDAMENTAL (stockfund.py)",
                       ["cloud/stockfund.py", simbol, "--ringkas"]))
         # Konteks pasar & sektor: sebagian besar gerak saham individual berasal dari
@@ -4101,6 +4149,12 @@ def data_mentah_pasar(simbol, jenis, proyeksi=True):
             bagian.append(f"[{label}]\nGAGAL DIAMBIL — {err}")
         else:
             bagian.append(f"[{label}]\n{keluar}")
+
+    if jenis == "saham" and simbol.upper().endswith(".JK"):
+        bagian.append("[CATATAN SAHAM BEI]" + NL
+                      + "Harga dalam RUPIAH: tulis Rp, bukan $. SEC dan Finnhub tidak memuat emiten "
+                        "BEI, jadi laba, P/E, P/B, dan ROE hanya boleh dari berita atau laporan "
+                        "emiten yang bertanggal; selebihnya tulis tidak tersedia. 1 lot = 100 lembar.")
 
     # Acuan penggerak per komoditas. Minyak punya acuannya sendiri: tanpa itu model hanya
     # melihat makro.py, yang field-nya "arah_emas_bila_naik" — logika emas yang TERBALIK
@@ -4889,7 +4943,7 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
         if not simbol_chat:
             ditunjuk = _simbol_dari_balasan(chat_id, balas)
             if ditunjuk:
-                jenis_chat, simbol_chat = jenis_aset(ditunjuk)[0], ditunjuk
+                jenis_chat, simbol_chat = jenis_aset(ditunjuk)[0], saham_bei(ditunjuk) or ditunjuk
                 asal_aset = "balas"
                 print(f"[aset] dari pesan yang dibalas: {ditunjuk}", file=sys.stderr)
         if (not simbol_chat and not _PASAR_MENYELURUH.search(text or "")
@@ -4897,7 +4951,7 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
                      or lanjut_dari)):
             dulu = _simbol_terakhir(chat_id)
             if dulu:
-                jenis_chat, simbol_chat = jenis_aset(dulu)[0], dulu
+                jenis_chat, simbol_chat = jenis_aset(dulu)[0], saham_bei(dulu) or dulu
                 asal_aset = "lanjut"
                 print(f"[aset] tidak disebut di pesan — melanjutkan {dulu} dari giliran "
                       f"sebelumnya", file=sys.stderr)
@@ -6198,6 +6252,10 @@ def _disebut_di_pesan(teks, simbol):
     # judul "aset itu yang aku baca dari pesanmu" menyala untuk SETIAP pertanyaan emas dan
     # perak yang user sebut sendiri dengan jelas.
     if any(tik == simbol for _, tik in _alias_fx_di(teks)):
+        return True
+    # "tesla" -> TSLA dan "bca" -> BBCA.JK: user menyebutnya, hanya bukan dengan tickernya.
+    if any(simbol in (saham_populer(k), saham_bei(k, True))
+           for k in re.findall(r"[A-Za-z]{3,13}", teks)):
         return True
     if not re.search(r"\b" + re.escape(simbol) + r"\b", teks, re.I):
         return False

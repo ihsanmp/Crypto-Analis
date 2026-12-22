@@ -337,13 +337,12 @@ def test_target_dihitung_hanya_bila_stop_belum_kena():
     assert "impasnya 33%" in k["wajib_dibaca"]
 
 
-def test_jarak_harga_ke_ema21_punya_nama_sendiri():
+def test_jarak_ema13_ema21_tidak_bisa_disangka_jarak_harga():
     import indicators
     candles = [[i * 86400000, 100 - i * .3, 101 - i * .3, 99 - i * .3, 100 - i * .3, 1] for i in range(120)]
     a = indicators.analyze(candles, drop_unclosed=False)
-    assert "ema_gap_pct" not in a
-    assert a["harga_vs_ema21_persen"] < 0 < a["jarak_ema13_ke_ema21_persen"]
-    assert abs(a["harga_vs_ema21_persen"]) > a["jarak_ema13_ke_ema21_persen"]
+    assert "ema_gap_pct" not in a and not [k for k in a if k.startswith("harga_vs_ema")]
+    assert a["jarak_ema13_ke_ema21_persen"] > 0
 
 
 def test_jawaban_uji_aries_tidak_dituduh_dari_ingatan():
@@ -357,3 +356,74 @@ def test_perbandingan_mencantumkan_bursa_asal_harga():
              '{"sumber": "ETH (kraken)"}, {"sumber": "X (entahapa)"}]}')
     kaki = bot.jejak_sumber(brief)
     assert kaki.count("Kraken https://www.kraken.com") == 1 and "entahapa" not in kaki
+
+
+# ---------- ronde keempat (22 Des 2026) ----------
+
+def test_saham_bei_diarahkan_ke_jakarta():
+    """"analisa saham bbca" membaca ETF Cboe seharga $99, bukan Bank Central Asia."""
+    for q, harap in (("saham bbca", "BBCA.JK"), ("bbri", "BBRI.JK"), ("BBCA.JK", "BBCA.JK"),
+                     ("saham bca", "BBCA.JK"), ("saham bank bca", "BBCA.JK"), ("saham buka", "BUKA.JK"),
+                     ("saham telkom", "TLKM.JK"), ("nvda", "NVDA"), ("saham coin", "COIN")):
+        assert bot.jenis_aset(q) == ("saham", harap), q
+    # Kata biasa tidak ikut berubah jadi saham tanpa kata "saham".
+    for q in ("raja", "buka", "bumi", "wifi", "btc", "bri"):
+        assert bot.jenis_aset(q)[0] == "crypto", q
+    for q, harap in (("harga tlkm sekarang", "TLKM.JK"), ("prospek saham bank mandiri", "BMRI.JK"),
+                     ("beli bbri sekarang?", "BBRI.JK"), ("BBCA.JK gimana?", "BBCA.JK")):
+        assert bot.aset_dari_pesan(q) == ("saham", harap), q
+    assert bot._semua_aset("bandingkan bbca dan bbri") == {"BBCA.JK", "BBRI.JK"}
+    assert bot._semua_aset("bandingkan saham bca dan mandiri") == {"BBCA.JK", "BMRI.JK"}
+    assert bot.jenis_banding(["BBCA.JK", "BBRI.JK"]) == "pasar"
+
+
+def test_saham_apa_bukan_apa_corporation():
+    for q in ("saham apa yang bagus sekarang?", "saham bank mana yang menarik?", "saham as lagi turun?"):
+        assert bot.aset_dari_pesan(q)[0] != "saham", q
+    assert bot.aset_dari_pesan("saham APA gimana?") == ("saham", "APA")
+    assert bot.aset_dari_pesan("saham intc gimana?") == ("saham", "INTC")
+
+
+def test_kalimat_biasa_tidak_menyebut_saham_bei():
+    for q in ("raja minyak dunia siapa", "cuan berapa hari ini", "buka posisi sekarang aman?",
+              "bumi makin panas", "wifi mati", "halo", "bca lagi error ya", "panik jual btc"):
+        assert not [a for a in bot._semua_aset(q) if a.endswith(".JK")], q
+
+
+def test_brief_saham_bei_tanpa_sumber_amerika(monkeypatch):
+    dijalankan = []
+    monkeypatch.setattr(bot, "_jalankan_terukur", lambda label, args, *a: (dijalankan.append(args[0]), ("{}", None))[1])
+    brief = bot.data_mentah_pasar("BBCA.JK", "saham")
+    assert "^JKSE" not in brief and "KINERJA VS IHSG" in brief and "RUPIAH" in brief
+    assert "cloud/market.py" in dijalankan and "cloud/proyeksi.py" in dijalankan
+    for m in ("stockfund", "earnings", "reaksi_earnings", "peristiwa_sec", "konteks"):
+        assert f"cloud/{m}.py" not in dijalankan, m
+    assert "SEC EDGAR" not in (bot.jejak_sumber(brief, "BBCA.JK", "saham") or "")
+    dijalankan.clear()
+    assert "RUPIAH" not in bot.data_mentah_pasar("NVDA", "saham") and "cloud/stockfund.py" in dijalankan
+
+
+def test_rencana_rupiah_terbaca_pengurai():
+    import rapor
+    isi = ("BIAS: AKUMULASI\nHarga Rp5.975\nEntry 50% Rp5.800-5.850\n      50% Rp5.700\n"
+           "Invalid Rp5.500\nTarget Rp6.200 -> Rp6.600")
+    e = rapor.urai_entry(isi)
+    p = rapor.urai_panggilan(isi)
+    assert e["rata"] == 5762.5 and p["harga_saat_panggilan"] == 5975 and p["level_invalid"] == 5500 and p["level_target"] == [6200, 6600]
+
+
+def test_judul_aset_tidak_muncul_kalau_nama_perusahaan_disebut():
+    assert bot._disebut_di_pesan("analisa tesla", "TSLA") and bot._disebut_di_pesan("saham bca", "BBCA.JK")
+    assert bot._disebut_di_pesan("analisa bbca", "BBCA.JK") and not bot._disebut_di_pesan("lanjut?", "TSLA")
+
+
+def test_jadwal_rilis_yang_belum_terbit_dikatakan(monkeypatch):
+    import jadwal
+    ics = "BEGIN:VEVENT\nDTSTART:20990108\nSUMMARY:Employment Situation\nEND:VEVENT"
+    monkeypatch.setattr(jadwal, "_ambil", lambda *a, **k: (ics, False, None))
+    monkeypatch.setattr(jadwal, "rilis_fred", lambda ada=(): ([], None))
+    h = jadwal.rilis_bls()
+    assert "CPI" in h["belum_terbit"] and "NFP" not in h["belum_terbit"] and "JANGAN menebak" in h["belum_terbit"]
+    monkeypatch.setattr(jadwal, "rilis_fred", lambda ada=(): ([], "FRED TimeoutError"))
+    h = jadwal.rilis_bls()
+    assert "belum_terbit" not in h and "TimeoutError" in h["tidak_lengkap"]

@@ -705,9 +705,9 @@ def analyze(candles, drop_unclosed=True):
                                    .strftime("%Y-%m-%d %H:%M"),
         "close": round(price, 8),
         "ema_signal": ema_signal(price, e13[-1], e21[-1], e13[-2], e21[-2]),
-        # Dulu bernama "ema_gap_pct" (jarak EMA13-EMA21) dan dikutip sebagai jarak HARGA ke
-        # EMA21: "di bawah EMA21 (gap -4,7%)", padahal -8,0% (run 51021098271).
-        "harga_vs_ema21_persen": round((price - e21[-1]) / e21[-1] * 100, 2),
+        # Dulu bernama "ema_gap_pct" dan dikutip sebagai jarak HARGA ke EMA21: "di bawah EMA21
+        # (gap -4,7%)", padahal -6,8% (run 51021098271). Jarak harga sengaja tidak disediakan:
+        # dihitung dari close candle, ia dikutip berdampingan dengan harga live (51057074786).
         "jarak_ema13_ke_ema21_persen": round(abs(e13[-1] - e21[-1]) / price * 100, 3),
         "ema_cross_valid": abs(e13[-1] - e21[-1]) / price > 0.005,
         "rsi14": round(r[-1], 2),
