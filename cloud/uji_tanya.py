@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Uji ujung-ke-ujung: jalankan process() bot SUNGGUHAN untuk satu pertanyaan, tanpa Telegram.
+
+Dipakai workflow uji-tanya.yml — satu job per pertanyaan. Bedanya dengan pytest: data, model,
+dan batas sistem operasinya asli. Run 51013460250 (22 Des 2026) lolos semua tes unit, tapi
+bot bisu karena prompt melewati batas argumen Linux; hanya uji seperti ini yang melihatnya.
+
+Yang diganti HANYA pengiriman: send_message() menampung balasan, bukan mengirim. Jejak
+duplikat dialihkan ke berkas sementara. Repo publik -> log publik: nilai secret dan alamat
+wallet disamarkan sebelum dicetak.
+
+  python cloud/uji_tanya.py --daftar            # JSON untuk matrix
+  python cloud/uji_tanya.py --teks "analisa btc"
+Keluar 1 bila tidak ada jawaban, jawabannya pesan galat, atau process() melempar galat.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+CHAT_UJI = "9"          # bukan chat siapa pun: tidak ada riwayat pengguna yang terbawa
+MIN_JAWABAN = 15        # karakter; "Halo juga!" pun lebih panjang dari ini
+
+# Satu pertanyaan per jalur yang berbeda, bukan variasi kalimat dari jalur yang sama.
+PERTANYAAN = [
+    "analisa btc",
+    "analisa eth",
+    "analisa hype",
+    "analisa nvda",
+    "analisa minyak",
+    "analisa eurusd",
+    "penyebab btc turun hari ini",
+    "bandingkan btc dan eth secara detail",
+    "probabilitas btc 3 bulan ke depan",
+    "jam likuiditas sekarang gimana",
+    "carikan koin narasi AI yang layak dibeli",
+    "jadwal rilis ekonomi minggu ini",
+    "kalo ini cuma liquidation sweep gimana jadinya?",
+    "apakah bull run mulai saat matahari masuk aries?",
+    "apa itu funding rate",
+    "halo",
+]
+
+_ALAMAT = re.compile(r"0x[0-9a-fA-F]{40,64}|\b[1-9A-HJ-NP-Za-km-z]{32,44}\b")
+_RAHASIA = re.compile(r"KEY|TOKEN|SECRET|CONTACT|HASH|SESSION")
+
+
+def samarkan(teks):
+    """Buang nilai secret dari environment dan alamat wallet."""
+    for nama, nilai in os.environ.items():
+        if _RAHASIA.search(nama.upper()) and len(nilai.strip()) >= 6:
+            teks = teks.replace(nilai.strip(), "***")
+    return _ALAMAT.sub("<alamat>", teks)
+
+
+def nilai(kiriman, galat=None):
+    """(lulus, alasan) dari daftar pesan yang seharusnya dikirim ke pengguna."""
+    if galat:
+        return False, f"process() melempar {galat}"
+    if not kiriman:
+        return False, "tidak ada balasan sama sekali"
+    akhir = kiriman[-1].strip()
+    if akhir.startswith("❌"):
+        return False, "balasan terakhir adalah pesan galat"
+    if len(akhir) < MIN_JAWABAN:
+        return False, f"balasan terakhir hanya {len(akhir)} karakter"
+    return True, "ada jawaban"
+
+
+def jalankan(teks):
+    import bot_oneshot as bot
+    kiriman = []
+
+    def tampung(token, chat_id, isi):
+        kiriman.append(isi)
+        return True
+    bot.send_message = tampung
+    bot.JEJAK_PATH = os.path.join(tempfile.mkdtemp(prefix="uji_tanya_"), "diproses.json")
+    galat = None
+    mulai = time.time()
+    try:
+        bot.process("", CHAT_UJI, teks)
+    except Exception as e:               # apa pun yang membuat bot bisu harus terlihat
+        import traceback
+        traceback.print_exc()
+        galat = type(e).__name__
+    return kiriman, galat, time.time() - mulai
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--daftar", action="store_true", help="cetak daftar pertanyaan (JSON)")
+    p.add_argument("--teks", default="", help="pertanyaan yang diuji")
+    a = p.parse_args()
+    if a.daftar:
+        satu = a.teks.strip()
+        print(json.dumps([satu] if satu else PERTANYAAN, ensure_ascii=False))
+        return 0
+    if not a.teks.strip():
+        p.error("isi --teks atau --daftar")
+    kiriman, galat, detik = jalankan(a.teks.strip())
+    lulus, alasan = nilai(kiriman, galat)
+    print("=====JAWABAN=====")
+    print(samarkan(kiriman[-1]) if kiriman else "(kosong)")
+    print("=====AKHIR=====")
+    print(f"[uji] {'LULUS' if lulus else 'GAGAL'} | {alasan} | {len(kiriman)} pesan | "
+          f"{len(kiriman[-1]) if kiriman else 0} karakter | {detik:.0f} dtk | {a.teks.strip()}")
+    return 0 if lulus else 1
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

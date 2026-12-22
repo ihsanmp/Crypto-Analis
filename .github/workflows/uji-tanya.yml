@@ -1,0 +1,71 @@
+# Uji ujung-ke-ujung di runner: satu job per pertanyaan, lewat process() bot yang asli
+# (data asli, model asli). TIDAK mengirim ke Telegram — token Telegram sengaja tidak
+# diberikan ke workflow ini — dan TIDAK meng-commit apa pun.
+#
+# Memakai jatah langganan Claude: daftar bawaan = 16 pertanyaan, 7 di antaranya berat.
+name: Uji berbagai pertanyaan
+
+on:
+  workflow_dispatch:
+    inputs:
+      teks:
+        description: "kosong = daftar bawaan; atau satu pertanyaan, mis. analisa sol"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  daftar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tanya: ${{ steps.d.outputs.tanya }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: d
+        env:
+          TEKS: ${{ inputs.teks }}
+        run: echo "tanya=$(python3 cloud/uji_tanya.py --daftar --teks "$TEKS")" >> "$GITHUB_OUTPUT"
+
+  uji:
+    needs: daftar
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        tanya: ${{ fromJSON(needs.daftar.outputs.tanya) }}
+    name: ${{ matrix.tanya }}
+    env:
+      COINMARKETCAP_API_KEY: ${{ secrets.COINMARKETCAP_API_KEY }}
+      COINGECKO_DEMO_KEY: ${{ secrets.COINGECKO_DEMO_KEY }}
+      GITHUB_TOKEN: ${{ github.token }}
+      COINALYZE_API_KEY: ${{ secrets.COINALYZE_API_KEY }}
+      MORALIS_API_KEY: ${{ secrets.MORALIS_API_KEY }}
+      FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+      SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      GMGN_API_KEY: ${{ secrets.GMGN_API_KEY }}
+      ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+      SOLSCAN_API_KEY: ${{ secrets.SOLSCAN_API_KEY }}
+      SOSOVALUE_API_KEY: ${{ secrets.SOSOVALUE_API_KEY }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      SUBSCRIPTION_LEVEL: Basic
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+      - name: Pasang CLI & server MCP (sama dengan bot.yml)
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          npm install -g @shinzolabs/coinmarketcap-mcp || echo "::warning::server MCP gagal dipasang"
+      - name: Tanya bot
+        env:
+          TANYA: ${{ matrix.tanya }}
+        run: python cloud/uji_tanya.py --teks "$TANYA"
