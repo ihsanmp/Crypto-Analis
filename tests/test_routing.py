@@ -2952,7 +2952,7 @@ def test_perubahan_oi_menyebut_jarak_SEBENARNYA(tmp_path, monkeypatch):
     monkeypatch.setattr(_drv, "ARSIP_PATH", str(p))
     u = _drv.perubahan("BTC", 7)
     assert u["oi_ubah_persen"] == 20.0
-    assert u["jarak_hari_sebenarnya"] == 3 and u["diminta_hari"] == 7
+    assert u["jarak_hari_sebenarnya"] == 3 and "diminta_hari" not in u
 
 
 def test_perubahan_oi_diam_saat_riwayat_belum_cukup(tmp_path, monkeypatch):

@@ -295,8 +295,8 @@ def ringkas(simbol, hari=30):
         akhir = ls[-1]
         hasil["long_short"] = {
             "rasio": akhir.get("r"),
-            "long_persen": akhir.get("l"),
-            "short_persen": akhir.get("s"),
+            "akun_long_persen": akhir.get("l"),
+            "akun_short_persen": akhir.get("s"),
             "rasio_30h_lalu": ls[0].get("r"),
         }
 
@@ -320,6 +320,8 @@ def ringkas(simbol, hari=30):
         "pasangkan arah OI dengan arah harga sebelum menyimpulkan. "
         "FUNDING: `hari_negatif` menunjukkan seberapa sering short yang membayar — nol dari "
         "30 hari berarti tekanan long tak pernah reda. "
+        "LONG/SHORT: persen AKUN, bukan persen open interest (di OI sisi long selalu sama "
+        "dengan short). "
         "Sebut 'Sumber derivatif: Coinalyze' satu kali saat memakai angka-angka ini.")
     return hasil
 

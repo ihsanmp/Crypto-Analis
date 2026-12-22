@@ -281,6 +281,39 @@ def _dalam_hari(rilis, hari):
     return keluar
 
 
+_HARI = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+_BULAN = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+_URUT_DAMPAK = {"tinggi": 0, "sedang": 1}
+
+
+def baris_wib(kal, sekarang=None):
+    """Kalender jadi baris siap baca, hari & jam WIB dihitung kode. "" kalau kosong.
+
+    Dampak tinggi semua mata uang + dampak sedang USD; sisanya tidak menggerakkan pasar yang
+    dibahas bot ini. Yang sudah lewat tetap ditulis, dengan tandanya.
+    """
+    sekarang = sekarang or datetime.now(timezone.utc)
+    baris = []
+    for r in kal.get("rilis") or []:
+        if not (r.get("dampak") == "tinggi"
+                or (r.get("dampak") == "sedang" and r.get("mata_uang") == "USD")):
+            continue
+        try:
+            t = datetime.fromisoformat(r["waktu"]).astimezone(timezone.utc)
+        except (KeyError, TypeError, ValueError):
+            continue
+        w = t + timedelta(hours=7)
+        rinci = [f"konsensus {r['konsensus'] or 'tidak ada'}",
+                 f"sebelumnya {r['sebelumnya'] or 'tidak ada'}"]
+        if r.get("aktual"):
+            rinci.append(f"aktual {r['aktual']}")
+        baris.append((t, _URUT_DAMPAK[r["dampak"]],
+                      f"- {_HARI[w.weekday()]} {w.day} {_BULAN[w.month - 1]} {w:%H:%M} WIB · "
+                      f"{r['mata_uang']} · {r['nama']} · dampak {r['dampak']} · "
+                      + " · ".join(rinci) + (" · SUDAH LEWAT" if t < sekarang else "")))
+    return "\n".join(b for _, _, b in sorted(baris, key=lambda x: x[:2]))
+
+
 # ------------------------------------------------------------------ main
 
 def main():
@@ -294,6 +327,8 @@ def main():
     ap.add_argument("--ringkas", action="store_true",
                     help="rilis berdampak tinggi 7 hari ke depan + nowcast inflasi")
     ap.add_argument("--paksa", action="store_true", help="abaikan cache (untuk uji)")
+    ap.add_argument("--baris", action="store_true",
+                    help="baris siap baca, jam WIB (dampak tinggi + sedang USD)")
     args = ap.parse_args()
 
     keluar = {"generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")}
@@ -332,6 +367,13 @@ def main():
         return
 
     kal = kalender_rilis(args.pekan_depan, args.paksa)
+    if args.baris:
+        if kal.get("tidak_tersedia"):
+            raise SystemExit(kal["tidak_tersedia"])
+        print(f"Sumber: {kal['sumber']}. Konsensusnya kompilasi, bukan survei resmi. "
+              f"Diambil {kal.get('waktu_ambil_utc')} UTC.")
+        print(baris_wib(kal) or "Tidak ada rilis berdampak tinggi, maupun sedang untuk USD.")
+        return
     kal["rilis"] = _saring(kal["rilis"], args.mata_uang, args.dampak, args.cari)
     kal["jumlah"] = len(kal["rilis"])
     keluar["kalender"] = kal

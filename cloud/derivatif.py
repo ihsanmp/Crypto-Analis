@@ -209,7 +209,6 @@ def perubahan(simbol, hari=7):
     return {
         "oi_ubah_persen": round((kini["oi_usd"] - calon["oi_usd"]) / calon["oi_usd"] * 100, 2),
         "jarak_hari_sebenarnya": jarak,
-        "diminta_hari": hari,
         "dari_tanggal": calon["tanggal"],
         "sampai_tanggal": kini["tanggal"],
     }

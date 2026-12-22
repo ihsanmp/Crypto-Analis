@@ -84,6 +84,7 @@ def satu_aset(simbol, pasar, hari):
         "perubahan_30h_persen": _persen(harga, tutup[-31]) if len(tutup) > 31 else None,
         "tren_ema": a.get("ema_signal"),
         "susunan_ema": a.get("ema_stack"),
+        "ema21_harian": (a.get("ema") or {}).get("ema21"),
         "rsi14": a.get("rsi14"),
         "struktur": a.get("structure"),
         "volatilitas_atr_persen": round(atr / harga * 100, 2) if atr and harga else None,

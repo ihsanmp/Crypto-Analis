@@ -46,6 +46,11 @@ PERTANYAAN = [
     "apakah bull run mulai saat matahari masuk aries?",
     "apa itu funding rate",
     "halo",
+    # Ditambah setelah ronde pertama: kalimat yang sebelumnya salah dibaca.
+    "analisa emas",
+    "nvda gimana kondisinya?",
+    "beli koin pump sekarang gimana?",
+    "worth masuk sol di 60?",
 ]
 
 _ALAMAT = re.compile(r"0x[0-9a-fA-F]{40,64}|\b[1-9A-HJ-NP-Za-km-z]{32,44}\b")

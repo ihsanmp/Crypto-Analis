@@ -67,6 +67,47 @@ _RE_BIAS = re.compile(r"BIAS(?:\s+SPOT)?\s*:\s*([A-Za-z]+)", re.I)
 _RE_INVALID = re.compile(r"Invalid(?:asi)?\s*\$?\s*([\d.,]+)", re.I)
 _RE_TARGET = re.compile(r"Target\s*:?\s*([$\d.,\s→>-]+)", re.I)
 _RE_HARGA = re.compile(r"(?:^|\n)\s*Harga\s*\$?\s*([\d.,]+)", re.I)
+# Blok "Entry" rencana: baris pertama + baris bertahap sesudahnya ("35% $42.450–43.000").
+_RE_ENTRY = re.compile(r"(?:^|\n)[ \t>•*-]*Entry\b[ \t:]*([^\n]*(?:\n[ \t•*-]*\d{1,3}\s*%[^\n]*)*)",
+                       re.I)
+_ANGKA_LEVEL = r"\$?\s*(\d[\d.,]*\d|\d)"
+_RE_ZONA = re.compile(r"(?:(\d{1,3})\s*%\s*(?:di|pada|@|:)?\s*)?" + _ANGKA_LEVEL
+                      + r"(?:\s*(?:–|—|-|−|s/d|sampai)\s*" + _ANGKA_LEVEL + r")?(?!\s*%|[\d.,]*\d)")
+
+
+def urai_entry(balasan):
+    """Harga masuk rencana, dari blok Entry. Return dict, atau None.
+
+    Rencana spot hampir selalu BERSYARAT: beli di zona di bawah (atau di atas) harga kini.
+    Mengukur imbalan:risiko dari harga kini memberi angka yang salah untuk rencana itu.
+
+    {"rata": rata-rata tertimbang porsi, "tahap": [titik tengah tiap tahap]}. Porsi dipakai
+    hanya bila SETIAP tahap menyebutnya; kalau tidak, hanya tahap pertama yang dihitung —
+    angka sesudahnya biasanya keterangan, bukan tahap.
+    """
+    m = _RE_ENTRY.search(balasan or "")
+    if not m:
+        return None
+    tahap = []
+    for baris in m.group(1).split("\n"):
+        z = _RE_ZONA.search(baris)
+        if not z:
+            continue
+        a, b = _angka(z.group(2)), _angka(z.group(3)) if z.group(3) else None
+        if not a:
+            continue
+        # "155-166" = zona; "2.400-5" bukan. Ujung yang jauh berarti salah baca: diam.
+        if b and not 0.5 <= b / a <= 2:
+            return None
+        tahap.append((int(z.group(1)) if z.group(1) else None, (a + b) / 2 if b else a))
+    if not tahap:
+        return None
+    if all(p for p, _ in tahap):
+        rata = sum(p * h for p, h in tahap) / sum(p for p, _ in tahap)
+    else:
+        tahap = tahap[:1]
+        rata = tahap[0][1]
+    return {"rata": rata, "tahap": [h for _, h in tahap]}
 
 
 def urai_panggilan(balasan):
@@ -89,7 +130,11 @@ def urai_panggilan(balasan):
     invalid = _angka(_RE_INVALID.search(teks).group(1)) if _RE_INVALID.search(teks) else None
 
     target = []
-    mt = _RE_TARGET.search(teks)
+    # Baris "Target ..." rencana didahulukan, dan harus berisi angka: di analisa minyak
+    # (22 Des 2026) "OPEC+: target produksi Desember" tertangkap duluan, targetnya hilang.
+    calon = [x for x in _RE_TARGET.finditer(teks) if re.search(r"\d", x.group(1))]
+    mt = next((x for x in calon if not teks[teks.rfind("\n", 0, x.start()) + 1:x.start()].strip()),
+              calon[0] if calon else None)
     if mt:
         for potong in re.findall(r"[\d.,]+", mt.group(1)):
             n = _angka(potong)
@@ -111,8 +156,33 @@ def urai_panggilan(balasan):
     if harga is None or (invalid is None and not target):
         return None
 
-    return {"bias": bias, "skor": skor, "harga_saat_panggilan": harga,
-            "level_invalid": invalid, "level_target": target[:3]}
+    hasil = {"bias": bias, "skor": skor, "harga_saat_panggilan": harga,
+             "level_invalid": invalid, "level_target": target[:3]}
+    entry = urai_entry(teks)
+    if entry:
+        hasil["level_entry"] = round(entry["rata"], 10)
+    return hasil
+
+
+def imbalan_rencana(p, balasan=""):
+    """Imbalan:risiko RENCANA: dari harga masuk bila ditulis, kalau tidak dari harga kini.
+
+    None bila tidak bisa dihitung dengan yakin — ada baris Entry yang tidak terbaca, atau
+    level invalid tidak di bawah harga masuk (spot hanya beli). Diam lebih baik daripada
+    menuduh angka yang benar: 22 Des 2026, lima dari enam analisa ditimpa rasio salah.
+    """
+    if not p:
+        return None
+    entry = p.get("level_entry")
+    if entry is None and _RE_ENTRY.search(balasan or ""):
+        return None
+    if entry is not None and p.get("level_invalid") and p["level_invalid"] >= entry:
+        return None
+    rr = statistik.imbalan_risiko(entry or p.get("harga_saat_panggilan"),
+                                  p.get("level_target"), p.get("level_invalid"))
+    if rr:
+        rr["dihitung_dari"] = "rata-rata entry" if entry else "harga saat panggilan"
+    return rr
 
 
 # ------------------------------------------------------------- pencatatan
@@ -172,8 +242,7 @@ def catat(balasan, aset, jenis, mode="analisa"):
     # Rasio imbalan:risiko dihitung SEKARANG, bukan saat penilaian. Levelnya sudah ada di
     # sini, dan menundanya berarti panggilan yang tak pernah selesai tak pernah terperiksa
     # — padahal justru di situ kelemahannya paling sering bersembunyi.
-    rr = statistik.imbalan_risiko(p.get("harga_saat_panggilan"),
-                                  p.get("level_target"), p.get("level_invalid"))
+    rr = imbalan_rencana(p, balasan)
     if rr:
         entri.update(rr)
     os.makedirs(os.path.dirname(RAPOR_PATH), exist_ok=True)

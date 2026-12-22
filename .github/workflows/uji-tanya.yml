@@ -2,7 +2,7 @@
 # (data asli, model asli). TIDAK mengirim ke Telegram — token Telegram sengaja tidak
 # diberikan ke workflow ini — dan TIDAK meng-commit apa pun.
 #
-# Memakai jatah langganan Claude: daftar bawaan = 16 pertanyaan, 7 di antaranya berat.
+# Memakai jatah langganan Claude: daftar bawaan = 20 pertanyaan, 8 di antaranya berat.
 name: Uji berbagai pertanyaan
 
 on:

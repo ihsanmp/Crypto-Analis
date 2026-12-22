@@ -61,6 +61,14 @@ def resolve_cg_id(ticker):
         return None
 
 
+_PERINGKAT_MEMO = {}
+
+
+def peringkat_koin(masukan):
+    """Peringkat market cap koin yang BARU SAJA dicari resolve_ticker(), atau None."""
+    return _PERINGKAT_MEMO.get((masukan or "").strip().lower())
+
+
 def resolve_ticker(masukan):
     """Ubah NAMA PROYEK jadi TICKER resminya. Return (ticker, cg_id, nama) atau (None,..).
 
@@ -100,6 +108,7 @@ def resolve_ticker(masukan):
                 continue          # tanpa peringkat = koin obskur; jangan ditebak
             hasil = (sym or None, cid or None, nama or None)
             _TICKER_MEMO[low] = hasil
+            _PERINGKAT_MEMO[low] = c.get("market_cap_rank")
             return hasil
     _TICKER_MEMO[low] = (None, None, None)
     return None, None, None

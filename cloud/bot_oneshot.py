@@ -445,6 +445,46 @@ _KATA_PENGANTAR = ("koin", "coin", "kripto", "crypto", "token", "aset", "asset",
 _GENERIK_SCAN = ("koin", "coin", "kripto", "crypto", "aset", "asset")
 
 
+# Saham AS yang tickernya praktis selalu berarti sahamnya. Saham ter-tokenisasi kini terdaftar
+# di CoinGecko dengan ticker yang SAMA, jadi "analisa nvda" (22 Des 2026) dianalisa sebagai
+# token NVDA bermarket cap $19 juta, tanpa laba maupun valuasi NVIDIA. Daftar TERTUTUP:
+# ticker yang juga koin atau kata biasa (COIN, META, ARM, SNOW, V, MA) sengaja tidak ada —
+# "analisa saham coin" tetap jalan.
+_SAHAM_POPULER = frozenset(
+    "NVDA AAPL MSFT TSLA GOOGL GOOG AMZN AMD INTC MSTR HOOD PLTR NFLX AVGO ORCL CRM ADBE "
+    "QCOM TSM ASML SMCI BABA UBER JPM XOM CVX LLY PFE JNJ UNH MRNA CRCL PYPL SHOP WMT "
+    "NKE COST SPY QQQ".split())
+_NAMA_SAHAM = {"NVIDIA": "NVDA", "TESLA": "TSLA", "MICROSOFT": "MSFT", "GOOGLE": "GOOGL",
+               "ALPHABET": "GOOGL", "AMAZON": "AMZN", "PALANTIR": "PLTR", "NETFLIX": "NFLX",
+               "MICROSTRATEGY": "MSTR", "BROADCOM": "AVGO", "COINBASE": "COIN",
+               "ROBINHOOD": "HOOD"}
+
+
+# Di KALIMAT BEBAS sebagian ticker & nama itu kata biasa: "dollar cost averaging", "cari di
+# google", "robinhood chain". Yang ini baru dihitung bila tickernya ditulis KAPITAL.
+_SAHAM_KATA_BIASA = frozenset("COST SHOP HOOD BABA SPY CRM UBER".split())
+_NAMA_SAHAM_TEGAS = frozenset(("NVIDIA", "TESLA", "PALANTIR", "MICROSTRATEGY"))
+
+
+def _saham_di_kalimat(teks):
+    """Saham populer yang disebut di kalimat bebas tanpa kata "saham", atau None."""
+    low = (teks or "").lower()
+    if re.search(r"\b(?:token|koin|coin)\b", low) or topik_ai(low):
+        return None
+    for k in re.findall(r"\b[A-Za-z]{3,13}\b", teks or ""):
+        atas = k.upper()
+        if atas in _NAMA_SAHAM_TEGAS or (atas in _SAHAM_POPULER and (
+                k.isupper() or atas not in _SAHAM_KATA_BIASA)):
+            return saham_populer(atas)
+    return None
+
+
+def saham_populer(kata):
+    """Ticker saham untuk kata yang jelas berarti saham AS, atau None."""
+    k = (kata or "").upper().replace("$", "")
+    return k if k in _SAHAM_POPULER else _NAMA_SAHAM.get(k)
+
+
 def jenis_aset(sisa):
     """Tentukan (jenis, simbol) dari teks setelah kata 'analisa'.
 
@@ -459,7 +499,10 @@ def jenis_aset(sisa):
     # bernama KOIN — kejadian nyata, dan menyesatkan justru karena ADA koin bernama PUMP
     # sehingga tidak ketahuan sebagai salah ketik. Hanya dibuang bila masih ada kata
     # sesudahnya, supaya "analisa token" tidak berubah jadi perintah kosong.
+    sebut_koin = False
     while len(kata) > 1 and kata[0].lower() in _KATA_PENGANTAR:
+        sebut_koin = sebut_koin or kata[0].lower() in ("koin", "coin", "token", "kripto",
+                                                       "crypto")
         kata = kata[1:]
     # Kata generik yang berdiri sendiri = permintaan SCAN, bukan koin bernama "KOIN".
     # Dicek terhadap _GENERIK_SCAN yang sempit, BUKAN _KATA_PENGANTAR — sebagian kata
@@ -479,6 +522,9 @@ def jenis_aset(sisa):
         return "forex", _ALIAS_PERINTAH[simbol]
     if _PASANGAN_FX.match(simbol):
         return "forex", simbol
+    # "analisa koin nvda" tetap token; "analisa nvda" berarti sahamnya.
+    if not sebut_koin and saham_populer(simbol):
+        return "saham", saham_populer(simbol)
     return "crypto", simbol
 
 
@@ -740,6 +786,9 @@ def _pastikan_path(jalur):
         sys.path.insert(0, jalur)
 
 
+_HARI_ID = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+
+
 def header_waktu():
     """Suntikkan TANGGAL HARI INI ke setiap prompt, deterministik dari Python.
 
@@ -752,10 +801,12 @@ def header_waktu():
     tgl = f"{wib.day} {_BULAN_ID[wib.month - 1]} {wib.year}"
     return (
         "## WAKTU SEKARANG — ACUAN KESEGARAN DATA (wajib dipatuhi)\n"
-        f"Hari ini: {tgl}, pukul {wib:%H:%M} WIB ({utc:%H:%M} UTC).\n"
+        # Nama hari ikut: tanpa itu "24 Des libur Kamis" ditulis "Rabu" (22 Des 2026).
+        f"Hari ini: {_HARI_ID[wib.weekday()]}, {tgl}, pukul {wib:%H:%M} WIB "
+        f"({utc:%H:%M} UTC).\n"
         "PENGETAHUAN BAWAANMU SUDAH TERTINGGAL dari tanggal ini. Karena itu:\n"
         "- DILARANG menjawab angka/fakta pasar dari ingatan. Ambil dari tool, script, "
-        "MCP, atau WebSearch. Kalau belum diambil, ambil dulu — jangan menebak.\n"
+        "MCP, atau WebSearch. Belum diambil? Ambil dulu.\n"
         "- SETIAP angka sebutkan TANGGAL berlakunya (mis. 'per 17 Juli 2026: ...').\n"
         "- Kalau data yang ketemu lebih tua dari beberapa hari, sebutkan tanggalnya apa "
         "adanya dan bilang itu data terakhir yang tersedia — jangan sajikan seolah hari ini.\n"
@@ -2131,6 +2182,10 @@ _KATA_UMUM_BUKAN_KOIN = {
     # "etf" = exchange-traded fund, bukan token ETF: "arus masuk etf ethereum" sempat
     # diarahkan ke koin ETF alih-alih ETH (matriks pemicu, 16 Okt 2026).
     "ETF", "ETFS",
+    # Zodiak ("matahari masuk aries") dan istilah likuidasi ("liquidation sweep", "stop
+    # hunt", "short squeeze") — semuanya juga nama token kecil (22 Des 2026).
+    "ARIES", "TAURUS", "GEMINI", "CANCER", "LEO", "VIRGO", "LIBRA", "PISCES",
+    "SWEEP", "SWEPT", "HUNT", "GRAB", "WICK", "TRAP", "FAKE", "FLUSH",
     "THANKS", "MAKASIH", "TERIMA", "KASIH", "MAAF", "TOLONG", "COBA", "LAGI",
     # KOSAKATA TRADING. Ini justru kata yang PALING sering muncul di percakapan pasar,
     # dan banyak di antaranya token sungguhan di CoinGecko. Terjadi nyata: "koreksi untuk
@@ -2159,6 +2214,9 @@ _KATA_UMUM_BUKAN_KOIN = {
 _TICKER_AMBIGU = {"LINK", "NEAR"}
 _PENANDA_KOIN = (r"(?:koin|token|coin|analisa|analisis|analyze|harga|chart|candle|"
                  r"update|kondisi|pantau|prospek|beli|jual|buy|sell)")
+
+
+PERINGKAT_KATA_BIASA = 500     # ambang market cap untuk kata yang tidak ditandai sebagai koin
 
 
 def _disengaja_sebagai_koin(teks, atas):
@@ -2208,16 +2266,24 @@ def aset_dari_pesan(teks, dalam=False):
     # 2b. Pola "buy/beli/jual <TOKEN>" — niat transaksi menyebut asetnya secara eksplisit,
     #     jadi cukup aman diambil walau tickernya di luar daftar terbatas. Tanpa ini, koin
     #     yang tidak masuk daftar tidak pernah mendapat brief sama sekali.
-    m2 = re.search(r"\b(?:buy|beli|jual|sell|entry|masuk|akumulasi)\s+([A-Za-z]{2,6})\b",
+    #     "masuk" jauh lebih umum daripada "beli": "matahari masuk aries" dianalisa sebagai
+    #     koin ARIES (22 Des 2026). Baru dihitung transaksi bila harganya ikut disebut.
+    niat = "buy|beli|jual|sell|entry|akumulasi" + (
+        "|masuk" if _HARGA_KONKRET.search(low) else "")
+    #     Kata "koin"/"token" di antaranya dilewati: "beli koin pump?" sempat jadi koin KOIN.
+    m2 = re.search(r"\b(?:" + niat + r")\s+(?:(?:koin|token|coin)\s+)?([A-Za-z]{2,6})\b",
                    teks or "", re.I)
     if m2:
         atas = m2.group(1).upper()
+        if saham_populer(atas):              # "beli nvda", "jual google"
+            return "saham", saham_populer(atas)
         # "arus masuk etf ethereum" & "masih beli etf?" sempat diarahkan ke token ETF
         # (matriks pemicu, 16 Okt 2026). Hanya ETF yang dikecualikan di sini — seluruh
         # _KATA_UMUM_BUKAN_KOIN terlalu luas: "buy pump" memang berarti token PUMP.
         if (atas not in _KATA_BUKAN_TICKER
                 and atas not in _SETELAH_TRANSAKSI_BUKAN_ASET
-                and atas not in ("ETF", "ETFS")
+                and atas not in _BUKAN_TICKER_SAHAM
+                and atas not in ("ETF", "ETFS", "TOKEN", "COIN")
                 and atas not in ("DARI", "UNTUK", "DENGAN")):
             return "crypto", atas
 
@@ -2240,6 +2306,12 @@ def aset_dari_pesan(teks, dalam=False):
         atas = m2.group(1).upper()
         if atas in _TICKER_UMUM:
             return "crypto", atas
+
+    # 3b. Saham populer tanpa kata "saham" ("nvda gimana?"). SESUDAH koin, supaya "btc turun
+    #     gara-gara nvda?" tetap tentang BTC.
+    saham = _saham_di_kalimat(teks)
+    if saham:
+        return "saham", saham
 
     # 4. PENCARIAN DALAM — hanya kalau pemanggilnya meminta.
     #
@@ -2267,7 +2339,7 @@ def aset_dari_pesan(teks, dalam=False):
     if not (pesan_pasar(teks) or _MINTA_PANTAU.search(low)):
         return None, None
     try:
-        from indicators import resolve_ticker
+        from indicators import peringkat_koin, resolve_ticker
     except Exception:
         return None, None
     dicoba = 0
@@ -2296,6 +2368,15 @@ def aset_dari_pesan(teks, dalam=False):
         except Exception:
             continue
         if tik:
+            # Hampir setiap kata Inggris pendek adalah nama token. "liquidation sweep"
+            # dibaca sebagai koin SWEEP bervolume $3,54 sehari (22 Des 2026). Kata yang
+            # tidak ditandai sebagai koin hanya diterima bila koinnya memang besar.
+            urut = peringkat_koin(k)
+            if (urut is not None and urut > PERINGKAT_KATA_BIASA
+                    and not _disengaja_sebagai_koin(teks, atas)):
+                print(f"[aset] {k} dilewati: koin peringkat {urut}, tidak disebut sebagai "
+                      f"koin", file=sys.stderr)
+                continue
             print(f"[aset] pencarian dalam: {k} -> {tik}", file=sys.stderr)
             return "crypto", tik
     return None, None
@@ -3806,6 +3887,28 @@ def data_rilis(teks, ind, simbol=None, jenis="crypto"):
     return judul + keluar
 
 
+_MINTA_KALENDER = re.compile(
+    r"\b(?:jadwal|kalender|agenda|calendar)\b.{0,40}\b(?:rilis|ekonomi|makro|data|economic|"
+    r"pekan|minggu|besok|hari ini)\b"
+    r"|\b(?:rilis|data)\s+(?:data\s+)?(?:ekonomi|makro)\b.{0,40}\b(?:pekan|minggu|besok|"
+    r"hari ini|apa)\b", re.I)
+
+
+def data_kalender(teks):
+    """Rilis ekonomi berdampak tinggi/sedang pekan ini (atau depan), jam WIB dari kode.
+
+    22 Des 2026: "jadwal rilis ekonomi minggu ini" dijawab dari pencarian web — nama harinya
+    salah dan jam rilisnya tidak ada, padahal kalender.py sudah punya semuanya.
+    """
+    depan = re.search(r"\b(?:minggu|pekan)\s+depan\b|\bnext week\b", teks or "", re.I)
+    keluar, err = _jalankan_terukur(
+        "KALENDER RILIS (kalender.py)",
+        ["cloud/kalender.py", "--baris", "--pekan-depan" if depan else "--pekan-ini"])
+    if err or not keluar:
+        return ""
+    return "### KALENDER RILIS EKONOMI (kalender.py)" + NL + keluar
+
+
 def data_ppi_cpi():
     """Hasil uji PPI -> kejutan CPI, atau "" kalau gagal. Dipanggil BERDIRI SENDIRI.
 
@@ -4807,6 +4910,11 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
             if jam:
                 brief = (brief + chr(10) * 2 if brief else "") + jam
                 print(f"[proses] chat: jam likuiditas {len(jam)} karakter", file=sys.stderr)
+        if _MINTA_KALENDER.search(text or "") and not minta_telegram(text):
+            kal = data_kalender(text)
+            if kal:
+                brief = (brief + chr(10) * 2 if brief else "") + kal
+                print(f"[proses] chat: kalender rilis {len(kal)} karakter", file=sys.stderr)
         # PPI -> KEJUTAN CPI BERDIRI SENDIRI, dengan alasan yang sama seperti riset
         # Telegram di bawah: pertanyaan PPI hampir tidak pernah menyebut aset.
         if _MINTA_PPI_CPI.search(text or ""):
@@ -4915,6 +5023,7 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
     # distempel dan OK sesudahnya.
     kesegaran = audit_kesegaran(body)
     if not body.startswith("❌"):
+        body = betulkan_jam_wib(buang_istilah_dalam(body))
         body = pastikan_bertanggal(body)
 
     # Audit lain dijalankan SEBELUM pengiriman supaya vonisnya bisa ikut ke user.
@@ -5034,10 +5143,10 @@ def audit_imbalan(body):
         p = rapor.urai_panggilan(body or "")
         if not p:
             return None
-        rr = statistik.imbalan_risiko(p.get("harga_saat_panggilan"),
-                                      p.get("level_target"), p.get("level_invalid"))
+        rr = rapor.imbalan_rencana(p, body)
         if not rr:
             return None
+        rr["rasio_sah"] = _rasio_sah(rapor.urai_entry(body), p)
         # Vonisnya diputuskan DI SINI, bersama datanya. peringatan_audit tetap fungsi murni
         # yang hanya memilih kalimat, tanpa perlu mengimpor apa pun.
         rr["di_bawah_ambang"] = rr["rasio_imbalan_risiko"] < statistik.RASIO_MINIMUM
@@ -5046,6 +5155,33 @@ def audit_imbalan(body):
     except Exception as e:
         print(f"[audit] imbalan dilewati ({type(e).__name__})", file=sys.stderr)
         return None
+
+
+def _rasio_sah(entry, p):
+    """Semua rasio yang SAH ditulis model untuk level yang sama.
+
+    Balasan boleh menulis rasio ke target pertama, terakhir, atau rata-rata; dari tahap
+    pertama, dari rata-rata entry, atau dari harga kini. Hanya angka yang tidak cocok dengan
+    satu pun dari semua itu yang boleh disebut salah hitung.
+    """
+    inv, tg = p.get("level_invalid"), p.get("level_target") or []
+    dasar = [p.get("harga_saat_panggilan")]
+    if entry:
+        dasar += [entry["rata"], entry["tahap"][0]]
+    if not inv or not tg:
+        return []
+    tujuan = list(tg) + [sum(tg) / len(tg)]
+    return sorted({round((t - d) / (d - inv), 2)
+                   for d in dasar if d and d > inv for t in tujuan if t > d})
+
+
+def _rasio_meleset(ditulis, imbalan):
+    """True bila rasio yang ditulis tidak cocok dengan satu pun cara hitung yang sah."""
+    nyata = imbalan.get("rasio_imbalan_risiko")
+    if not ditulis or not nyata:
+        return False
+    return all(abs(ditulis - r) > max(0.3, r * 0.25)
+               for r in [nyata] + list(imbalan.get("rasio_sah") or []))
 
 
 def audit_outlook(brief, body, kind=None):
@@ -5257,12 +5393,15 @@ def audit_skor_naratif(body, brief=None):
         v = nr.vonis(benar)
         salah = [x for x in ("LAYAK DIKEJAR", "WATCHLIST", "HINDARI") if x != v]
         ekor = baru[m.start(2):m.start(2) + 120]
-        for x in salah:
-            if x in ekor.upper():
-                i = m.start(2) + ekor.upper().index(x)
-                baru = baru[:i] + v + baru[i + len(x):]
-                catatan.append(f"vonis ditulis {x}, seharusnya {v}")
-                break
+        # 'WATCHLIST, bukan "layak dikejar"' BENAR: kata yang dinegasikan bukan vonisnya.
+        # Run 51014736062 mengubahnya jadi 'WATCHLIST, bukan "WATCHLIST"'.
+        kena = [(k.start(), x) for x in salah for k in re.finditer(x, ekor.upper())
+                if not re.search(r"(?:BUKAN|BELUM|TIDAK)\W{0,4}$", ekor.upper()[:k.start()])]
+        if kena and v not in ekor.upper()[:min(kena)[0]]:
+            posisi_x, x = min(kena)
+            i = m.start(2) + posisi_x
+            baru = baru[:i] + v + baru[i + len(x):]
+            catatan.append(f"vonis ditulis {x}, seharusnya {v}")
     if catatan:
         print(f"[naratif] skor DIBETULKAN kode: {'; '.join(catatan)}", file=sys.stderr)
     return baru, catatan
@@ -5538,7 +5677,7 @@ def audit_hitung(body, imbalan=None):
         m = _RE_RR_DITULIS.search(body or "")
         if m:
             ditulis = _angka_id(m.group(1))
-            if ditulis and abs(ditulis - nyata) > max(0.3, nyata * 0.25):
+            if _rasio_meleset(ditulis, imbalan):
                 temuan.append(f"imbalan:risiko ditulis {ditulis:g}, "
                               f"dihitung dari levelnya {nyata:g}")
     return temuan
@@ -5629,7 +5768,7 @@ def perbaiki_hitung_kode(body, imbalan=None):
         m = _RE_RR_DITULIS.search(body)
         if m:
             ditulis = _angka_id(m.group(1))
-            if ditulis and abs(ditulis - nyata) > max(0.3, nyata * 0.25):
+            if _rasio_meleset(ditulis, imbalan):
                 tukar.append((m.start(1), m.end(1), _tulis_id(nyata, 2)))
                 catatan.append(f"imbalan:risiko {ditulis:g} -> {_tulis_id(nyata, 2)}")
     # Dari belakang, supaya posisi karakter yang lebih awal tetap sah.
@@ -5732,8 +5871,13 @@ def peringatan_audit(jejak, asal, kesegaran, imbalan=None, outlook=None,
     # menghasilkan saran yang merugikan, dan itu tidak akan pernah tertangkap audit lain.
     if imbalan and imbalan.get("di_bawah_ambang"):
         perlu = imbalan["perlu_benar_persen"]
+        # Imbalannya RATA-RATA seluruh target, dan jaraknya dari harga masuk rencana.
+        # Kalimat lama menyebutnya "ke target pertama" — angkanya bukan itu.
+        banyak = (imbalan.get("jumlah_target") or 1) > 1
+        dari = " dari zona entry" if imbalan.get("dihitung_dari") == "rata-rata entry" else ""
         return (f"⚠️ Risikonya lebih besar daripada imbalannya: turun {imbalan['risiko_persen']}% "
-                f"ke level invalidasi vs naik {imbalan['imbalan_persen']}% ke target pertama "
+                f"ke level invalidasi vs naik {imbalan['imbalan_persen']}% ke "
+                f"{'rata-rata target' if banyak else 'target'}{dari} "
                 f"(rasio {imbalan['rasio_imbalan_risiko']}). Setup ini harus benar ~{perlu}% kali "
                 "hanya untuk impas.")
 
@@ -5790,6 +5934,28 @@ _TAUT_MAKS = 7
 _KAKI_MAKS = 600
 
 
+_ID_COINGECKO = {"BTC": "bitcoin", "ETH": "ethereum", "SOL": "solana", "BNB": "binancecoin",
+                 "XRP": "ripple", "ADA": "cardano", "DOGE": "dogecoin", "LINK": "chainlink",
+                 "LTC": "litecoin", "DOT": "polkadot", "TRX": "tron", "HYPE": "hyperliquid"}
+
+
+def _id_coingecko(simbol):
+    """Id halaman CoinGecko, atau None. Yang sudah dicari saat mengumpulkan data dipakai dulu."""
+    s = (simbol or "").upper()
+    if s.lower() in _ID_COINGECKO.values():
+        return s.lower()
+    return _CG_ID_KOIN.get(s) or _ID_COINGECKO.get(s)
+
+
+def _simbol_yahoo(simbol):
+    _pastikan_path(BASE_DIR)
+    try:
+        from market import simbol_yahoo
+        return simbol_yahoo(simbol)
+    except Exception:
+        return simbol
+
+
 def jejak_sumber(brief, simbol=None, jenis=None):
     """Daftar sumber untuk kaki jawaban, disusun KODE dari brief. None kalau tak ada.
 
@@ -5807,7 +5973,9 @@ def jejak_sumber(brief, simbol=None, jenis=None):
 
     taut, terpakai = [], set()
     if "coingecko" in brief.lower() and "kategori.py" not in gagal:
-        cg = (simbol or "").lower()
+        # Halaman CoinGecko memakai id ("bitcoin"), bukan ticker: /en/coins/btc = 404
+        # (dicek 22 Des 2026). Id tidak diketahui -> beranda, bukan tautan mati.
+        cg = _id_coingecko(simbol)
         taut.append(("CoinGecko", f"https://www.coingecko.com/en/coins/{cg}" if cg
                      else "https://www.coingecko.com"))
         terpakai.add("CoinGecko")
@@ -5816,7 +5984,9 @@ def jejak_sumber(brief, simbol=None, jenis=None):
             taut.append((nama, url))
             terpakai.add(nama)
     if jenis in ("saham", "forex") and simbol:
-        taut.append(("Yahoo Finance", f"https://finance.yahoo.com/quote/{simbol}"))
+        # EURUSD tanpa "=X" mendarat di halaman pencarian, bukan di kursnya.
+        taut.append(("Yahoo Finance",
+                     f"https://finance.yahoo.com/quote/{_simbol_yahoo(simbol)}"))
         terpakai.add("Yahoo Finance")
 
     # Berita & rilis yang MEMANG dibaca — diambil dari brief, bukan dikarang. Satu per
@@ -6011,6 +6181,42 @@ def sisipkan_peringatan(body, peringatan):
             baris.insert(i + 1, "")
             return "\n".join(baris)
     return body.rstrip() + "\n\n" + peringatan
+
+
+_RE_ISTILAH_BRIEF = re.compile(
+    r"\b(di|dari|dalam|pada|ke)\s+(?:data\s+)?brief\b(?:\s+(?:ini|itu|data))?", re.I)
+
+
+def buang_istilah_dalam(body):
+    """"tidak ada di brief" -> "tidak ada di data yang terkumpul".
+
+    "Brief" adalah nama bahan internal; tiga dari 16 jawaban uji (22 Des 2026) menyebutnya,
+    dan pengguna tidak punya cara tahu apa artinya.
+    """
+    return _RE_ISTILAH_BRIEF.sub(lambda m: f"{m.group(1)} data yang terkumpul", body or "")
+
+
+_RE_JAM_WIB = re.compile(r"\b([01]\d|2[0-3])([:.])([0-5]\d)(\s*WIB)(?:\s*\+\s*7)?")
+
+
+def betulkan_jam_wib(body, kini=None):
+    """Jam UTC yang ditulis sebagai WIB dibetulkan (+7).
+
+    Data script berstempel UTC. Run 51014736062 pukul 08:5x UTC menulis "BTC $45.454 (22 Des
+    2026, 08:51 WIB+7)" — tujuh jam meleset. Hanya stempel DATA yang disentuh: jamnya dalam
+    40 menit terakhir menurut UTC, dan di depannya ada tanggal hari ini.
+    """
+    kini = kini or datetime.now(timezone.utc)
+    tgl = re.compile(rf"\b{kini.day}\s+{_BULAN_ID[kini.month - 1][:3]}\w*(?:\s+{kini.year})?"
+                     r"[\s,·pukul]*$", re.I)
+
+    def tukar(m):
+        menit = int(m.group(1)) * 60 + int(m.group(3))
+        umur = (kini.hour * 60 + kini.minute - menit) % 1440
+        if umur > 40 or not tgl.search((body or "")[max(0, m.start() - 40):m.start()]):
+            return m.group(0)
+        return f"{(int(m.group(1)) + 7) % 24:02d}{m.group(2)}{m.group(3)}{m.group(4)}"
+    return _RE_JAM_WIB.sub(tukar, body or "")
 
 
 def pastikan_bertanggal(teks):
