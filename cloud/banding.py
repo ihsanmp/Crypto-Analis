@@ -63,6 +63,7 @@ def satu_aset(simbol, pasar, hari):
         return baris
 
     from indicators import analyze, atr_series
+    from proyeksi import candle_dalam
     tinggi = [c[2] for c in candles]
     rendah = [c[3] for c in candles]
     tutup = [c[4] for c in candles]
@@ -74,14 +75,19 @@ def satu_aset(simbol, pasar, hari):
     def tgl(c):
         return datetime.fromtimestamp(c[0] / 1000, tz=timezone.utc).date().isoformat()
 
+
+    def lalu(h):
+        """Perubahan sejak `h` hari KALENDER lalu (saham: 5 candle per pekan)."""
+        n = candle_dalam(h, pasar)
+        return _persen(harga, tutup[-1 - n]) if len(tutup) > n + 1 else None
     baris.update({
         "sumber": sumber,
         "kualitas": kualitas,
         "jendela_riwayat": f"{tgl(candles[0])} s/d {tgl(candles[-1])}",
         "candle_harian": len(candles),
         "harga": round(harga, 8),
-        "perubahan_7h_persen": _persen(harga, tutup[-8]) if len(tutup) > 8 else None,
-        "perubahan_30h_persen": _persen(harga, tutup[-31]) if len(tutup) > 31 else None,
+        "perubahan_7h_persen": lalu(7),
+        "perubahan_30h_persen": lalu(30),
         "tren_ema": a.get("ema_signal"),
         "susunan_ema": a.get("ema_stack"),
         "ema21_harian": (a.get("ema") or {}).get("ema21"),
@@ -95,7 +101,7 @@ def satu_aset(simbol, pasar, hari):
     try:
         from proyeksi import sebaran_gerakan, level_struktural, _persentil
         pakai_high = kualitas != "approx_close_only"
-        tercapai, terdalam, tertutup = sebaran_gerakan(candles, hari, pakai_high)
+        tercapai, terdalam, tertutup = sebaran_gerakan(candles, candle_dalam(hari, pasar), pakai_high)
         if tertutup:
             baris[f"proyeksi_{hari}h_p25_p75"] = [
                 round(harga * (1 + _persentil(tertutup, 25) / 100), 8),

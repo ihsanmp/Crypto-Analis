@@ -3778,6 +3778,7 @@ _RE_TARGET_DOLAR = re.compile(r"[$]\s*(\d[\d.,]*)\s*(k|rb|ribu)?\b", re.I)
 # cukup panjang untuk target yang berarti, cukup pendek untuk masih bisa diperiksa.
 _HORIZON_KATA = ((r"\b(?:tahun|setahun|jangka panjang|long term)\b", 250),
                  (r"\b(?:bulan|sebulan|kuartal)\b", 30),
+                 (r"\b(?:seminggu|sepekan)\b", 7),
                  (r"\b(?:minggu|pekan|mingguan)\b", 10),
                  (r"\b(?:besok|hari ini|harian|intraday)\b", 5))
 
@@ -3847,6 +3848,11 @@ def target_dari_pesan(teks):
 
 def horizon_dari_pesan(teks):
     low = (teks or "").lower()
+    # "3 bulan" sempat terbaca 30 hari, dan "seminggu" jatuh ke bawaan 60 (run 51064432368).
+    m = _ANGKA_HORIZON.search(low)
+    if m:
+        n = int(m.group(1)) if m.group(1).isdigit() else _KATA_ANGKA[m.group(1)]
+        return min(250, max(5, n * _SATUAN_HORIZON[m.group(2)]))
     for pola, hari in _HORIZON_KATA:
         if re.search(pola, low):
             return hari
@@ -3865,6 +3871,12 @@ _KEMANA_RE = re.compile(r"\bke ?mana\b", re.I)
 _SATUAN_HORIZON = {"hari": 1, "day": 1, "days": 1, "d": 1, "minggu": 7, "pekan": 7,
                    "week": 7, "weeks": 7, "w": 7, "bulan": 30, "month": 30, "months": 30}
 _KATA_ANGKA = {"satu": 1, "se": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6}
+_ANGKA_HORIZON = re.compile(r"\b(\d{1,3}|satu|dua|tiga|empat|lima|enam)\s*(hari|days?|minggu|pekan|"
+                            r"weeks?|bulan|months?)\b(?!\s+(?:terakhir|lalu|belakangan))")
+# Lanjutan yang hanya mengganti jangka waktu ("kalau seminggu?", "3 bulan?") = minta proyeksi.
+_SEBUT_HORIZON = re.compile(
+    _ANGKA_HORIZON.pattern + r"|\b(?:besok|lusa|seminggu|sepekan|sebulan|setahun|"
+    r"(?:minggu|pekan|bulan|tahun) depan)\b(?!\s+(?:terakhir|lalu|belakangan))", re.I)
 _HORIZON_PREDIKSI = (
     (r"\b(?:besok|tomorrow|harian|daily|24 ?jam|hari ini|1d)\b", 1),
     (r"\b(?:mingguan|weekly|seminggu|minggu depan|pekan depan|minggu ini|pekan ini|1w)\b", 7),
@@ -4032,7 +4044,49 @@ def data_banding(aset):
     keluar, err = _jalankan_terukur(f"BANDING {'+'.join(aset)} (banding.py)", args)
     return ("### PERBANDINGAN ANTAR-ASET (banding.py)\n"
             + (keluar if not err else f"tidak tersedia: {err}")
-            + (_fear_greed() if jenis == "crypto" else ""))
+            + (_fear_greed() if jenis == "crypto" else _fundamental_banding(aset, keluar)))
+
+
+def _fundamental_banding(aset, keluar):
+    """Laba, margin, dan valuasi tiap saham yang dibandingkan. "" kalau tidak ada saham.
+
+    Run 51064415763: NVDA vs AMD dijawab dari harga saja ("valuasi, laba belum diperiksa").
+    """
+    try:
+        harga = {a.get("aset"): a.get("harga") for a in json.loads(keluar)["aset"]}
+    except Exception:
+        harga = {}
+    bei = [a for a in aset if a.endswith(".JK")]
+    saham = [a for a in aset if re.fullmatch(r"[A-Z]{1,5}", a) and not _PASANGAN_FX.match(a)]
+
+    def satu(t):
+        label = f"FUNDAMENTAL {t} (stockfund.py)"
+        args = ["cloud/stockfund.py", t, "--ringkas"]
+        if harga.get(t):
+            args += ["--price", f"{harga[t]:g}"]
+        isi, err = _jalankan_terukur(label, args)
+        try:
+            d = json.loads(isi)
+            err = err or d.get("error")
+            # Deret per kuartal dibuang: dua saham penuh menambah ~20 rb karakter.
+            inti = {k: d[k] for k in ("ringkasan", "rasio", "kartu_rasio") if d.get(k)}
+            for k in ("tidak_tersedia", "arti_saham_beredar"):
+                (inti.get("kartu_rasio") or {}).pop(k, None)
+        except Exception:
+            inti = {}
+        return f"### {label}\n" + (json.dumps(inti, ensure_ascii=False) if inti and not err
+                                   else f"GAGAL DIAMBIL — {str(err or 'kosong')[:120]}")
+    if not saham and not bei:
+        return ""
+    # Dua pekerja: SEC membatasi laju permintaan.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        blok = list(pool.map(satu, saham))
+    if bei:
+        blok.append(f"### CATATAN SAHAM BEI\nLaba & valuasi {', '.join(bei)} tidak ada di brief.")
+    blok.append("### WAJIB SEBELUM MENYIMPULKAN\nBandingkan juga laba, margin, valuasi, dan berita "
+                "penggerak terbaru. Yang tidak ada di atas dicari lewat WebSearch, ditulis dengan "
+                "sumber dan tanggalnya; yang tidak ketemu disebut tidak tersedia.")
+    return "\n\n" + "\n\n".join(blok)
 
 
 def _fear_greed():
@@ -4980,7 +5034,8 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
                 # Ditentukan DULU, supaya blok proyeksi bawaan tidak ikut dihitung saat
                 # proyeksi untuk horizon yang diminta akan ditambahkan di bawah.
                 minta_proyeksi = bool(
-                    _MINTA_PROYEKSI.search(text.lower()) or _KEMANA_RE.search(text) or (
+                    _MINTA_PROYEKSI.search(text.lower()) or _KEMANA_RE.search(text)
+                    or (asal_aset and _SEBUT_HORIZON.search(text)) or (
                         lanjut_dari and _MINTA_PROYEKSI.search(
                             _pesan_terakhir(chat_id).lower())))
                 brief = (data_mentah_crypto(simbol_chat, proyeksi=not minta_proyeksi)
@@ -6624,6 +6679,10 @@ def audit_kesegaran(teks, brief=""):
     if tanggal == 0 and _HASIL_ZODIAK in (brief or ""):
         # Angkanya dari uji di repo ini dan bertahun ("2012-2025"), bukan dari ingatan.
         return "kesegaran: OK — angka dari hasil uji Aries"
+    if tanggal == 0 and "BAIK" in (audit_angka(brief, teks) or ""):
+        # Run 51064432368: 8 dari 8 angka BBCA terlacak ke data yang baru dikumpulkan, tapi
+        # user diperingatkan "kemungkinan dari ingatan". Tanggalnya ada di stempel waktu.
+        return "kesegaran: OK — tanpa tanggal, tapi angkanya terlacak ke DATA BRIEF"
     if tanggal == 0 and angka_besar > 0:
         return (f"kesegaran: BURUK — {angka_besar} angka TANPA satu pun tanggal "
                 "(indikasi jawaban dari ingatan, bukan data baru)")

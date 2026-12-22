@@ -534,3 +534,90 @@ def test_kalender_menyebut_cakupan_dan_libur():
     teks = kalender.cakupan(kal)
     assert "Jumat 25 Des (EUR, USD)" in teks and "BUKAN data belum tersedia" in teks
     assert kalender.cakupan({"rilis": []}) == ""
+
+
+@pytest.mark.parametrize("teks,hari", [
+    ("kalau seminggu?", 7), ("probabilitas btc 3 bulan ke depan", 90), ("2 minggu lagi?", 14),
+    ("target sebulan", 30), ("besok gimana", 5), ("target btc?", 60), ("btc setahun", 250),
+    ("turun 3 hari terakhir, targetnya?", 60)])
+def test_horizon_jendela_proyeksi(teks, hari):
+    assert bot.horizon_dari_pesan(teks) == hari
+
+
+@pytest.mark.parametrize("teks,proyeksi", [
+    ("kalau seminggu?", True), ("kalau 3 bulan?", True), ("stop loss nya dimana", False)])
+def test_lanjutan_jangka_waktu_memicu_proyeksi(setelah_bbca, monkeypatch, tmp_path, teks, proyeksi):
+    diminta = []
+    monkeypatch.setattr(bot, "JEJAK_PATH", str(tmp_path / "d.json"))
+    monkeypatch.setattr(bot, "simpan_riwayat", lambda *a, **k: None)
+    monkeypatch.setattr(bot, "send_message", lambda *a, **k: True)
+    monkeypatch.setattr(bot, "data_mentah_pasar", lambda s, *a, **k: "BLOK-ASET " + s)
+    monkeypatch.setattr(bot, "data_proyeksi", lambda t, j, s: (diminta.append((t, s)), "P")[1])
+    monkeypatch.setattr(bot, "run_claude", lambda *a, **k: ("jawaban yang cukup panjang", None))
+    bot.process("tok", "9", teks)
+    assert diminta == ([(teks, "BBCA.JK")] if proyeksi else [])
+
+
+def test_banding_saham_membawa_laba_dan_valuasi(monkeypatch):
+    import json
+    perintah = []
+
+    def jalan(label, args, *a):
+        perintah.append(args)
+        if "stockfund.py" in args[0]:
+            if args[1] == "AMD":
+                return json.dumps({"ticker": "AMD", "error": "HTTP 403"}), None
+            return json.dumps({"ringkasan": {"revenue_yoy_persen": 62.5}, "rasio": {"pe_ttm": 25.1},
+                               "kartu_rasio": {"roe_ttm_persen": 90, "tidak_tersedia": ["x"]},
+                               "metrik": {"revenue": "deret-panjang"}}), None
+        return json.dumps({"aset": [{"aset": "NVDA", "sumber": "NVDA", "harga": 141.44}]}), None
+    monkeypatch.setattr(bot, "_jalankan_terukur", jalan)
+    brief = bot.data_banding(["AMD", "NVDA"])
+    assert ["cloud/stockfund.py", "NVDA", "--ringkas", "--price", "141.44"] in perintah
+    assert '"pe_ttm": 25.1' in brief and "deret-panjang" not in brief and "tidak_tersedia" not in brief
+    assert "### FUNDAMENTAL AMD (stockfund.py)\nGAGAL DIAMBIL — HTTP 403" in brief
+    assert "SEC EDGAR" in bot.jejak_sumber(brief)
+    perintah.clear()
+    assert "Laba & valuasi BBRI.JK, BMRI.JK tidak ada" in bot.data_banding(["BBRI.JK", "BMRI.JK"])
+    assert "FUNDAMENTAL" not in bot.data_banding(["EURUSD", "GC=F"])
+    assert not any("stockfund.py" in p[0] for p in perintah), "SEC hanya untuk emiten AS"
+
+
+def test_angka_terlacak_tidak_dituduh_dari_ingatan():
+    brief = '{"harga": 5975.0, "ema21": 5839.93, "supertrend": 6011.59}'
+    assert "OK" in bot.audit_kesegaran("Harga Rp5.975, EMA21 5.839,93, supertrend 6.011,59", brief)
+    assert "BURUK" in bot.audit_kesegaran("Harga Rp7.125, EMA21 7.332,10, target 8.450", brief)
+    assert "BURUK" in bot.audit_kesegaran("Harga Rp5.975, EMA21 5.839,93")
+
+
+def test_horizon_saham_dalam_hari_kalender(monkeypatch, capsys):
+    """"60 hari (s/d 20 Feb)" untuk saham = 43 candle, bukan 60 (~84 hari kalender)."""
+    import json
+    import proyeksi
+    assert [proyeksi.candle_dalam(h, True) for h in (1, 7, 30, 60, 365)] == [1, 5, 21, 43, 261]
+    assert proyeksi.candle_dalam(60, False) == 60
+    candles = [[i * 86400000, 100 + i % 7, 103 + i % 7, 97 + i % 7, 100 + i % 5, 1.0]
+               for i in range(300)]
+    monkeypatch.setattr(proyeksi, "ambil", lambda s, p: (candles, s, "native", None))
+    for pasar, n in ((["--pasar"], 43), ([], 60)):
+        monkeypatch.setattr(sys, "argv", ["proyeksi.py", "X", "--hari", "60", "--target", "103",
+                                          "--prediksi", "7"] + pasar)
+        proyeksi.main()
+        d = json.loads(capsys.readouterr().out)
+        assert d["horizon_hari"] == 60 and d["peluang_historis"]["jendela_diuji"] == 300 - n
+        assert d["kelayakan_imbalan_risiko"]["horizon_hari"] == 60
+        assert d["uji_target"].get("horizon_hari", 60) == 60
+    saham, koin = (proyeksi.prediksi_harga(candles, [7], "X", p)["per_horizon"][0]
+                   for p in (True, False))
+    assert saham["horizon_hari"] == koin["horizon_hari"] == 7
+    assert saham["kisaran_80_persen"][1] < koin["kisaran_80_persen"][1]
+
+
+def test_banding_perubahan_dalam_hari_kalender(monkeypatch):
+    import banding
+    candles = [[i * 86400000, 100.0 + i, 101.0 + i, 99.0 + i, 100.0 + i, 1.0] for i in range(300)]
+    monkeypatch.setattr(banding, "_ambil", lambda s, p: (candles, s, "native", None))
+    for pasar, n7, n30 in ((True, 5, 21), (False, 7, 30)):
+        b = banding.satu_aset("X", pasar, 60)
+        assert b["perubahan_7h_persen"] == pytest.approx((399 / (399 - n7) - 1) * 100, abs=0.01)
+        assert b["perubahan_30h_persen"] == pytest.approx((399 / (399 - n30) - 1) * 100, abs=0.01)

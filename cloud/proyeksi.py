@@ -69,7 +69,17 @@ def _label_horizon(h):
         h, f"{h} hari")
 
 
-def prediksi_harga(candles, horizon, simbol=""):
+def candle_dalam(hari, pasar):
+    """Jumlah candle harian dalam `hari` hari KALENDER.
+
+    Kripto berdagang tiap hari; saham, forex, dan komoditas lima hari sepekan. Sampai 22 Des
+    2026 "OUTLOOK 60 HARI (s/d 20 Februari)" untuk BBCA dicacah dari 60 candle = ~84 hari,
+    jadi jangkauannya melebar melewati tanggal yang ditulis.
+    """
+    return max(1, round(hari * 5 / 7)) if pasar else hari
+
+
+def prediksi_harga(candles, horizon, simbol="", pasar=False):
     """Kisaran harga PENUTUPAN di akhir tiap horizon, beserta kalibrasi terukurnya."""
     import math
     import statistics
@@ -87,9 +97,10 @@ def prediksi_harga(candles, horizon, simbol=""):
     harga = tutup[-1]
     baris = []
     for h in horizon:
-        s_h = (sigma_ewma if h in HORIZON_EWMA else sigma) * math.sqrt(h)
+        n = candle_dalam(h, pasar)
+        s_h = (sigma_ewma if h in HORIZON_EWMA else sigma) * math.sqrt(n)
         q = {p: harga * math.exp(z * s_h) for p, z in Z_KUANTIL.items()}
-        naik = [tutup[i + h] > tutup[i] for i in range(len(tutup) - h)]
+        naik = [tutup[i + n] > tutup[i] for i in range(len(tutup) - n)]
         item = {
             "horizon": _label_horizon(h), "horizon_hari": h,
             "kisaran_80_persen": [round(q[10], 8), round(q[90], 8)],
@@ -106,9 +117,9 @@ def prediksi_harga(candles, horizon, simbol=""):
             # historis BTC" (uji 16 Okt 2026), padahal run sebelumnya 42,9% dari 631.
             "riwayat_aset_ini_ditutup_lebih_tinggi": (
                 f"{100 * sum(naik) / len(naik):.1f}% dari {len(naik)} jendela "
-                f"(riwayat {len(tutup) / 365:.1f} tahun"
+                f"(riwayat {len(tutup) / candle_dalam(365, pasar):.1f} tahun"
                 + ("; SAMPEL PENDEK — bukan laju dasar jangka panjang, sebut begitu)"
-                   if len(tutup) < 3 * 365 else ")")
+                   if len(tutup) < 3 * candle_dalam(365, pasar) else ")")
                 if naik else None),
         }
         kal = KALIBRASI_PREDIKSI.get(h)
@@ -375,7 +386,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("simbol")
     ap.add_argument("--pasar", action="store_true", help="saham/forex/komoditas via market.py")
-    ap.add_argument("--hari", type=int, default=30, help="horizon proyeksi (hari perdagangan)")
+    ap.add_argument("--hari", type=int, default=30, help="horizon proyeksi (hari kalender)")
     ap.add_argument("--target", type=float, help="uji target harga yang diajukan")
     ap.add_argument("--ringkas", action="store_true", help="buang panduan statis")
     ap.add_argument("--prediksi", help="kisaran harga penutupan per horizon, mis. 1,7,30")
@@ -388,6 +399,10 @@ def main():
         "lingkup": ("SEMUA angka di sini turunan HARGA — satu kategori sinyal. Bukan "
                     "konfluensi, dan tidak memuat on-chain, makro, arus dana, atau posisi."),
     }
+
+    n_candle = candle_dalam(args.hari, args.pasar)
+    if args.pasar:
+        keluar["horizon_dalam_candle"] = f"{n_candle} hari bursa = {args.hari} hari kalender"
 
     candles, sumber, kualitas, err = ambil(args.simbol, args.pasar)
     if err or not candles:
@@ -417,7 +432,7 @@ def main():
     keluar["atr14"] = round(atr, 8) if atr else None
     keluar["atr14_persen_dari_harga"] = round(atr / harga * 100, 2) if atr and harga else None
 
-    tercapai, terdalam, tertutup = sebaran_gerakan(candles, args.hari, pakai_high)
+    tercapai, terdalam, tertutup = sebaran_gerakan(candles, n_candle, pakai_high)
     if tercapai:
         def tangga(nilai, naik, acuan=None, hanya_sisi=False):
             """Tangga level + peluang menyentuhnya. Levelnya dari persentil sebaran itu
@@ -465,11 +480,12 @@ def main():
         }
     else:
         keluar["peluang_historis"] = {
-            "tidak_tersedia": f"riwayat kurang dari {args.hari} hari perdagangan"}
+            "tidak_tersedia": f"riwayat kurang dari {n_candle} hari perdagangan"}
 
     try:
-        k = kelayakan(candles, harga, args.hari, pakai_high)
+        k = kelayakan(candles, harga, n_candle, pakai_high)
         if k:
+            k["horizon_hari"] = args.hari
             keluar["kelayakan_imbalan_risiko"] = k
         else:
             # HILANG DIAM-DIAM adalah kegagalan tersendiri. Tabel ini tidak bisa dihitung
@@ -521,12 +537,14 @@ def main():
         keluar["fib_ekstensi"] = {"tidak_tersedia": f"{type(e).__name__}"}
 
     if args.target is not None:
-        keluar["uji_target"] = uji_target(candles, harga, args.target, args.hari, atr, pakai_high)
+        keluar["uji_target"] = uji_target(candles, harga, args.target, n_candle, atr, pakai_high)
+        if "horizon_hari" in keluar["uji_target"]:
+            keluar["uji_target"]["horizon_hari"] = args.hari
 
     if args.prediksi:
         try:
             hz = sorted({int(x) for x in args.prediksi.split(",") if x.strip()})
-            keluar["prediksi_harga"] = prediksi_harga(candles, hz, args.simbol)
+            keluar["prediksi_harga"] = prediksi_harga(candles, hz, args.simbol, args.pasar)
         except ValueError:
             keluar["prediksi_harga"] = {"tidak_tersedia": f"horizon tidak sah: {args.prediksi}"}
 
