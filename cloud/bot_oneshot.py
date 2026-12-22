@@ -3665,6 +3665,7 @@ def data_mentah_crypto(coin, proyeksi=True):
     # dicatat statis di seed. FOMC apalagi: seri SF Fed berakhir 2023-12 sementara candle
     # crypto mulai jauh sesudahnya, jadi irisannya praktis nol.
     lewat.append("kejutan.py (riwayat harga crypto terlalu pendek untuk studi rilis)")
+    tugas.append((*_TUGAS_KALENDER, 0))
 
     bagian, gagal = [], []
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
@@ -3887,11 +3888,26 @@ def data_rilis(teks, ind, simbol=None, jenis="crypto"):
     return judul + keluar
 
 
+# 22 Des 2026: analisa emas menulis "rilis besar berikutnya FOMC 27 Jan 2027", sehari sebelum
+# Core PCE. jadwal.py hanya memuat NFP/CPI/PPI/FOMC, dan kalender BLS-nya habis di akhir tahun.
+_TUGAS_KALENDER = ("RILIS 7 HARI KE DEPAN (kalender.py)",
+                   ["cloud/kalender.py", "--baris", "--tujuh-hari"])
+
 _MINTA_KALENDER = re.compile(
     r"\b(?:jadwal|kalender|agenda|calendar)\b.{0,40}\b(?:rilis|ekonomi|makro|data|economic|"
     r"pekan|minggu|besok|hari ini)\b"
     r"|\b(?:rilis|data)\s+(?:data\s+)?(?:ekonomi|makro)\b.{0,40}\b(?:pekan|minggu|besok|"
     r"hari ini|apa)\b", re.I)
+
+
+_KLAIM_ZODIAK = re.compile(
+    r"\b(?:zodiak|zodiac|aries|aquarius|pisces|siklus matahari|matahari (?:sudah )?masuk)\b", re.I)
+# Angkanya dari uji_matahari_aries.py (kriteria didaftarkan sebelum dijalankan, 14 Des 2026).
+_HASIL_ZODIAK = """### HASIL UJI KLAIM "MATAHARI MASUK ARIES -> BULL RALLY" (uji_matahari_aries.py)
+Klaim ini SUDAH diuji dengan data harga; jangan menulis "tidak bisa dibuktikan".
+- Matahari masuk Aries setiap tahun di ekuinoks 20/21 Maret, jadi ini klaim musiman.
+- Ukuran: peringkat return musim Aries (~30 hari) di antara 12 musim pada tahun yang sama; 0,5 = biasa saja.
+- BTC 2012-2025: 0,513 (p 0,42) -> TIDAK DIDUKUNG. S&P 500 1970-2025: 0,458 (p 0,84). Emas 2001-2025: 0,585 (p 0,09)."""
 
 
 def data_kalender(teks):
@@ -3953,7 +3969,24 @@ def data_banding(aset):
         args.append("--pasar")
     keluar, err = _jalankan_terukur(f"BANDING {'+'.join(aset)} (banding.py)", args)
     return ("### PERBANDINGAN ANTAR-ASET (banding.py)\n"
-            + (keluar if not err else f"tidak tersedia: {err}"))
+            + (keluar if not err else f"tidak tersedia: {err}")
+            + (_fear_greed() if jenis == "crypto" else ""))
+
+
+def _fear_greed():
+    """Fear & Greed alternative.me, sumber yang dipakai analisa. "" kalau gagal.
+
+    CoinMarketCap punya indeks bernama sama dengan angka lain: perbandingan BTC/ETH menulis 7
+    tanpa sumber, sementara semua jawaban lain di hari itu menulis 12.
+    """
+    keluar, err = _jalankan_terukur("FEAR & GREED (sentiment.py)", ["cloud/sentiment.py", "BTC"])
+    try:
+        fg = json.loads(keluar)["fear_greed_pasar"]
+        return (f"\n\n### FEAR & GREED (sentiment.py, alternative.me)\n{fg['skor_0_100']} "
+                f"({fg['label']}), kemarin {fg['kemarin']}. Pakai angka ini; indeks CoinMarketCap "
+                "bernama sama tapi berbeda.")
+    except Exception:
+        return ""
 
 
 def _minyak(simbol):
@@ -3986,6 +4019,7 @@ def data_mentah_pasar(simbol, jenis, proyeksi=True):
     # 2012-2026 tidak satu pun aspek/retrograde yang lolos uji (astro_trading.md). Horizon
     # 60 hari = horizon PROYEKSI, supaya bagian WAKTU dan OUTLOOK membicarakan jendela sama.
     tugas.append(("WAKTU ASTRO (astro.py)", ["cloud/astro.py", "--ringkas", "--hari", "60"]))
+    tugas.append(_TUGAS_KALENDER)
     if jenis == "saham":
         tugas.append(("FUNDAMENTAL (stockfund.py)",
                       ["cloud/stockfund.py", simbol, "--ringkas"]))
@@ -4020,11 +4054,8 @@ def data_mentah_pasar(simbol, jenis, proyeksi=True):
         tugas.append(("KEJUTAN CPI (kejutan.py, konsensus pasar)",
                       ["cloud/kejutan.py", "--indikator", "CPI", "--sumber", "sosovalue",
                        "--simbol", simbol, "--pasar", "--rezim", "--ringkas"]))
-        # kalender.py (Forex Factory) TIDAK lagi ikut di brief. Konsensus untuk rilis
-        # berikutnya kini datang dari baris ber-aktual-kosong di riwayat SoSoValue, dan
-        # tanggal resminya dari jadwal.py — menjalankannya berarti membayar 4.028 karakter
-        # untuk informasi yang sudah ada. Script-nya tetap dipakai secara terjadwal supaya
-        # arsip konsensus independen kita terus tumbuh (lihat arsip.py).
+        # kalender.py versi JSON (4.028 karakter) tidak ikut di brief; yang ikut hanya versi
+        # --baris 7 hari ke depan (~0,8 rb), lihat _TUGAS_KALENDER.
         # Jadwal RESMI + angka aktual NFP/PPI. kalender.py memberi konsensus tapi feednya
         # tidak resmi dan pernah berpindah host; untuk aturan "jangan masuk menjelang
         # rilis", tanggalnya sebaiknya datang dari BLS dan The Fed sendiri.
@@ -4910,6 +4941,8 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
             if jam:
                 brief = (brief + chr(10) * 2 if brief else "") + jam
                 print(f"[proses] chat: jam likuiditas {len(jam)} karakter", file=sys.stderr)
+        if _KLAIM_ZODIAK.search(text or ""):
+            brief = (brief + chr(10) * 2 if brief else "") + _HASIL_ZODIAK
         if _MINTA_KALENDER.search(text or "") and not minta_telegram(text):
             kal = data_kalender(text)
             if kal:
@@ -5023,7 +5056,7 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
     # distempel dan OK sesudahnya.
     kesegaran = audit_kesegaran(body)
     if not body.startswith("❌"):
-        body = betulkan_jam_wib(buang_istilah_dalam(body))
+        body = betulkan_arah_batal(betulkan_jam_wib(buang_istilah_dalam(body)))
         body = pastikan_bertanggal(body)
 
     # Audit lain dijalankan SEBELUM pengiriman supaya vonisnya bisa ikut ke user.
@@ -5123,6 +5156,11 @@ _TGL_RE = re.compile(
     r"\b(" + "|".join(_BULAN_ID) + r")\s+\d{4}\b|"             # Juli 2026
     r"\b\d{4}-\d{2}-\d{2}\b",                                  # 2026-07-17
     re.IGNORECASE)
+
+
+# "22 Des", "5 Okt": tanggal tanpa tahun. Dipakai audit kesegaran saja — stempel waktu di
+# pastikan_bertanggal() tetap menuntut tanggal lengkap.
+_TGL_PENDEK_RE = re.compile(r"\b\d{1,2}\s+(?:" + "|".join(_BULAN_ID) + r")\b", re.I)
 
 
 def audit_imbalan(body):
@@ -5919,11 +5957,24 @@ _SUMBER_TAUT = (
     ("stockfund.py", "SEC EDGAR", "https://www.sec.gov/edgar/search/"),
     ("investors.py", "SEC EDGAR", "https://www.sec.gov/edgar/search/"),
     ("makro.py", "FRED", "https://fred.stlouisfed.org"),
-    ("kejutan.py", "Cleveland Fed", "https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting"),
+    ("jam_likuiditas.py", "FRED", "https://fred.stlouisfed.org"),
+    ("kejutan.py, konsensus pasar", "SoSoValue", "https://sosovalue.com"),
+    ("kalender.py", "Forex Factory", "https://www.forexfactory.com/calendar"),
     ("sentiment.py", "Fear & Greed", "https://alternative.me/crypto/fear-and-greed-index/"),
     ("sentix.py", "sentix", "https://www.crypto-sentiment.com/bitcoin-sentiment"),
     ("ppi_cpi.py", "FRED", "https://fred.stlouisfed.org"),
 )
+
+def _bagian_terisi(brief, modul):
+    """True bila modul punya BAGIAN sendiri di brief dan isinya tidak gagal.
+
+    Dulu cukup namanya muncul di mana saja. Baris "[SENGAJA TIDAK DIAMBIL] - kejutan.py ..."
+    membuat SETIAP analisa kripto mengaku bersumber Cleveland Fed, dan SOL mengaku memakai
+    SoSoValue tepat di bawah kalimat "ETF tidak tersedia" (22 Des 2026).
+    """
+    return any(not (m.group(1) or "").startswith("GAGAL") for m in re.finditer(
+        r"^(?:\[|#{1,4} )[^\n]*" + re.escape(modul) + r"[^\n]*(?:\n([^\n]*))?", brief, re.M))
+
 
 _URL_RE = re.compile(r"https?://[^\s\"'<>,;)\]}]+")
 _GAGAL_RE = re.compile(r"^GAGAL: (.+)$", re.M)
@@ -5980,9 +6031,13 @@ def jejak_sumber(brief, simbol=None, jenis=None):
                      else "https://www.coingecko.com"))
         terpakai.add("CoinGecko")
     for modul, nama, url in _SUMBER_TAUT:
-        if modul in brief and modul not in gagal and nama not in terpakai:
+        if _bagian_terisi(brief, modul) and modul not in gagal and nama not in terpakai:
             taut.append((nama, url))
             terpakai.add(nama)
+    # Nowcast hanya diakui bila keluarannya sendiri yang menyebut sumbernya.
+    if re.search(r'"sumber":\s*"Cleveland Fed', brief):
+        taut.append(("Cleveland Fed", "https://www.clevelandfed.org/indicators-and-data/"
+                                      "inflation-nowcasting"))
     if jenis in ("saham", "forex") and simbol:
         # EURUSD tanpa "=X" mendarat di halaman pencarian, bukan di kursnya.
         taut.append(("Yahoo Finance",
@@ -6196,6 +6251,23 @@ def buang_istilah_dalam(body):
     return _RE_ISTILAH_BRIEF.sub(lambda m: f"{m.group(1)} data yang terkumpul", body or "")
 
 
+_RE_BATAL_NAIK = re.compile(
+    r"\bbatal naik(?=\s+(?:kalau|bila|jika)\b(?:(?!di bawah)[^;\n]){0,60}?\bdi atas\b)", re.I)
+_RE_BATAL_TURUN = re.compile(
+    r"\bbatal turun(?=\s+(?:kalau|bila|jika)\b(?:(?!di atas)[^;\n]){0,60}?\bdi bawah\b)", re.I)
+
+
+def betulkan_arah_batal(body):
+    """"Batal naik kalau close di atas $66" terbalik: tembus ke atas MENGONFIRMASI naik.
+
+    Hanya pasangan yang bertentangan dengan sendirinya yang disentuh (SOL, 22 Des 2026).
+    """
+    def ganti(baru):
+        return lambda m: baru.capitalize() if m.group(0)[0].isupper() else baru
+    body = _RE_BATAL_NAIK.sub(ganti("naik terkonfirmasi"), body or "")
+    return _RE_BATAL_TURUN.sub(ganti("turun berlanjut"), body)
+
+
 _RE_JAM_WIB = re.compile(r"\b([01]\d|2[0-3])([:.])([0-5]\d)(\s*WIB)(?:\s*\+\s*7)?")
 
 
@@ -6385,7 +6457,9 @@ def audit_kesegaran(teks):
     Dipakai sebagai sinyal mutu: jawaban berisi angka pasar tapi tanpa satu pun tanggal
     biasanya berarti model menjawab dari ingatan, bukan dari data yang baru diambil.
     """
-    tanggal = len(set(m.group(0) for m in _TGL_RE.finditer(teks)))
+    # Run 51018220271: tiga jawaban penuh "22 Des" / "5 Okt" dituduh "tanpa satu pun
+    # tanggal" karena tahunnya tidak ditulis.
+    tanggal = len({m.group(0) for r in (_TGL_RE, _TGL_PENDEK_RE) for m in r.finditer(teks)})
     angka_besar = len(re.findall(r"\b\d[\d.,]{3,}\b", teks))
     if tanggal == 0 and angka_besar > 0:
         return (f"kesegaran: BURUK — {angka_besar} angka TANPA satu pun tanggal "

@@ -29,6 +29,7 @@ import json
 import os
 import re
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
@@ -124,10 +125,15 @@ def rilis_bls(paksa=False):
             continue
         acara.append({"acara": cocok, "tanggal": tgl.isoformat(),
                       "hari_lagi": (tgl - hari_ini).days})
-    acara.sort(key=lambda x: x["tanggal"])
+    tambahan, galat_fred = rilis_fred({a["acara"] for a in acara})
+    acara = sorted(acara + tambahan, key=lambda x: x["tanggal"])
 
     hasil = {"berikutnya": acara[:6], "dari_cache": dari_cache,
-             "sumber": "kalender ICS resmi BLS (bls.gov/schedule)"}
+             "sumber": "kalender ICS resmi BLS (bls.gov/schedule)"
+                       + (" + jadwal rilis FRED" if tambahan else "")}
+    if galat_fred:
+        hasil["tidak_lengkap"] = (f"{galat_fred}: tanggal yang tidak ada di sini BUKAN berarti "
+                                  "tidak ada rilis")
     if err:
         hasil["peringatan"] = err
     dekat = [a for a in acara[:6] if a["hari_lagi"] <= 2]
@@ -136,6 +142,49 @@ def rilis_bls(paksa=False):
             f"{dekat[0]['acara']} kurang dari 3 hari lagi ({dekat[0]['tanggal']}) — "
             "gap risk tinggi. Untuk yang BELUM punya posisi, bias default TUNGGU DULU.")
     return hasil
+
+
+# Release id FRED (dicek di fred.stlouisfed.org/release?rid=..., 22 Des 2026).
+RILIS_FRED = {"NFP (Employment Situation)": 50, "CPI": 10, "PPI": 46,
+              "PCE (Personal Income and Outlays)": 54}
+
+
+def rilis_fred(sudah_ada=()):
+    """Tanggal rilis dari FRED untuk acara yang belum ada di kalender BLS. (daftar, galat).
+
+    Kalender ICS BLS hanya memuat tahun berjalan: 22 Des 2026 isinya habis di 30 Desember,
+    sehingga NFP dan CPI Januari hilang dari semua analisa. PCE memang bukan rilis BLS.
+    Galat tidak pernah memuat URL, karena URL-nya memuat kunci.
+    """
+    kunci = os.environ.get("FRED_API_KEY", "").strip()
+    if not kunci:
+        return [], "FRED_API_KEY kosong"
+    hari_ini = datetime.now(timezone.utc).date()
+    keluar, galat = [], None
+    for acara, rid in RILIS_FRED.items():
+        if acara in sudah_ada:
+            continue
+        url = "https://api.stlouisfed.org/fred/release/dates?" + urllib.parse.urlencode({
+            "release_id": rid, "api_key": kunci, "file_type": "json", "sort_order": "asc",
+            "realtime_start": hari_ini.isoformat(), "realtime_end": "9999-12-31",
+            "include_release_dates_with_no_data": "true", "limit": 2})
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA),
+                                        timeout=20) as r:
+                data = json.loads(r.read().decode())
+        except Exception as e:
+            kode = getattr(e, "code", None)
+            galat = f"FRED {type(e).__name__}" + (f" {kode}" if kode else "")
+            continue
+        for d in data.get("release_dates") or []:
+            try:
+                tgl = datetime.strptime(d["date"], "%Y-%m-%d").date()
+            except (KeyError, ValueError):
+                continue
+            if tgl >= hari_ini:
+                keluar.append({"acara": acara, "tanggal": tgl.isoformat(),
+                               "hari_lagi": (tgl - hari_ini).days, "dari": "FRED"})
+    return keluar, galat
 
 
 def fomc(paksa=False):

@@ -89,6 +89,15 @@ def test_target_rencana_bukan_target_produksi():
     assert p["level_target"] == [88.09, 93.5] and round(p["level_entry"], 3) == 79.815
 
 
+def test_rasio_lama_dari_harga_pasar_tidak_dituduhkan_ke_model():
+    """rapor.jsonl berisi 16 rasio dari harga pasar; analisa berikutnya dibekali
+    "10 dari 16 panggilan berasio buruk". Hanya rasio berdasar jelas yang boleh dihitung."""
+    lama = [{"status": "TERBUKA", "bias": "TAHAN", "rasio_imbalan_risiko": 0.5}] * 10
+    assert "peringatan_rasio" not in rapor._hitung(lama)
+    baru = [dict(e, dihitung_dari="rata-rata entry") for e in lama]
+    assert "10 dari 10" in rapor._hitung(lama + baru)["peringatan_rasio"]
+
+
 # ---- aset yang dibaca
 @pytest.mark.parametrize("perintah,harap", [
     ("nvda", ("saham", "NVDA")), ("NVDA", ("saham", "NVDA")), ("tesla", ("saham", "TSLA")),
@@ -183,3 +192,92 @@ def test_pertanyaan_jadwal_mengambil_kalender():
         assert bot._MINTA_KALENDER.search(q), q
     for q in ("jadwal unlock hype", "analisa btc", "halo", "data btc hari ini"):
         assert not bot._MINTA_KALENDER.search(q), q
+
+
+# ================= ronde kedua (run 51018220271, 20 pertanyaan) =================
+def test_tanggal_tanpa_tahun_tetap_tanggal():
+    asli = "BTC 24 jam terakhir (data 22 Des, 09:10 UTC) naik ke $45.519; puncak $86.973 (5 Okt)"
+    assert "OK" in bot.audit_kesegaran(asli)
+    assert "BURUK" in bot.audit_kesegaran("BTC $45.519, puncak $86.973, support $42.451")
+    # Stempel waktu tetap ditambahkan: "22 Des" saja tidak menyebut jam maupun tahun.
+    assert bot.pastikan_bertanggal(asli).startswith("🕒 Data per ")
+
+
+def test_sumber_yang_sengaja_tidak_diambil_tidak_dicantumkan():
+    brief = ("[LIKUIDASI & OI (coinalyze.py)]\n{}\n"
+             "[KEPEMILIKAN (investors.py)]\nGAGAL DIAMBIL — timeout\n"
+             "[SENGAJA TIDAK DIAMBIL]\n- kejutan.py (riwayat terlalu pendek)\n- etf.py (tidak berlaku)\n")
+    k = bot.jejak_sumber(brief, "SOL", "crypto")
+    assert "Coinalyze" in k
+    for palsu in ("Cleveland", "SoSoValue", "SEC EDGAR"):
+        assert palsu not in k, palsu
+
+
+def test_sumber_kejutan_menurut_isinya():
+    pasar = '[KEJUTAN CPI (kejutan.py, konsensus pasar)]\n{"sumber": "konsensus pasar SoSoValue"}\n'
+    assert "SoSoValue" in bot.jejak_sumber(pasar, None, None)
+    assert "Cleveland" not in bot.jejak_sumber(pasar, None, None)
+    nowcast = '### REAKSI (kejutan.py)\n{"sumber": "Cleveland Fed inflation nowcasting"}\n'
+    assert "Cleveland Fed" in bot.jejak_sumber(nowcast, None, None)
+
+
+def test_arah_batal_yang_terbalik_dibetulkan():
+    asli = ("Batal naik kalau close daily tembus balik di atas $66; batal turun kalau break di "
+            "bawah $52,92.")
+    assert bot.betulkan_arah_batal(asli) == (
+        "Naik terkonfirmasi kalau close daily tembus balik di atas $66; turun berlanjut kalau "
+        "break di bawah $52,92.")
+    for benar in ("Batal naik kalau close di bawah $52", "batal turun bila close di atas $66"):
+        assert bot.betulkan_arah_batal(benar) == benar
+
+
+def test_kalender_tujuh_hari_membuang_yang_lewat():
+    rilis = [{"waktu": w} for w in ("2026-12-21T08:30:00-05:00", "2026-12-23T08:30:00-05:00",
+                                    "2026-12-31T08:30:00-05:00", None)]
+    assert kalender._belum_lewat(rilis, KINI, 7) == [rilis[1]]
+
+
+def test_semua_jalur_analisa_membawa_kalender():
+    src = open(os.path.join(AKAR, "cloud", "bot_oneshot.py"), encoding="utf-8").read()
+    assert "tugas.append((*_TUGAS_KALENDER, 0))" in src      # crypto
+    assert "    tugas.append(_TUGAS_KALENDER)\n    if jenis ==" in src.replace("\r\n", "\n")
+
+
+def test_jadwal_fred_menutup_kalender_bls_yang_habis(monkeypatch):
+    import io
+    import json as _json
+    import jadwal
+    diminta = []
+
+    def buka(req, timeout=0):
+        diminta.append(req.full_url)
+        rid = req.full_url.split("release_id=")[1].split("&")[0]
+        if rid == "46":
+            raise OSError("https://api?api_key=RAHASIA")
+        return io.BytesIO(_json.dumps({"release_dates": [
+            {"release_id": int(rid), "date": "2099-01-08"}, {"date": "2020-01-01"}]}).encode())
+    monkeypatch.setenv("FRED_API_KEY", "RAHASIA")
+    monkeypatch.setattr(jadwal.urllib.request, "urlopen", buka)
+    hasil, galat = jadwal.rilis_fred({"CPI"})
+    assert {h["acara"][:3] for h in hasil} == {"NFP", "PCE"} and len(diminta) == 3
+    assert all(h["tanggal"] == "2099-01-08" for h in hasil)
+    assert "RAHASIA" not in galat and "OSError" in galat
+    monkeypatch.delenv("FRED_API_KEY")
+    assert jadwal.rilis_fred() == ([], "FRED_API_KEY kosong")
+
+
+def test_klaim_zodiak_dijawab_dengan_hasil_uji():
+    for q in ("apakah bull run mulai saat matahari masuk aries?", "siklus matahari 2027 gimana"):
+        assert bot._KLAIM_ZODIAK.search(q), q
+    for q in ("analisa btc", "libra masih ada?", "minyak masuk zona beli"):
+        assert not bot._KLAIM_ZODIAK.search(q), q
+    assert "0,513" in bot._HASIL_ZODIAK and "TIDAK DIDUKUNG" in bot._HASIL_ZODIAK
+
+
+def test_perbandingan_memakai_fear_greed_yang_sama(monkeypatch):
+    isi = '{"fear_greed_pasar": {"skor_0_100": 12, "label": "Extreme Fear", "kemarin": 14}}'
+    monkeypatch.setattr(bot, "_jalankan_terukur", lambda label, args, *a: (isi, None))
+    assert "12 (Extreme Fear), kemarin 14" in bot.data_banding(["BTC", "ETH"])
+    assert "FEAR" not in bot.data_banding(["NVDA", "AMD"])
+    monkeypatch.setattr(bot, "_jalankan_terukur", lambda label, args, *a: (None, "timeout"))
+    assert bot._fear_greed() == ""

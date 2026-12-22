@@ -3397,14 +3397,19 @@ def test_peringatan_rasio_menyala_pada_mayoritas_bukan_hanya_semua():
     panggilan bagus membuat delapan yang buruk lolos tanpa suara — dan justru saat mulai
     membaik peringatannya paling perlu."""
     import rapor as _r
-    kelompok = ([{"status": "TARGET_KENA", "bias": "TAHAN", "rasio_imbalan_risiko": 0.5}] * 8
-                + [{"status": "TARGET_KENA", "bias": "TAHAN", "rasio_imbalan_risiko": 2.5}] * 2)
+    _DASAR = {"dihitung_dari": "rata-rata entry"}
+    kelompok = ([{"status": "TARGET_KENA", "bias": "TAHAN", **_DASAR,
+                   "rasio_imbalan_risiko": 0.5}] * 8
+                + [{"status": "TARGET_KENA", "bias": "TAHAN", **_DASAR,
+                   "rasio_imbalan_risiko": 2.5}] * 2)
     h = _r._hitung(kelompok)
     assert "8 dari 10" in h["peringatan_rasio"]
     assert "tabel kelayakan" in h["peringatan_rasio"], "arahkan ke alat yang memperbaikinya"
     # Mayoritas sehat -> diam.
-    sehat = [{"status": "TARGET_KENA", "bias": "TAHAN", "rasio_imbalan_risiko": 2.0}] * 9 + \
-            [{"status": "TARGET_KENA", "bias": "TAHAN", "rasio_imbalan_risiko": 0.5}]
+    sehat = [{"status": "TARGET_KENA", "bias": "TAHAN", **_DASAR,
+                   "rasio_imbalan_risiko": 2.0}] * 9 + \
+            [{"status": "TARGET_KENA", "bias": "TAHAN", **_DASAR,
+                   "rasio_imbalan_risiko": 0.5}]
     assert "peringatan_rasio" not in _r._hitung(sehat)
 
 

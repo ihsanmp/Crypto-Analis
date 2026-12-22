@@ -40,6 +40,7 @@ Pemakaian:
 import argparse
 import json
 import os
+import sys
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -81,7 +82,7 @@ def _simpan_cache(cache):
         with open(CACHE_PATH, "w", encoding="utf-8") as f:
             json.dump(cache, f, ensure_ascii=False)
     except Exception as e:
-        print(f"[kalender] gagal menyimpan cache: {e}")
+        print(f"[kalender] gagal menyimpan cache: {e}", file=sys.stderr)
 
 
 def ambil(kunci, url, paksa=False, urai=None):
@@ -248,9 +249,9 @@ def kalender_rilis(pekan_depan=False, paksa=False):
         baru, diperbarui, total = arsip.catat(rilis)
         if baru or diperbarui:
             print(f"[kalender] arsip konsensus: +{baru} baru, {diperbarui} diperbarui, "
-                  f"{total} total")
+                  f"{total} total", file=sys.stderr)      # stdout = isi brief
     except Exception as e:
-        print(f"[kalender] arsip konsensus gagal: {type(e).__name__}: {e}")
+        print(f"[kalender] arsip konsensus gagal: {type(e).__name__}: {e}", file=sys.stderr)
     return hasil
 
 
@@ -314,6 +315,19 @@ def baris_wib(kal, sekarang=None):
     return "\n".join(b for _, _, b in sorted(baris, key=lambda x: x[:2]))
 
 
+def _belum_lewat(rilis, kini, hari):
+    """Rilis berwaktu terbaca antara kini dan kini + hari."""
+    keluar = []
+    for r in rilis:
+        try:
+            t = datetime.fromisoformat(r["waktu"]).astimezone(timezone.utc)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if kini <= t <= kini + timedelta(days=hari):
+            keluar.append(r)
+    return keluar
+
+
 # ------------------------------------------------------------------ main
 
 def main():
@@ -327,6 +341,8 @@ def main():
     ap.add_argument("--ringkas", action="store_true",
                     help="rilis berdampak tinggi 7 hari ke depan + nowcast inflasi")
     ap.add_argument("--paksa", action="store_true", help="abaikan cache (untuk uji)")
+    ap.add_argument("--tujuh-hari", action="store_true",
+                    help="dengan --baris: yang BELUM lewat, sampai 7 hari ke depan")
     ap.add_argument("--baris", action="store_true",
                     help="baris siap baca, jam WIB (dampak tinggi + sedang USD)")
     args = ap.parse_args()
@@ -370,8 +386,16 @@ def main():
     if args.baris:
         if kal.get("tidak_tersedia"):
             raise SystemExit(kal["tidak_tersedia"])
+        batas = ""
+        if args.tujuh_hari:
+            kini = datetime.now(timezone.utc)
+            depan = kalender_rilis(True, args.paksa)
+            kal["rilis"] = _belum_lewat(kal["rilis"] + (depan.get("rilis") or []), kini, 7)
+            # Feed pekan depan sering belum terbit; daftar kosong lalu bukan "tidak ada rilis".
+            if depan.get("tidak_tersedia"):
+                batas = " Pekan depan belum tersedia."
         print(f"Sumber: {kal['sumber']}. Konsensusnya kompilasi, bukan survei resmi. "
-              f"Diambil {kal.get('waktu_ambil_utc')} UTC.")
+              f"Diambil {kal.get('waktu_ambil_utc')} UTC.{batas}")
         print(baris_wib(kal) or "Tidak ada rilis berdampak tinggi, maupun sedang untuk USD.")
         return
     kal["rilis"] = _saring(kal["rilis"], args.mata_uang, args.dampak, args.cari)

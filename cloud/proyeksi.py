@@ -243,9 +243,9 @@ def kelayakan(candles, harga, n_hari, pakai_high, rasio=RASIO_DIWAJIBKAN):
     """Untuk tiap jarak invalidasi: target apa yang DIBUTUHKAN, dan seberapa sering
     gerakan sebesar itu benar-benar terjadi.
 
-    Kenapa ini ada. analisa.md sudah lama mewajibkan R:R minimal 1:2 dan tetap dilewati —
-    delapan dari sepuluh panggilan pertama di bawah 1. Menambah kalimat lagi ke prompt
-    tidak akan menolong; aturannya sudah ada.
+    Kenapa ini ada. analisa.md mewajibkan R:R minimal 1:2, tapi kalimat itu saja tidak bilang
+    target mana yang realistis. (Klaim lama "delapan dari sepuluh panggilan di bawah 1"
+    dicabut 22 Des 2026: rasionya dihitung dari harga pasar, bukan dari zona entry.)
 
     Yang berubah kalau tabel ini hadir: aturan R:R berhenti jadi imbauan dan jadi FAKTA
     YANG BISA DIPERIKSA. Dengan invalidasi 30% di bawah harga, target untuk R:R 2 adalah
@@ -289,8 +289,7 @@ def kelayakan(candles, harga, n_hari, pakai_high, rasio=RASIO_DIWAJIBKAN):
             "dibutuhkan, dan makin jarang gerakan sebesar itu terjadi. Pilih jarak "
             "invalidasi yang peluang historisnya masih masuk akal, JANGAN memaksakan "
             "target mendekat supaya terlihat mudah — target dekat memperkecil imbalan "
-            "tanpa memperkecil risiko, dan itulah yang membuat delapan dari sepuluh "
-            "panggilan pertama bot ini punya rasio di bawah 1. Kalau tidak ada satu baris "
+            "tanpa memperkecil risiko. Kalau tidak ada satu baris "
             "pun yang peluangnya memadai, setup ini memang TIDAK LAYAK DIAMBIL — katakan "
             "begitu, jangan diperhalus jadi target yang lebih dekat. Peluang 0% berarti "
             "TIDAK PERNAH TERJADI dalam `jendela_riwayat` yang tertulis — bukan mustahil; "

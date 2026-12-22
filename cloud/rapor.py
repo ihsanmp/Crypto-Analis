@@ -599,8 +599,12 @@ def _hitung(kelompok):
     # Rasio imbalan:risiko yang DIMINTA saat panggilan dibuat. Ini kelemahan yang tidak
     # terlihat dari hasil mana pun: panggilan bisa kena target dan tercatat menang, sambil
     # sepanjang waktu mempertaruhkan sepuluh kali lipat imbalannya.
+    #
+    # Hanya baris ber-`dihitung_dari`. Yang lebih lama (sebelum 22 Des 2026) menghitung dari
+    # harga PASAR walau rencananya beli di zona entry, dan angkanya dibaca balik oleh model
+    # sebagai "10 dari 16 panggilanmu berasio buruk" — tuduhan yang tidak terbukti.
     rr = [e.get("rasio_imbalan_risiko") for e in kelompok
-          if e.get("rasio_imbalan_risiko") is not None]
+          if e.get("rasio_imbalan_risiko") is not None and e.get("dihitung_dari")]
     if rr:
         rr_urut = sorted(rr)
         tengah = rr_urut[len(rr_urut) // 2]
