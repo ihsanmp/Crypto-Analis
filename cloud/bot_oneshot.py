@@ -6205,13 +6205,17 @@ def jejak_sumber(brief, simbol=None, jenis=None):
     # Perbandingan saham/forex: banding.py --pasar menulis simbolnya saja ("BBRI.JK") dan
     # selalu lewat Yahoo. Run 51058455919 tidak mencantumkan sumber sama sekali.
     if (_bagian_terisi(brief, "PERBANDINGAN ANTAR-ASET (banding.py") and not simbol
-            and re.search(r'"sumber":\s*"[^"( ]+"', brief)):
+            and re.search(r'"sumber":\s*"(?!SoSoValue")[^"( ]+"', brief)):
         taut.append(("Yahoo Finance", "https://finance.yahoo.com"))
         terpakai.add("Yahoo Finance")
     # Nowcast hanya diakui bila keluarannya sendiri yang menyebut sumbernya.
     if re.search(r'"sumber":\s*"Cleveland Fed', brief) and "Cleveland Fed" not in terpakai:
         taut.append(("Cleveland Fed", "https://www.clevelandfed.org/indicators-and-data/"
                                       "inflation-nowcasting"))
+    # Konsensus di PETA RILIS CPI; tanpa angka konsensus, SoSoValue tidak disebut.
+    if '"sumber": "SoSoValue"' in brief and "SoSoValue" not in terpakai:
+        taut.append(("SoSoValue", "https://sosovalue.com"))
+        terpakai.add("SoSoValue")
     if jenis in ("saham", "forex") and simbol:
         # EURUSD tanpa "=X" mendarat di halaman pencarian, bukan di kursnya.
         taut.append(("Yahoo Finance",

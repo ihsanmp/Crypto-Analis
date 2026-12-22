@@ -711,3 +711,15 @@ def test_peta_rilis_pce_tidak_mengaku_bersumber_bls(monkeypatch):
     kaki = bot.jejak_sumber(j)
     assert "bls.gov" not in kaki and "clevelandfed.org" in kaki
     assert "tanggal resmi BLS" in bot.data_rilis("kapan rilis cpi", "CPI")
+
+
+def test_konsensus_cpi_mencantumkan_sosovalue():
+    judul = "### PETA RILIS CPI (tanggal resmi BLS; kejutan.py --rilis)\n"
+    isi = '{"mom_vs_konsensus_pasar": {"konsensus": "-0.1%", "sumber": "SoSoValue"}}'
+    j = bot.jejak_sumber(judul + isi)
+    assert j.count("https://sosovalue.com") == 1 and "bls.gov" in j
+    assert "sosovalue.com" not in bot.jejak_sumber(judul + "{}")
+    # Perbandingan kripto + CPI tidak boleh ikut mengaku memakai Yahoo.
+    banding = '\n### PERBANDINGAN ANTAR-ASET (banding.py)\n{"sumber": "ETH (kraken)"}'
+    j = bot.jejak_sumber(judul + isi + banding)
+    assert "Kraken" in j and "sosovalue.com" in j and "yahoo" not in j.lower()
