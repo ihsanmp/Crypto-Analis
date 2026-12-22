@@ -11,6 +11,8 @@ wallet disamarkan sebelum dicetak.
 
   python cloud/uji_tanya.py --daftar            # JSON untuk matrix
   python cloud/uji_tanya.py --teks "analisa btc"
+  python cloud/uji_tanya.py --teks "analisa saham bca >> jadwal rilis ekonomi minggu ini"
+      # sebelum ">>" hanya dicatat sebagai riwayat obrolan, tidak dijawab (tanpa jatah Claude)
 Keluar 1 bila tidak ada jawaban, jawabannya pesan galat, atau process() melempar galat.
 """
 import argparse
@@ -89,6 +91,10 @@ def jalankan(teks):
     bot.send_message = tampung
     bot.JEJAK_PATH = os.path.join(tempfile.mkdtemp(prefix="uji_tanya_"), "diproses.json")
     galat = None
+    # Ronde 1-5 selalu tanpa riwayat, jadi bug "Masih tentang BBCA" lolos ke pengguna.
+    *sebelumnya, teks = [x.strip() for x in teks.split(">>")]
+    for lama in sebelumnya:
+        bot.simpan_riwayat(CHAT_UJI, lama, "(giliran sebelumnya, diisi oleh uji)")
     mulai = time.time()
     try:
         bot.process("", CHAT_UJI, teks)
@@ -113,7 +119,13 @@ def main():
     kiriman, galat, detik = jalankan(a.teks.strip())
     lulus, alasan = nilai(kiriman, galat)
     print("=====JAWABAN=====")
-    print(samarkan(kiriman[-1]) if kiriman else "(kosong)")
+    if kiriman:
+        import bot_oneshot as bot
+        # Dicetak terpotong seperti di Telegram, supaya potongan yang jelek terlihat.
+        pecah = getattr(bot, "pecah_pesan", lambda t: [t])
+        print("\n=====POTONGAN BERIKUTNYA=====\n".join(pecah(samarkan(kiriman[-1]))))
+    else:
+        print("(kosong)")
     print("=====AKHIR=====")
     print(f"[uji] {'LULUS' if lulus else 'GAGAL'} | {alasan} | {len(kiriman)} pesan | "
           f"{len(kiriman[-1]) if kiriman else 0} karakter | {detik:.0f} dtk | {a.teks.strip()}")

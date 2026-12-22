@@ -187,6 +187,24 @@ def tanpa_rahasia(teks):
     return _RAHASIA_RE.sub("[dirahasiakan]", teks or "")
 
 
+BATAS_PESAN = 3900       # Telegram menolak di atas 4.096
+
+
+def pecah_pesan(teks, batas=BATAS_PESAN):
+    """Potong di antara bagian, baris, atau kata; tengah kata hanya kalau terpaksa.
+
+    Sampai 22 Des 2026 dipotong persis di karakter ke-3.900: analisa BTC pecah di "Momentum:
+    Stoch" | "harian 68", dan tautan sumber BBCA putus di tengah alamat.
+    """
+    potongan = []
+    while len(teks) > batas:
+        i = next((p for p in (teks.rfind(s, 0, batas) for s in ("\n\n", "\n", " "))
+                  if p > batas // 2), batas)
+        potongan.append(teks[:i].rstrip())
+        teks = teks[i:].lstrip("\n") if i < batas else teks[i:]
+    return potongan + ([teks] if teks.strip() else [])
+
+
 def send_message(token, chat_id, text):
     """Kirim pesan (dipecah kalau melebihi batas Telegram). Return True kalau SEMUA
     potongan benar-benar terkirim — pemanggil wajib memeriksa hasilnya, jangan
@@ -204,8 +222,7 @@ def send_message(token, chat_id, text):
         print("[kirim] teks kosong — tidak ada yang dikirim", file=sys.stderr)
         return False
     terkirim = True
-    for i in range(0, len(text), 3900):
-        potong = text[i:i + 3900]
+    for potong in pecah_pesan(text):
         resp = tg_api(token, "sendMessage", {"chat_id": chat_id, "text": potong})
         if not resp or not resp.get("ok"):
             terkirim = False
@@ -2128,7 +2145,7 @@ _SETELAH_KATA_SAHAM = frozenset(
 # tidak ada. Ini kelas kesalahan yang sama dengan "analisa koin pump" yang dulu sudah
 # diperbaiki, muncul kembali di tempat baru karena polanya ditulis ulang.
 _SETELAH_TRANSAKSI_BUKAN_ASET = {
-    "BANYAK", "SEDIKIT", "LAGI", "DULU", "AJA", "SAJA", "TERUS", "SEMUA", "SISA",
+    "DIMANA", "BANYAK", "SEDIKIT", "LAGI", "DULU", "AJA", "SAJA", "TERUS", "SEMUA", "SISA",
     "SEBAGIAN", "SEKARANG", "NANTI", "BESOK", "KAPAN", "BERAPA", "HARGA", "POSISI",
     "PELAN", "CEPAT", "PENUH", "THE", "DIP", "MORE", "NOW", "SOME", "ALL", "AGAIN",
     "BACK", "IN", "OUT", "PADA", "SAAT", "KALAU", "KALO", "WAKTU", "SAMPAI", "SETELAH",
@@ -2174,6 +2191,8 @@ def _semua_aset(teks):
             peta = hasil[0] if isinstance(hasil, tuple) else hasil
         except Exception:
             peta = {}
+        # Peta SEC bisa kosong (SEC menolak, kontak belum diisi); saham populer tetap dikenal.
+        peta = {**dict.fromkeys(_SAHAM_POPULER), **peta}
         # KATA UTUH saja. `kata` dibuat tanpa batas kata, jadi "sekarang" terpotong jadi
         # "sekara"+"ng" — dan "NG" adalah ticker SEC yang sah (Northrop Grumman). Akibatnya
         # "harga btc berapa sekarang" terbaca menyebut DUA aset, brief-nya batal dikumpulkan,
@@ -4936,24 +4955,13 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
         # sekali. Yang lebih buruk: sebelum kata-kata jebakan ditambal, kekosongan itu
         # justru diisi tebakan dari kata dalam kalimat ("short term" -> koin SHORT).
         #
-        # Dibatasi pesan yang memang soal pasar: tanpa itu "makasih" ikut menarik data
-        # lengkap satu aset. _simbol_terakhir sendiri hanya melihat 6 jam terakhir.
-        # Urutannya menentukan: disebut sendiri > yang DIBALAS > giliran terakhir.
-        # Membalas pesan lama adalah penunjukan eksplisit dan harus mengalahkan bawaan.
+        # Kapan boleh diwarisi dan urutannya: aset_warisan().
         if not simbol_chat:
-            ditunjuk = _simbol_dari_balasan(chat_id, balas)
-            if ditunjuk:
-                jenis_chat, simbol_chat = jenis_aset(ditunjuk)[0], saham_bei(ditunjuk) or ditunjuk
-                asal_aset = "balas"
-                print(f"[aset] dari pesan yang dibalas: {ditunjuk}", file=sys.stderr)
-        if (not simbol_chat and not _PASAR_MENYELURUH.search(text or "")
-                and (pesan_pasar(text) or _MINTA_PANTAU.search(text.lower())
-                     or lanjut_dari)):
-            dulu = _simbol_terakhir(chat_id)
-            if dulu:
-                jenis_chat, simbol_chat = jenis_aset(dulu)[0], saham_bei(dulu) or dulu
-                asal_aset = "lanjut"
-                print(f"[aset] tidak disebut di pesan — melanjutkan {dulu} dari giliran "
+            jenis_w, simbol_w, asal_w = aset_warisan(text, chat_id, balas, lanjut_dari)
+            if simbol_w:
+                jenis_chat, simbol_chat, asal_aset = jenis_w, simbol_w, asal_w
+                print(f"[aset] dari pesan yang dibalas: {simbol_w}" if asal_w == "balas" else
+                      f"[aset] tidak disebut di pesan — melanjutkan {simbol_w} dari giliran "
                       f"sebelumnya", file=sys.stderr)
         # Dua aset atau lebih -> pertanyaan PERBANDINGAN. aset_dari_pesan sengaja menolak
         # memilih salah satu, jadi tanpa cabang ini brief-nya kosong sama sekali.
@@ -6195,10 +6203,10 @@ def _simbol_terakhir(chat_id):
 _LANJUTAN_RE = re.compile(
     r"^\s*(?:kalo|kalau|klo|kl|terus|trus|lalu|lantas|jadi|nah|masih|apakah masih|"
     r"bagaimana dengan|gimana dengan|gmn dengan|bagaimana kalau|gimana kalau|gmn kalau|"
-    r"kalau begitu|kalo gitu|tapi|tp|bukannya|bukankah|berarti|artinya)\b", re.I)
+    r"kalau begitu|kalo gitu|tapi|tp|bukannya|bukankah|berarti|artinya|(?:(?:bagaimana|gimana|apa)\s+)?(?:pandangan|pendapat)(?:mu|nya)?\s*\??$)(?:\b|$)", re.I)
 _ARAH_LANJUTAN = re.compile(
     r"\b(?:naik|turun|peluang|potensi|target|support|resisten\w*|tembus|koreksi|rebound|"
-    r"seminggu|sebulan|setahun|minggu|bulan|jangka|lanjut|bertahan|aman)\b", re.I)
+    r"seminggu|sebulan|setahun|minggu|bulan|jangka|lanjut|bertahan|aman|stop\s*loss|cut\s*loss|take\s*profit)\b", re.I)
 
 
 def _pesan_terakhir(chat_id):
@@ -6212,9 +6220,62 @@ def _pesan_terakhir(chat_id):
     return (lalu[-1].get("pesan") or "") if lalu else ""
 
 
+# Pertanyaan yang UTUH tanpa aset. Setelah "analisa saham bca", "jadwal rilis ekonomi minggu
+# ini" dijawab dengan judul "Masih tentang BBCA.JK" dan 25 ribu karakter data BBCA (run
+# 51063071121). Pesan_pasar() benar — ini soal pasar — tapi bukan soal aset tadi.
+_KAPAN_RILIS = re.compile(
+    r"\b(?:kapan|jam berapa|tanggal berapa)\b.{0,40}\b(?:cpi|ppi|pce|nfp|gdp|fomc|inflasi|"
+    r"payrolls?|the fed|fed|data ekonomi)\b|\b(?:cpi|ppi|pce|nfp|gdp|fomc)\b.{0,25}\bkapan\b", re.I)
+_ACARA_ASET = re.compile(
+    r"\b(?:earnings?|laporan|lapkeu|laba|dividen|rups|unlock|vesting|airdrop|upgrade|listing|"
+    r"halving|token\w*)(?:nya)?\b", re.I)
+_CARI_ASET = re.compile(
+    r"\b(?:saham|emiten|koin|coin|token|kripto|crypto|aset)\s+(?:apa|mana)\b(?!\s+(?:ini|itu|tadi)\b)",
+    re.I)
+_MAKRO_UMUM = re.compile(
+    r"\b(?:the fed|fed|fomc|powell|suku bunga|bunga acuan|resesi|pengangguran|nfp|"
+    r"jam likuiditas|likuiditas (?:fed|global|dunia|makro|dolar)|rezim (?:pasar|makro|likuiditas))\b",
+    re.I)
+# Penunjuk ke aset yang sedang dibahas: "kalau Fed naik, dampaknya?" tetap lanjutan.
+_MENUNJUK_ASET = re.compile(
+    r"\w{3,}nya\b|\b(?:dampak|efek|pengaruh|kalau|kalo|klo|terhadap|ini|itu|tadi|masih|harga)\b", re.I)
+
+
+def topik_umum(teks):
+    """True bila pesan ini berdiri sendiri, jadi aset giliran sebelumnya JANGAN dibawa."""
+    t = teks or ""
+    if _MINTA_KALENDER.search(t) or _KAPAN_RILIS.search(t):
+        return not _ACARA_ASET.search(t)
+    if _CARI_ASET.search(t) or _KLAIM_ZODIAK.search(t):
+        return True
+    return bool(_MAKRO_UMUM.search(t)) and not _MENUNJUK_ASET.search(t)
+
+
+def aset_warisan(text, chat_id, balas=None, lanjut_dari=None):
+    """(jenis, simbol, asal) dari pesan yang dibalas atau giliran terakhir; (None, None, None).
+
+    Urutannya menentukan: disebut sendiri > yang DIBALAS > giliran terakhir. "Disebut
+    sendiri" termasuk DUA aset: "bandingkan nvda dan amd" setelah BBCA memakai data BBCA
+    (run 51062640741), karena aset_dari_pesan sengaja mengembalikan None untuk dua aset.
+    """
+    if topik_umum(text) or len(_semua_aset(text)) >= 2:
+        return None, None, None
+    asal, s = "balas", _simbol_dari_balasan(chat_id, balas)
+    # Dibatasi pesan yang memang soal pasar: tanpa itu "makasih" ikut menarik data lengkap
+    # satu aset. _simbol_terakhir sendiri hanya melihat 6 jam terakhir.
+    if (not s and not _PASAR_MENYELURUH.search(text or "")
+            and (pesan_pasar(text) or _MINTA_PANTAU.search((text or "").lower()) or lanjut_dari)):
+        asal, s = "lanjut", _simbol_terakhir(chat_id)
+    if not s:
+        return None, None, None
+    return jenis_aset(s)[0], saham_bei(s) or s, asal
+
+
 def lanjutan_pasar(text, chat_id):
     """Simbol giliran sebelumnya kalau pesan ini LANJUTAN pertanyaan pasar, selain itu None."""
     low = (text or "").strip().lower()
+    if topik_umum(text):
+        return None
     if not low or _RINGAN_RE.match(low) or _KONSEP_RE.search(low) or pesan_pasar(text):
         return None
     if not (_LANJUTAN_RE.match(low) or _ARAH_LANJUTAN.search(low)):

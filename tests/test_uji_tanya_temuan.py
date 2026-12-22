@@ -435,3 +435,102 @@ def test_perbandingan_saham_mencantumkan_yahoo():
     assert "Yahoo Finance https://finance.yahoo.com" in bot.jejak_sumber(saham)
     assert "Yahoo" not in bot.jejak_sumber(kepala + '{"aset": [{"sumber": "BTC (kraken)"}]}')
     assert bot.jejak_sumber(kepala + "tidak tersedia: timeout") is None
+
+
+# ---- uji manual user 22 Des 2026: BBCA terbawa ke pertanyaan berikutnya
+@pytest.fixture
+def setelah_bbca(monkeypatch):
+    import time
+    monkeypatch.setattr(bot, "_muat_riwayat", lambda: [
+        {"chat": bot._id_chat("9"), "waktu": time.time() - 60,
+         "pesan": "analisa saham bca", "balasan": "TAHAN"}])
+
+
+@pytest.mark.parametrize("teks", [
+    "jadwal rilis ekonomi minggu ini", "bandingkan nvda dan amd", "btc vs eth",
+    "kapan rilis cpi?", "kapan fomc berikutnya?", "jam berapa nfp keluar",
+    "saham apa yang bagus sekarang?", "koin apa yang bagus?", "likuiditas fed lagi gimana?",
+    "apakah bull run mulai saat matahari masuk aries?", "the fed bakal naikin bunga lagi?",
+    "makasih"])
+def test_topik_baru_tidak_mewarisi_aset(setelah_bbca, teks):
+    lanjut = bot.lanjutan_pasar(teks, "9")
+    assert lanjut is None and bot.aset_warisan(teks, "9", None, lanjut)[1] is None
+
+
+@pytest.mark.parametrize("teks", [
+    "kalau seminggu?", "menurutmu masih bisa naik?", "target harganya berapa?",
+    "jadwal rilis laporan keuangannya kapan?", "kapan bagi dividen?", "entry dimana?",
+    "kalau cpi naik dampaknya gimana?", "kalau the fed naikin bunga gimana?",
+    "stop loss nya dimana", "bagaimana pandanganmu?", "pengaruh suku bunga gimana?"])
+def test_pertanyaan_lanjutan_tetap_mewarisi_aset(setelah_bbca, teks):
+    assert bot.aset_dari_pesan(teks)[1] is None
+    lanjut = bot.lanjutan_pasar(teks, "9")
+    assert bot.aset_warisan(teks, "9", None, lanjut) == ("saham", "BBCA.JK", "lanjut")
+
+
+@pytest.mark.parametrize("teks,blok", [
+    ("jadwal rilis ekonomi minggu ini", "BLOK-KALENDER"),
+    ("bandingkan nvda dan amd", "BLOK-BANDING AMD NVDA"),
+    ("kalau seminggu?", "BLOK-ASET BBCA.JK")])
+def test_urutan_pesan_user_lewat_process(setelah_bbca, monkeypatch, tmp_path, teks, blok):
+    """Jalur process() SUNGGUHAN dengan riwayat, yang tidak pernah ada di ronde 1-5."""
+    prompt, keluar = [], []
+    monkeypatch.setattr(bot, "JEJAK_PATH", str(tmp_path / "d.json"))
+    monkeypatch.setattr(bot, "simpan_riwayat", lambda *a, **k: None)
+    monkeypatch.setattr(bot, "send_message", lambda t, c, isi, *a, **k: (keluar.append(isi), True)[1])
+    monkeypatch.setattr(bot, "data_kalender", lambda t: "BLOK-KALENDER")
+    monkeypatch.setattr(bot, "data_banding", lambda a: "BLOK-BANDING " + " ".join(a))
+    monkeypatch.setattr(bot, "data_mentah_pasar", lambda s, *a, **k: "BLOK-ASET " + s)
+    monkeypatch.setattr(bot, "data_proyeksi", lambda *a, **k: "")
+    monkeypatch.setattr(bot, "run_claude",
+                        lambda p, *a, **k: (prompt.append(p), ("jawaban yang cukup panjang", None))[1])
+    bot.process("tok", "9", teks)
+    assert blok in prompt[-1]
+    warisan = blok.endswith("BBCA.JK")
+    assert ("BLOK-ASET" in prompt[-1]) is warisan
+    assert ("Masih tentang" in keluar[-1]) is warisan
+
+
+def test_pesan_panjang_tidak_putus_di_tengah_tautan():
+    tautan = "https://finansial.bisnis.com/read/2026/bca"
+    teks = "isi " * 960 + "\nSumber: " + tautan + " · " + tautan + "\n\nBukan saran keuangan."
+    pecah = bot.pecah_pesan(teks)
+    assert len(pecah) == 2 and all(len(p) <= bot.BATAS_PESAN for p in pecah)
+    assert sum(p.count(tautan) for p in pecah) == 2
+    assert "".join("".join(pecah).split()) == "".join(teks.split()), "tidak ada isi yang hilang"
+    assert bot.pecah_pesan("x" * 9000) == ["x" * 3900, "x" * 3900, "x" * 1200]
+    assert bot.pecah_pesan("pendek") == ["pendek"]
+
+
+def _utc(*a):
+    return datetime(*a, tzinfo=timezone.utc).timestamp()
+
+
+def test_candle_hari_ini_dipakai_setelah_bursa_tutup():
+    from market import masih_berjalan
+    bbca = {"instrumentType": "EQUITY", "gmtoffset": 25200, "currentTradingPeriod": {"regular": {
+        "start": _utc(2026, 12, 22, 2), "end": _utc(2026, 12, 22, 9, 15)}}}
+    candle = _utc(2026, 12, 22, 2)
+    assert not masih_berjalan(candle, bbca, _utc(2026, 12, 22, 12, 53)), "bursa sudah tutup"
+    assert masih_berjalan(candle, bbca, _utc(2026, 12, 22, 7)), "bursa masih buka"
+    assert masih_berjalan(candle, bbca, _utc(2026, 12, 22, 9, 20)), "harga Yahoo masih tertunda"
+    assert not masih_berjalan(_utc(2026, 12, 21, 2), bbca, _utc(2026, 12, 22, 7))
+    # Sydney buka 23.00 UTC: tanggal UTC-nya "kemarin" padahal sesinya masih berjalan.
+    asx = {"instrumentType": "EQUITY", "gmtoffset": 39600, "currentTradingPeriod": {"regular": {
+        "start": _utc(2026, 12, 21, 23), "end": _utc(2026, 12, 22, 5)}}}
+    assert masih_berjalan(_utc(2026, 12, 21, 23), asx, _utc(2026, 12, 22, 2))
+    # Forex & komoditas, atau meta kosong: tetap tanggal UTC.
+    for meta in ({**bbca, "instrumentType": "CURRENCY"}, {**bbca, "instrumentType": "FUTURE"}, {}, None):
+        assert masih_berjalan(candle, meta, _utc(2026, 12, 22, 23))
+        assert not masih_berjalan(candle, meta, _utc(2026, 12, 23, 0, 1))
+
+
+def test_kalender_menyebut_cakupan_dan_libur():
+    kal = {"rilis": [
+        {"waktu": "2026-12-23T08:30:00-05:00", "mata_uang": "USD", "dampak": "tinggi"},
+        {"waktu": "2026-12-25T02:02:00-05:00", "mata_uang": "EUR", "dampak": "libur"},
+        {"waktu": "2026-12-25T02:03:00-05:00", "mata_uang": "EUR", "dampak": "libur"},
+        {"waktu": "2026-12-25T08:00:00-05:00", "mata_uang": "USD", "dampak": "libur"}]}
+    teks = kalender.cakupan(kal)
+    assert "Jumat 25 Des (EUR, USD)" in teks and "BUKAN data belum tersedia" in teks
+    assert kalender.cakupan({"rilis": []}) == ""

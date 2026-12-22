@@ -6942,15 +6942,14 @@ def test_aset_dilanjutkan_dari_giliran_sebelumnya():
         # Lebih tua dari jendela 6 jam -> tidak dibawa; topiknya sudah lain.
         bot._muat_riwayat = lambda: _riwayat_btc(bot, umur=bot.RIWAYAT_UMUR + 60)
         assert bot._simbol_terakhir("9") is None
+        bot._muat_riwayat = lambda: _riwayat_btc(bot)
+        assert bot.aset_warisan("menurutmu masih bisa naik?", "9") == ("crypto", "BTC", "lanjut")
+        # Sapaan tidak boleh ikut menarik data lengkap satu aset, dan pertanyaan tentang
+        # pasar SECARA KESELURUHAN bukan tentang aset giliran lalu.
+        assert bot.aset_warisan("makasih", "9") == (None, None, None)
+        assert bot.aset_warisan("kondisi pasar crypto gimana?", "9") == (None, None, None)
     finally:
         bot._muat_riwayat = asli
-    src = open(os.path.join(AKAR, "cloud", "bot_oneshot.py"), encoding="utf-8").read()
-    i = src.index('asal_aset = "lanjut"')
-    blok = src[max(0, i - 500):i]
-    # Sapaan tidak boleh ikut menarik data lengkap satu aset, dan pertanyaan tentang
-    # pasar SECARA KESELURUHAN bukan tentang aset giliran lalu.
-    assert "pesan_pasar(text)" in blok, "bawa-aset harus dibatasi pertanyaan pasar"
-    assert "_PASAR_MENYELURUH" in blok, "pertanyaan pasar menyeluruh harus dikecualikan"
 
 
 
@@ -7005,15 +7004,14 @@ def test_balasan_mengalahkan_bawaan_giliran_terakhir():
         assert bot._simbol_terakhir("9") == "BTC", "prasyarat: giliran terakhir BTC"
         assert bot._simbol_dari_balasan("9", balas) == "SOL", "yang DIBALAS harus menang"
         assert bot._simbol_dari_balasan("9", None) is None
+        assert bot.aset_warisan("menurutmu masih bisa naik?", "9", balas) == (
+            "crypto", "SOL", "balas"), "yang dibalas diperiksa SEBELUM giliran terakhir"
+        assert bot.aset_warisan("menurutmu masih bisa naik?", "9")[1] == "BTC"
         j = bot.judul_aset("SOL", "menurutmu masih valid?", "9", asal="balas")
         assert "SOL" in j and "membalas" in j.lower()
     finally:
         bot._muat_riwayat = asli
         bot._COCOK_CACHE.clear()
-    src = open(os.path.join(AKAR, "cloud", "bot_oneshot.py"), encoding="utf-8").read()
-    i = src.index('asal_aset = "balas"')
-    j2 = src.index('asal_aset = "lanjut"')
-    assert i < j2, "yang dibalas harus diperiksa SEBELUM bawaan giliran terakhir"
 
 
 @pytest.mark.parametrize("teks,bawa", [

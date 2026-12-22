@@ -79,6 +79,32 @@ def penutupan_sebelumnya(harian, meta):
     return round(lalu[-1], 8) if lalu else meta.get("previousClose")
 
 
+JEDA_TUTUP = 20 * 60       # Yahoo menunda harga sampai ~15 menit; tunggu candle-nya final
+
+
+def masih_berjalan(detik, meta, sekarang=None):
+    """True bila candle berwaktu `detik` milik sesi yang belum tutup.
+
+    Saham punya jam tutup, jadi candle hari ini SAH begitu bursanya tutup. Aturan lama
+    (buang semua yang bertanggal hari ini, UTC) membuat analisa BBCA jam 19.53 WIB memakai
+    penutupan 21 Des, padahal bursa Jakarta sudah tutup empat jam (run 51062217204).
+    Forex, komoditas, dan kripto berdagang hampir 24 jam: tetap memakai tanggal UTC.
+    """
+    sekarang = sekarang or datetime.now(timezone.utc).timestamp()
+    meta = meta or {}
+    sesi = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+    if (meta.get("instrumentType") in ("EQUITY", "ETF", "INDEX")
+            and sesi.get("start") and sesi.get("end")):
+        geser = meta.get("gmtoffset") or 0
+        if (detik + geser) // 86400 < (sesi["start"] + geser) // 86400:
+            return False
+        return sekarang < sesi["end"] + JEDA_TUTUP
+
+    def hari(d):
+        return datetime.fromtimestamp(d, tz=timezone.utc).date()
+    return hari(detik) >= hari(sekarang)
+
+
 def tarik(simbol, rentang, interval):
     """Ambil candle dari Yahoo. Return (candles, meta, error)."""
     simbol = simbol_yahoo(simbol)
@@ -110,14 +136,12 @@ def tarik(simbol, rentang, interval):
                             float(c[i]), float((v[i] if i < len(v) and v[i] else 0) or 0)])
         except (IndexError, TypeError):
             continue
-    # Buang HANYA candle yang masih berjalan (bertanggal hari ini), bukan candle terakhir
+    # Buang HANYA candle yang masih berjalan (lihat masih_berjalan), bukan candle terakhir
     # secara membabi buta. Yahoo mengirim hari perdagangan yang belum settle dengan close
     # None — itu sudah tersaring di atas. Kalau setelah itu candle terakhir dibuang lagi
     # (drop_unclosed), satu hari perdagangan yang SAH ikut hilang: pernah membuat analisa
     # NVDA memakai candle 30 Juli padahal 31 Juli sudah tutup dan tersedia.
-    hari_ini = datetime.now(timezone.utc).date()
-    candles = [c for c in candles
-               if datetime.fromtimestamp(c[0] / 1000, tz=timezone.utc).date() < hari_ini]
+    candles = [c for c in candles if not masih_berjalan(c[0] / 1000, hasil.get("meta"))]
     if len(candles) < 40:
         return None, hasil.get("meta"), f"candle terlalu sedikit ({len(candles)})"
     return candles, hasil.get("meta"), None

@@ -65,3 +65,15 @@ def test_daftar_untuk_matrix(capsys, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["uji_tanya.py", "--daftar", "--teks", "analisa sol"])
     u.main()
     assert json.loads(capsys.readouterr().out) == ["analisa sol"]
+
+
+def test_riwayat_uji_ditulis_sebelum_pertanyaan(monkeypatch):
+    """">>" mengisi giliran sebelumnya tanpa menjawabnya (tidak memakai jatah Claude)."""
+    urutan = []
+    monkeypatch.setattr(bot, "send_message", bot.send_message)
+    monkeypatch.setattr(bot, "JEJAK_PATH", bot.JEJAK_PATH)
+    monkeypatch.setattr(bot, "simpan_riwayat", lambda c, p, b: urutan.append(("lama", c, p)))
+    monkeypatch.setattr(bot, "process", lambda tok, c, teks: urutan.append(("tanya", c, teks)))
+    u.jalankan("analisa saham bca >> jadwal rilis ekonomi minggu ini")
+    assert urutan == [("lama", u.CHAT_UJI, "analisa saham bca"),
+                      ("tanya", u.CHAT_UJI, "jadwal rilis ekonomi minggu ini")]

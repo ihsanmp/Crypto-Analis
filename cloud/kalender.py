@@ -315,6 +315,36 @@ def baris_wib(kal, sekarang=None):
     return "\n".join(b for _, _, b in sorted(baris, key=lambda x: x[:2]))
 
 
+def cakupan(kal):
+    """Sampai tanggal berapa feed-nya, dan hari libur di dalamnya. "" kalau kosong.
+
+    Tanpa ini Jumat yang isinya hanya libur Natal dijawab "jadwalnya belum tersedia di
+    sumbernya" (run 51063071121), padahal feed-nya memuat hari itu.
+    """
+    akhir, libur = None, {}
+    for r in kal.get("rilis") or []:
+        try:
+            t = datetime.fromisoformat(r["waktu"])      # libur = tanggal kalender, bukan jam
+        except (KeyError, TypeError, ValueError):
+            continue
+        akhir = max(akhir or t.date(), t.date())
+        if r.get("dampak") == "libur":
+            uang = libur.setdefault(t.date(), [])
+            if r.get("mata_uang") not in uang:
+                uang.append(r.get("mata_uang"))
+    if not akhir:
+        return ""
+
+    def tgl(d):
+        return f"{_HARI[d.weekday()]} {d.day} {_BULAN[d.month - 1]}"
+    teks = (f"Cakupan: feed satu pekan penuh, entri terakhirnya {tgl(akhir)}. Tanggal tanpa baris "
+            "di atas = tidak ada rilis tinggi/sedang-USD, BUKAN data belum tersedia.")
+    if libur:
+        teks += " Libur bank: " + "; ".join(
+            f"{tgl(d)} ({', '.join(u)})" for d, u in sorted(libur.items())) + "."
+    return teks
+
+
 def _belum_lewat(rilis, kini, hari):
     """Rilis berwaktu terbaca antara kini dan kini + hari."""
     keluar = []
@@ -397,6 +427,8 @@ def main():
         print(f"Sumber: {kal['sumber']}. Konsensusnya kompilasi, bukan survei resmi. "
               f"Diambil {kal.get('waktu_ambil_utc')} UTC.{batas}")
         print(baris_wib(kal) or "Tidak ada rilis berdampak tinggi, maupun sedang untuk USD.")
+        if not args.tujuh_hari and cakupan(kal):
+            print(cakupan(kal))
         return
     kal["rilis"] = _saring(kal["rilis"], args.mata_uang, args.dampak, args.cari)
     kal["jumlah"] = len(kal["rilis"])
