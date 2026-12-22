@@ -8759,7 +8759,7 @@ def _perintah_untuk(**kw):
         returncode, stdout, stderr = 0, "jawaban", ""
 
     def _run(cmd, **k):
-        tangkap["cmd"] = cmd
+        tangkap["cmd"], tangkap["input"] = cmd, k.get("input")
         return _R()
     try:
         _sp.run = _run
@@ -8767,6 +8767,7 @@ def _perintah_untuk(**kw):
     finally:
         _sh.which, _sp.run = which_asli, run_asli
     cmd = tangkap["cmd"]
+    _perintah_untuk.masuk = tangkap["input"]     # prompt dikirim lewat stdin
     return cmd[cmd.index("--tools") + 1], cmd
 
 
@@ -8882,12 +8883,49 @@ def test_kata_umum_tidak_dianggap_istilah_trading():
 
 def test_petunjuk_mcp_hanya_saat_mcp_diberikan():
     """Lima ToolSearch berkata kunci menghabiskan jatah 8 putaran (run 37248977364)."""
-    _, cmd = _perintah_untuk(tools_override=bot.TOOLS_WEB)
-    assert cmd[2].endswith(bot.PETUNJUK_MCP) and "select:" in cmd[2]
-    _, cmd = _perintah_untuk(tools_override=bot.TOOLS_SOSIAL)
-    assert "ToolSearch" not in cmd[2]
-    _, cmd = _perintah_untuk(with_tools=False)
-    assert cmd[2] == "x"
+    _perintah_untuk(tools_override=bot.TOOLS_WEB)
+    masuk = _perintah_untuk.masuk
+    assert masuk.endswith(bot.PETUNJUK_MCP) and "select:" in masuk
+    _perintah_untuk(tools_override=bot.TOOLS_SOSIAL)
+    assert "ToolSearch" not in _perintah_untuk.masuk
+    _perintah_untuk(with_tools=False)
+    assert _perintah_untuk.masuk == "x"
+
+
+# ------------------------- prompt lewat stdin (22 Des 2026, run 51013460250)
+
+BATAS_ARGUMEN_LINUX = 131072      # MAX_ARG_STRLEN: batas SATU argumen, bukan totalnya
+
+
+def test_prompt_besar_tidak_pernah_jadi_argumen(monkeypatch):
+    """Prompt sintesis BTC 133 ribu byte sebagai argumen -> OSError E2BIG, bot bisu."""
+    tangkap = {}
+
+    class _R:
+        returncode, stdout, stderr = 0, "jawaban", ""
+
+    def _run(cmd, **k):
+        tangkap.update(cmd=cmd, masuk=k.get("input"))
+        return _R()
+    monkeypatch.setattr(bot.shutil, "which", lambda x: "/usr/bin/claude")
+    monkeypatch.setattr(bot.subprocess, "run", _run)
+    prompt = bot.build_synth_prompt("BTC", "é" * 60000)
+    assert len(prompt.encode("utf-8")) > BATAS_ARGUMEN_LINUX, "fixture harus melewati batas"
+    for kw in ({"with_tools": False}, {"tools_override": bot.TOOLS_WEB}, {}):
+        bot.run_claude(prompt, 10, 5, model=bot.MODEL_SYNTH, **kw)
+        assert tangkap["masuk"].startswith(prompt)
+        assert max(len(a.encode("utf-8")) for a in tangkap["cmd"]) < 20000, kw
+
+
+def test_claude_gagal_menyala_jadi_galat_biasa(monkeypatch, capsys):
+    """OSError yang naik mematikan seluruh run; harus jadi (None, pesan) seperti galat lain."""
+    def _run(cmd, **k):
+        raise OSError(7, "Argument list too long", "/usr/bin/claude")
+    monkeypatch.setattr(bot.shutil, "which", lambda x: "/usr/bin/claude")
+    monkeypatch.setattr(bot.subprocess, "run", _run)
+    keluar, err = bot.run_claude("x", 10, 5)
+    assert keluar is None and err and "/usr/bin" not in err
+    assert "errno=7" in capsys.readouterr().err
 
 
 # ------------------------- konsistensi mode analisa vs ngobrol (15 Okt 2026)

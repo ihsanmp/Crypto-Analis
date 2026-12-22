@@ -4222,8 +4222,11 @@ def run_claude(prompt, timeout, max_turns, model=None, with_tools=True, tools_ov
         tools = ALLOWED_TOOLS
     else:
         tools = ""   # tahap sintesis tidak butuh tool (data sudah di brief)
+    # Prompt lewat STDIN, bukan argumen: Linux membatasi SATU argumen 131.072 byte
+    # (MAX_ARG_STRLEN). Run 51013460250 (22 Des 2026): prompt sintesis BTC 133 ribu byte ->
+    # OSError E2BIG, bot berhenti tanpa jawaban.
     cmd = [
-        claude, "-p", prompt,
+        claude, "-p",
         "--output-format", "stream-json", "--verbose",
         "--allowedTools", tools,
         "--dangerously-skip-permissions",
@@ -4245,22 +4248,28 @@ def run_claude(prompt, timeout, max_turns, model=None, with_tools=True, tools_ov
     # dinyalakan, ditunggu siap, lalu tidak dipakai sama sekali. Itu biaya start yang
     # dibayar di setiap analisa untuk nol manfaat.
     if "mcp__" in (tools or ""):
-        cmd[3:3] = ["--mcp-config", MCP_CONFIG]
+        cmd += ["--mcp-config", MCP_CONFIG]
         # Alat MCP tertunda (dimuat lewat ToolSearch). Run 37248977364: model mencari
         # dengan kata kunci lima kali — lima putaran dari jatah delapan — sebelum memakai
         # satu pun. Ditempel di sini, bukan di chat.md, supaya berlaku untuk semua mode
         # ber-MCP tanpa membengkakkan prompt sapaan yang tidak memakai MCP.
-        cmd[2] = prompt + PETUNJUK_MCP
+        prompt = prompt + PETUNJUK_MCP
     if model:
         cmd += ["--model", model]
     cmd += _arg_system_prompt()
     try:
         result = subprocess.run(
-            cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=timeout, cwd=REPO_ROOT,
+            cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=timeout, cwd=REPO_ROOT,
         )
     except subprocess.TimeoutExpired:
         return None, f"Waktu proses melebihi batas {timeout} detik."
+    except OSError as e:
+        # Gagal MENYALAKAN proses harus jadi galat biasa: pemanggil punya jalur cadangan dan
+        # pesan untuk pengguna. Dibiarkan naik, seluruh run mati tanpa balasan.
+        print(f"[claude] tidak bisa dijalankan: {type(e).__name__} errno={e.errno}",
+              file=sys.stderr)
+        return None, "Claude tidak bisa dijalankan. Detailnya ada di log Actions."
     teks, hasil = _urai_keluaran(result.stdout)
     if hasil:
         _catat_pemakaian(hasil, model, max_turns)
