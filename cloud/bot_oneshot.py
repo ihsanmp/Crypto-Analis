@@ -96,7 +96,7 @@ MAX_JOBS_PER_RUN = 2
 # Tahap yang mekanis (menjalankan script lalu menempel JSON) tidak bertambah baik dengan
 # model mahal; tahap yang menimbang bukti dan menegakkan aturan kalibrasi jelas bertambah baik.
 MODEL_GATHER = os.environ.get("MODEL_GATHER", "claude-haiku-4-5")   # mekanis: ambil & tempel
-MODEL_SYNTH = os.environ.get("MODEL_SYNTH", "claude-opus-5")        # analis: empat peran sekaligus
+MODEL_SYNTH = os.environ.get("MODEL_SYNTH", "claude-opus-5-6")       # analis: empat peran sekaligus
 MODEL_NARASI = os.environ.get("MODEL_NARASI", "claude-sonnet-5")    # screening: banyak putaran
 MODEL_RINGAN = os.environ.get("MODEL_RINGAN", "claude-sonnet-5")    # sapaan & pertanyaan konsep
 NL = "\n"

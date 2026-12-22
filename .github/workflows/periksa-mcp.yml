@@ -61,3 +61,26 @@ jobs:
               --max-turns 3 --model claude-haiku-4-5 2>/dev/null \
               | python cloud/periksa_mcp.py --ringkas-stream
           done
+
+      # Ganti ID model yang ditolak langganan/CLI = bot tidak bisa menjawab sama sekali.
+      # Dipanggil lewat run_claude() bot sendiri, supaya yang diuji jalur aslinya.
+      - name: 3. Tiap tingkat model menjawab
+        if: always()
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "cloud")
+          import bot_oneshot as bot
+          gagal = []
+          for nama in ("MODEL_GATHER", "MODEL_SYNTH", "MODEL_NARASI", "MODEL_RINGAN"):
+              m = getattr(bot, nama)
+              teks, err = bot.run_claude("Balas satu kata saja: siap", 180, 1, model=m,
+                                         with_tools=False)
+              ok = bool(teks) and not err
+              print(f"{nama:13} {m:20} {'OK' if ok else 'GAGAL: ' + str(err)}")
+              if not ok:
+                  gagal.append(m)
+          sys.exit(1 if gagal else 0)
+          PY

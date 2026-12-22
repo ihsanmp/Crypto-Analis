@@ -184,7 +184,7 @@ hitungannya, dan dilarang dinaikkan jadi sinyal beli/jual. Tiap temuan wajib mem
 
 ---
 
-**Penjenjangan model.** `MODEL_GATHER=claude-haiku-4-5` (mekanis) · `MODEL_SYNTH=claude-opus-5`
+**Penjenjangan model.** `MODEL_GATHER=claude-haiku-4-5` (mekanis) · `MODEL_SYNTH=claude-opus-5-6`
 (analisa) · `MODEL_NARASI=claude-sonnet-5` (screening) · `MODEL_RINGAN=claude-sonnet-5`
 (sapaan & pertanyaan konseptual). Mode ngobrol memilih tingkatnya sendiri dari isi pesan,
 jadi "halo" tidak membayar harga yang sama dengan "bandingkan btc dan eth secara detail".
@@ -379,7 +379,7 @@ untuk riset grup Telegram.
 | [periksa-sumber.yml](.github/workflows/periksa-sumber.yml) | manual saja | Diagnostik `periksa_sumber.py`: sumber data mana yang gagal/kosong di runner untuk 10 koin + 4 aset pasar (atau argumen sendiri). Tanpa Claude, tanpa Telegram, tanpa commit |
 | [uji-kronos.yml](.github/workflows/uji-kronos.yml) | manual saja | `uji_kronos.py`: mode probe (waktu saja, untuk memilih jarak titik asal tanpa melihat akurasi) dan mode uji (3 aset x 2 jalan paralel + vonis). Torch CPU & bobot Kronos hanya di sini, tidak di bot |
 | [periksa-13f.yml](.github/workflows/periksa-13f.yml) | manual saja | Diagnostik `etf_13f.py --periksa`: kolom COVERPAGE 13F dan berkas Form ADV SEC (dari runner — SEC menolak jaringan pengembang). Hanya nama kolom & hitungan yang dicetak |
-| [periksa-mcp.yml](.github/workflows/periksa-mcp.yml) | manual saja | Mencari tahu kenapa server MCP bot tidak tersambung: menyalakan tiap server langsung, lalu melihatnya dari sisi CLI Claude dengan dan tanpa `MCP_CONNECTION_NONBLOCKING=false`. Tidak mengirim apa pun ke Telegram dan tidak mencetak jawaban model |
+| [periksa-mcp.yml](.github/workflows/periksa-mcp.yml) | manual saja | Mencari tahu kenapa server MCP bot tidak tersambung: menyalakan tiap server langsung, lalu melihatnya dari sisi CLI Claude dengan dan tanpa `MCP_CONNECTION_NONBLOCKING=false`. Tidak mengirim apa pun ke Telegram dan tidak mencetak jawaban model Langkah 3 memastikan tiap tingkat model (`MODEL_*`) menjawab lewat `run_claude` — jalankan sesudah mengganti ID model |
 | [periksa-cmc.yml](.github/workflows/periksa-cmc.yml) | manual saja | Menembak tiap endpoint CoinMarketCap dan melaporkan mana yang terbuka untuk kunci kita. Sekali jawab, bukan berkala — kuncinya hanya ada di Secrets, jadi harus dijalankan di sana |
 | [periksa-sosovalue.yml](.github/workflows/periksa-sosovalue.yml) | Minggu 12:00 WIB + manual | Menyegarkan riwayat konsensus & data ETF, lalu commit balik |
 | [daftar-grup.yml](.github/workflows/daftar-grup.yml) | manual saja | Mencetak `TELEGRAM_GRUP` **siap tempel** setelah kamu bergabung ke grup baru — nama grup diambil apa adanya dari Telegram, jadi emoji dan bendera tidak perlu diketik ulang. **Hasilnya dikirim ke Telegram-mu, BUKAN ke log**: log Actions repo publik ini akan menerbitkan komunitas, minat, bahkan kemungkinan tempat kerja pemiliknya. Memegang `TELEGRAM_SESSION` dan tidak menjalankan model, sama seperti step pembaca |
