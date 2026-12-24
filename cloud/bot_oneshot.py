@@ -152,6 +152,12 @@ HELP_TEXT = (
     "9) PERKEMBANGAN AI:\n"
     "   • tanya: perkembangan ai terbaru apa? / rilis model ai terbaru\n"
     "   • aku tarik dari RSS resmi OpenAI, DeepMind, Hugging Face, TechCrunch, dll\n\n"
+    "10) CHART BERGAMBAR (cepat, tidak memakai jatah Claude):\n"
+    "   • ketik: chart btc · chart eth 1d · chart saham bca · chart emas 4 jam\n"
+    "   • timeframe: 1 jam, 4 jam, harian, mingguan\n"
+    "   • sudah digambari: support/resistance, garis tren, dan rencana analisa terakhir\n"
+    "     (masuk, target, batal) selama rencananya masih berlaku\n"
+    "   • setiap analisa juga disusul gambar chart-nya\n\n"
     "Analisa & screening narasi makan waktu beberapa menit. Ngobrol biasanya lebih cepat.\n"
     "📌 Fokusku SPOT saja — tidak memberi saran short/leverage/futures.\n"
     "⚠️ Semua output riset berbasis data, bukan saran keuangan."
@@ -228,6 +234,146 @@ def send_message(token, chat_id, text):
             terkirim = False
         time.sleep(0.4)
     return terkirim
+
+
+def kirim_foto(token, chat_id, nama, isi, keterangan=""):
+    """Kirim PNG lewat multipart. True kalau Telegram menerimanya.
+
+    URL-nya memuat token bot, jadi yang dicetak hanya JENIS galatnya, bukan isinya.
+    """
+    batas = "----" + hashlib.sha256(isi).hexdigest()[:32]
+    teks = {"chat_id": str(chat_id), "caption": tanpa_rahasia(keterangan)[:1024]}
+    badan = b"".join(
+        f'--{batas}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+        for k, v in teks.items())
+    badan += (f'--{batas}\r\nContent-Disposition: form-data; name="photo"; '
+              f'filename="{nama}"\r\nContent-Type: image/png\r\n\r\n').encode()
+    badan += isi + f"\r\n--{batas}--\r\n".encode()
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/sendPhoto", data=badan,
+        headers={"Content-Type": f"multipart/form-data; boundary={batas}"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return bool(json.loads(resp.read().decode()).get("ok"))
+    except urllib.error.HTTPError as e:
+        print(f"[telegram] HTTP {e.code} di sendPhoto: "
+              f"{tanpa_rahasia(e.read().decode(errors='replace'))[:200]}", file=sys.stderr)
+    except Exception as e:
+        print(f"[telegram] {type(e).__name__} di sendPhoto", file=sys.stderr)
+    return False
+
+
+# --- Perintah chart: digambar kode, tanpa model dan tanpa jatah Claude -------
+_KATA_CHART = re.compile(r"\b(?:chart|grafik|candle(?:stick)?s?|tradingview)(?:nya)?\b")
+_TF_CHART = (("1w", r"1\s*w|w1|1\s*minggu|mingguan|weekly"), ("4h", r"4\s*h|h4|4\s*jam"),
+             ("1h", r"1\s*h|h1|1\s*jam|per\s*jam|hourly"), ("1d", r"1\s*d|d1|1\s*hari|harian|daily"))
+_TF_LAIN = re.compile(r"\b(?:\d{1,3}\s*(?:m|min|menit|h|jam)|[mh]\d{1,2}|bulanan|monthly|1\s*bulan)\b")
+_ISI_CHART = set(
+    "tolong coba minta mau ingin bisa boleh kirim kirimkan kirimin tampilkan tampilin lihat "
+    "lihatkan liat liatin buat buatkan bikin bikinkan bikinin gambar gambarkan gambarin kasih "
+    "tunjukkan tunjukin munculkan cek dari untuk harga koin coin token aset kripto crypto forex "
+    "si nya dong ya yah deh please pls kak bro aku saya gue mana dalam bentuk timeframe tf di "
+    "dan sama vs yg yang bank saham stock".split())
+_BUKAN_ASET_CHART = set(
+    "apa apakah gimana bagaimana kenapa mengapa kapan berapa menurutmu menurut pendapat pola "
+    "pattern pasar market bagus jelek naik turun bullish bearish analisa analisis bandingkan "
+    "baca jelaskan artinya arti maksud cara belajar sektor narasi teknikal indikator semua "
+    "ai atau tidak bukan sudah belum kalau jika karena cpi ppi pce nfp gdp fomc fed inflasi "
+    "likuiditas dominance dominasi funding etf".split())
+_INDEKS_CHART = {"ihsg": "^JKSE", "jkse": "^JKSE", "sp500": "^GSPC", "spx": "^GSPC",
+                 "nasdaq": "^IXIC", "dxy": "DX-Y.NYB"}
+_NAMA_INDEKS = {"^JKSE": "IHSG", "^GSPC": "S&P 500", "^IXIC": "Nasdaq", "DX-Y.NYB": "Indeks dolar (DXY)"}
+
+
+def perintah_chart(teks):
+    """{"aset": [(jenis, simbol)], "tf", "catatan"} atau None kalau bukan perintah chart.
+
+    Sengaja sempit: hanya kalimat yang SELURUH katanya kata kerja kirim/tampil, timeframe,
+    atau nama aset. "chart btc menurutmu gimana" tetap dijawab model. "aset" boleh kosong
+    ("chartnya mana"): pemanggil memakai aset obrolan terakhir.
+    """
+    low = re.sub(r"\b(?:hari ini|saat ini|sekarang|terbaru|terkini|terakhir)\b", " ",
+                 (teks or "").strip().lower())
+    if len(low) > 90 or not _KATA_CHART.search(low):
+        return None
+    low, tf, catatan = _KATA_CHART.sub(" ", low).replace("eur/usd", "eurusd"), None, ""
+    for kode, pola in _TF_CHART:
+        baru = re.sub(rf"\b(?:{pola})\b", " ", low)
+        if baru != low:
+            low, tf = baru, tf or kode
+    m = _TF_LAIN.search(low)
+    if m:
+        low = _TF_LAIN.sub(" ", low)
+        if not tf:
+            tf = "1w" if "bulan" in m.group(0) or "month" in m.group(0) else "1h"
+            catatan = f"Timeframe {m.group(0)} belum ada, jadi kupakai yang terdekat."
+    for nama, tik in _ALIAS_KOIN.items():
+        low = re.sub(rf"\b{re.escape(nama)}\b", tik.lower(), low)
+    low = re.sub(r"\b([a-z]{3})/([a-z]{3})\b", r"\1\2", low)
+    saham = bool(re.search(r"\b(?:saham|stock|bank)\b", low))
+    kata = [k for k in re.findall(r"[a-z0-9]+(?:\.jk)?", low) if k not in _ISI_CHART]
+    if len(kata) > 3 or _BUKAN_ASET_CHART.union(_BUKAN_ASET_ANALISA) & set(kata):
+        return None
+    aset = []
+    for k in kata:
+        if k in _INDEKS_CHART:
+            jenis, simbol, kenal = "indeks", _INDEKS_CHART[k], True
+        elif saham_bei(k, saham):
+            jenis, simbol, kenal = "saham", saham_bei(k, saham), True
+        else:
+            jenis, simbol = jenis_aset(("saham " if saham else "") + k)
+            kenal = jenis != "crypto" or k.upper() in _TICKER_UMUM
+        # Satu kata asing boleh jadi koin kecil; dua kata asing hampir pasti kalimat.
+        if not simbol or not (kenal or len(kata) == 1):
+            return None
+        if (jenis, simbol) not in aset:
+            aset.append((jenis, simbol))
+    return {"aset": aset, "tf": tf, "catatan": catatan}
+
+
+def kirim_chart(token, chat_id, jenis, simbol, rencana=None, tf=None, tambahan=""):
+    """Gambar lalu kirim satu chart. Return keterangannya, atau None kalau tidak terkirim."""
+    _pastikan_path(BASE_DIR)
+    import gambar
+    nama = (_NAMA_INDEKS.get(simbol) or _NAMA_TAMPIL.get(simbol)
+            or re.sub(r"(?:\.JK|=X)$", "", simbol))
+    b = gambar.susun(simbol, jenis != "crypto", tf, rencana, nama[0].upper() + nama[1:])
+    ket = "\n".join(x for x in (gambar.keterangan(b), tambahan) if x)
+    berkas = re.sub(r"[^A-Za-z0-9]+", "_", f"{nama}_{b['tf']}").strip("_")
+    if not kirim_foto(token, chat_id, berkas + ".png", gambar.png(b), ket):
+        return None
+    print(f"[chart] {simbol} {b['tf']} TERKIRIM", file=sys.stderr)
+    return ket
+
+
+def jalankan_chart(token, chat_id, text, balas=None):
+    """Perintah "chart btc" dari awal sampai terkirim."""
+    p = perintah_chart(text)
+    aset = p["aset"]
+    if not aset:
+        s = _simbol_dari_balasan(chat_id, balas) or _simbol_terakhir(chat_id)
+        aset = [(jenis_aset(s)[0], saham_bei(s) or s)] if s else []
+    if not aset:
+        send_message(token, chat_id, "📊 Chart apa? Contoh: chart btc · chart eth 1d · "
+                                     "chart saham bca · chart emas 4 jam")
+        return
+    from gambar import rencana_tersimpan
+    terkirim = []
+    for jenis, simbol in aset:
+        try:
+            ket = kirim_chart(token, chat_id, jenis, simbol, rencana_tersimpan(simbol), p["tf"],
+                              p["catatan"])
+        except Exception as e:
+            print(f"[chart] {simbol} gagal: {type(e).__name__}: {str(e)[:120]}", file=sys.stderr)
+            ket = None
+        if ket:
+            terkirim.append(ket)
+        else:
+            send_message(token, chat_id, f"❌ Chart {simbol} tidak berhasil dibuat. Data harganya "
+                                         "tidak ditemukan atau sumbernya sedang gagal. Kalau ini "
+                                         "saham, tulis: chart saham <kode>.")
+    if terkirim:
+        simpan_riwayat(chat_id, text, "\n\n".join(terkirim))
 
 
 # Perintah pemindai token baru. SEMPIT dengan sengaja: yang diminta di sini adalah DAFTAR
@@ -350,7 +496,7 @@ def normal_perintah_analisa(text):
 
 
 def classify(text):
-    """Tentukan jenis: 'help' | 'tokenbaru' | 'cariwallet' | 'analisa' | 'narasi' | 'chat'."""
+    """'help' | 'tokenbaru' | 'cariwallet' | 'chart' | 'analisa' | 'narasi' | 'chat'."""
     text = normal_perintah_analisa(text)
     low = (text or "").strip().lower().lstrip("/")
     if low in ("start", "help", "mulai", "bantuan"):
@@ -367,6 +513,8 @@ def classify(text):
     # screening narasi lalu dijawab dengan daftar koin AI — keduanya bukan yang diminta.
     if topik_ai(low):
         return "chat"
+    if perintah_chart(low):
+        return "chart"
     # "analisis" (ejaan baku) sama sahnya dengan "analisa"; dulu hanya satu yang dikenali
     # sehingga perintah yang sama berperilaku berbeda tergantung ejaan.
     # Screening diperiksa DULU: "analisa sektor rwa" adalah permintaan screening, bukan
@@ -4815,6 +4963,11 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
     # data di kedua jalur melihat teks yang sama persis.
     PESAN_ASLI["teks"] = text
 
+    if kind == "chart":
+        _pastikan_path(BASE_DIR)
+        jalankan_chart(token, chat_id, text, balas)
+        return
+
     if kind == "help":
         # Dicek juga hasil kirimnya — jalur ini sempat tanpa log sama sekali,
         # sehingga sulit membedakan "terkirim" dari "gagal diam-diam".
@@ -5291,6 +5444,18 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
                     print(f"[rapor] panggilan dicatat: {rid}", file=sys.stderr)
         except Exception as e:
             print(f"[rapor] gagal mencatat ({type(e).__name__}) — diabaikan", file=sys.stderr)
+        # Gambarnya menyusul SETELAH teks terkirim: chart yang gagal tidak boleh menahan
+        # atau merusak jawabannya.
+        try:
+            if aset_rapor:
+                from gambar import rencana_dari_jawaban
+                rencana = rencana_dari_jawaban(body)
+                if kind == "analisa" or (rencana and rencana["target"]):
+                    kirim_chart(token, chat_id, jenis_rapor or jenis_aset(aset_rapor)[0],
+                                aset_rapor, rencana)
+        except Exception as e:
+            print(f"[chart] gagal menggambar ({type(e).__name__}: {str(e)[:120]}) — diabaikan",
+                  file=sys.stderr)
         if jejak:
             print(f"[audit] {jejak}", file=sys.stderr)
         if asal:
@@ -6760,7 +6925,8 @@ def main():
     # Dipakai workflow untuk MELEWATI pemasangan server MCP pada giliran sosial/meta.
     # Berdiri sendiri supaya bisa dipanggil sebelum step pemasangan mana pun.
     if "--obrolan-murni" in sys.argv[1:]:
-        sys.exit(0 if obrolan_murni(os.environ.get("TG_TEXT", "")) else 1)
+        pesan = os.environ.get("TG_TEXT", "")
+        sys.exit(0 if obrolan_murni(pesan) or classify(pesan) == "chart" else 1)
 
     check_only = "--check" in sys.argv[1:]
 

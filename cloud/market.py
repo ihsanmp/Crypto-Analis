@@ -105,8 +105,10 @@ def masih_berjalan(detik, meta, sekarang=None):
     return hari(detik) >= hari(sekarang)
 
 
-def tarik(simbol, rentang, interval):
-    """Ambil candle dari Yahoo. Return (candles, meta, error)."""
+def tarik(simbol, rentang, interval, berjalan=False):
+    """Ambil candle dari Yahoo. Return (candles, meta, error).
+
+    berjalan=True menyertakan candle yang belum tutup: untuk GAMBAR, bukan untuk indikator."""
     simbol = simbol_yahoo(simbol)
     try:
         import yahoo   # cadangan host query2 + coba ulang saat 429/5xx/timeout
@@ -141,7 +143,8 @@ def tarik(simbol, rentang, interval):
     # None — itu sudah tersaring di atas. Kalau setelah itu candle terakhir dibuang lagi
     # (drop_unclosed), satu hari perdagangan yang SAH ikut hilang: pernah membuat analisa
     # NVDA memakai candle 30 Juli padahal 31 Juli sudah tutup dan tersedia.
-    candles = [c for c in candles if not masih_berjalan(c[0] / 1000, hasil.get("meta"))]
+    if not berjalan:
+        candles = [c for c in candles if not masih_berjalan(c[0] / 1000, hasil.get("meta"))]
     if len(candles) < 40:
         return None, hasil.get("meta"), f"candle terlalu sedikit ({len(candles)})"
     return candles, hasil.get("meta"), None

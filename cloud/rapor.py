@@ -45,7 +45,8 @@ SAMPEL_MINIMUM = 10
 
 def _angka(t):
     """'4.399,7' dan '4399.70' sama-sama jadi float. Format Indonesia & Inggris."""
-    t = (t or "").strip().replace("$", "").replace(" ", "")
+    # Tanda baca penutup kalimat bukan bagian angka: "$1.0930, imbalan" dulu jadi 10930.
+    t = (t or "").strip().replace("$", "").replace(" ", "").strip(".,")
     if not t:
         return None
     # Titik sebagai pemisah ribuan bila diikuti tepat 3 digit dan ada koma desimal,
@@ -65,6 +66,8 @@ def _angka(t):
 _RE_SKOR = re.compile(r"SKOR\s*(\d{1,3})\s*/\s*100", re.I)
 _RE_BIAS = re.compile(r"BIAS(?:\s+SPOT)?\s*:\s*([A-Za-z]+)", re.I)
 _RE_INVALID = re.compile(r"Invalid(?:asi)?\s*\$?\s*([\d.,]+)", re.I)
+# "Invalid: close di bawah $3.310" (analisa emas 22 Des 2026): levelnya sesudah kata-kata.
+_RE_INVALID_KATA = re.compile(r"(?:^|\n)[ \t>•*-]*Invalid(?:asi)?\b[^\n$]{0,40}\$\s*([\d.,]+)", re.I)
 _RE_TARGET = re.compile(r"Target\s*:?\s*([$\d.,\s→>-]+)", re.I)
 _RE_HARGA = re.compile(r"(?:^|\n)\s*Harga\s*\$?\s*([\d.,]+)", re.I)
 # Blok "Entry" rencana: baris pertama + baris bertahap sesudahnya ("35% $42.450–43.000").
@@ -86,14 +89,15 @@ def urai_entry(balasan):
     Rencana spot hampir selalu BERSYARAT: beli di zona di bawah (atau di atas) harga kini.
     Mengukur imbalan:risiko dari harga kini memberi angka yang salah untuk rencana itu.
 
-    {"rata": rata-rata tertimbang porsi, "tahap": [titik tengah tiap tahap]}. Porsi dipakai
+    {"rata": rata-rata tertimbang porsi, "tahap": [titik tengah tiap tahap],
+    "zona": [(bawah, atas) tiap tahap]}. Porsi dipakai
     hanya bila SETIAP tahap menyebutnya; kalau tidak, hanya tahap pertama yang dihitung —
     angka sesudahnya biasanya keterangan, bukan tahap.
     """
     m = _RE_ENTRY.search(_rupiah(balasan))
     if not m:
         return None
-    tahap = []
+    tahap, zona = [], []
     for baris in m.group(1).split("\n"):
         z = _RE_ZONA.search(baris)
         if not z:
@@ -105,14 +109,15 @@ def urai_entry(balasan):
         if b and not 0.5 <= b / a <= 2:
             return None
         tahap.append((int(z.group(1)) if z.group(1) else None, (a + b) / 2 if b else a))
+        zona.append((a, b or a))
     if not tahap:
         return None
     if all(p for p, _ in tahap):
         rata = sum(p * h for p, h in tahap) / sum(p for p, _ in tahap)
     else:
-        tahap = tahap[:1]
+        tahap, zona = tahap[:1], zona[:1]
         rata = tahap[0][1]
-    return {"rata": rata, "tahap": [h for _, h in tahap]}
+    return {"rata": rata, "tahap": [h for _, h in tahap], "zona": zona}
 
 
 def urai_panggilan(balasan):
@@ -132,7 +137,8 @@ def urai_panggilan(balasan):
             return None
 
     harga = _angka(_RE_HARGA.search(teks).group(1)) if _RE_HARGA.search(teks) else None
-    invalid = _angka(_RE_INVALID.search(teks).group(1)) if _RE_INVALID.search(teks) else None
+    mi = _RE_INVALID.search(teks) or _RE_INVALID_KATA.search(teks)
+    invalid = _angka(mi.group(1)) if mi else None
 
     target = []
     # Baris "Target ..." rencana didahulukan, dan harus berisi angka: di analisa minyak

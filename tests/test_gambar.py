@@ -1,0 +1,319 @@
+"""Chart bergambar: rute perintah, rencana yang layak digambar, isi PNG, dan pengirimannya."""
+import io
+import os
+import sys
+import urllib.error
+from datetime import datetime, timedelta, timezone
+from email import message_from_bytes
+
+import pytest
+
+AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(AKAR, "cloud"))
+import bot_oneshot as bot  # noqa: E402
+import gambar  # noqa: E402
+import rapor  # noqa: E402
+
+JAM4 = 4 * 3600 * 1000
+
+
+def candle(harga, vol=10.0, t0=1_790_000_000_000):
+    """Deret candle 4 jam dari daftar harga penutupan."""
+    keluar, lalu = [], harga[0]
+    for i, h in enumerate(harga):
+        keluar.append([t0 + i * JAM4, lalu, max(lalu, h) * 1.002, min(lalu, h) * .998, h, vol])
+        lalu = h
+    return keluar
+
+
+def gelombang(n=180, bawah=100.0, atas=110.0, periode=20):
+    """Bolak-balik antara dua level: support & resistance-nya jelas."""
+    s = periode // 2
+    return [bawah + (atas - bawah) * (i % periode if i % periode <= s else periode - i % periode) / s
+            for i in range(n)]
+
+
+# ---------------------------------------------------------------- rute perintah
+
+@pytest.mark.parametrize("teks, aset, tf", [
+    ("chart btc", [("crypto", "BTC")], None),
+    ("Chart ETH 1d", [("crypto", "ETH")], "1d"),
+    ("tolong kirim chart sol 1 jam dong", [("crypto", "SOL")], "1h"),
+    ("grafik bbca", [("saham", "BBCA.JK")], None),
+    ("chart saham bca", [("saham", "BBCA.JK")], None),
+    ("chart bank bri mingguan", [("saham", "BBRI.JK")], "1w"),
+    ("tampilkan grafik emas", [("forex", "GC=F")], None),
+    ("chart eur/usd harian", [("forex", "EURUSD")], "1d"),
+    ("chart nvda", [("saham", "NVDA")], None),
+    ("chart ihsg", [("indeks", "^JKSE")], None),
+    ("chart bitcoin hari ini", [("crypto", "BTC")], None),
+    ("chart btc dan eth", [("crypto", "BTC"), ("crypto", "ETH")], None),
+    ("mana chartnya?", [], None),
+])
+def test_perintah_chart_dikenali(teks, aset, tf):
+    assert bot.classify(teks) == "chart"
+    p = bot.perintah_chart(teks)
+    assert (p["aset"], p["tf"]) == (aset, tf)
+
+
+@pytest.mark.parametrize("teks", [
+    "chart ini gimana", "analisa chart ini", "chart btc menurutmu gimana?", "cara baca chart",
+    "pola chart apa yang bagus", "chart pola segitiga", "analisa btc", "chart sektor ai",
+    "jelaskan grafik cpi", "chart cpi", "kenapa chart btc turun", "bandingkan chart btc dan eth",
+    "grafik suku bunga", "halo", "", None,
+])
+def test_pertanyaan_tentang_chart_tetap_dijawab_model(teks):
+    assert bot.perintah_chart(teks) is None
+
+
+def test_timeframe_yang_tidak_ada_disebut_bukan_diam_diam_diganti():
+    p = bot.perintah_chart("chart btc 15 menit")
+    assert p["tf"] == "1h" and "15 menit belum ada" in p["catatan"]
+
+
+# ---------------------------------------------------------------- support/resistance & tren
+
+def test_area_hanya_yang_berulang_dan_tidak_bertumpuk():
+    c = candle(gelombang() + [105.0] * 3)
+    zona = gambar.zona_harga(c)
+    assert len(zona) == 2 and all(z["uji"] >= 2 for z in zona)
+    assert zona[0]["atas"] < 105 < zona[1]["bawah"]
+
+
+def test_garis_tren_yang_jauh_dari_harga_tidak_digambar():
+    naik = [100 + i * .3 + (3 if i % 12 < 6 else 0) for i in range(100)]
+    assert gambar.garis_tren(candle(naik))
+    assert gambar.garis_tren(candle(naik + [naik[-1] + i * 3 for i in range(1, 25)])) is None
+
+
+# ---------------------------------------------------------------- rencana
+
+JAWABAN = """BIAS SPOT: {bias}
+Harga ${harga}
+Entry   40% $97,0-99,0
+        60% $93,0-95,0
+Invalid $90,0 (close harian di bawah ini)
+Target  $108,0 → $115,0
+"""
+
+
+def rencana(bias="TAHAN", harga="105,0"):
+    return gambar.rencana_dari_jawaban(JAWABAN.format(bias=bias, harga=harga))
+
+
+def test_rencana_dibaca_dari_jawaban():
+    r = rencana()
+    assert (r["bias"], r["batal"], r["target"]) == ("TAHAN", 90.0, [108.0, 115.0])
+    assert r["entry"] == pytest.approx(95.6) and r["zona_entry"] == [(97.0, 99.0), (93.0, 95.0)]
+    r, _ = gambar.periksa_rencana(r, candle([105.0] * 40))
+    assert r["kotak"] and gambar.skenario(105.0, r, 50)[0] == [0, 105.0]
+    assert gambar._masuk(r, 105.0) == "tunggu turun ke 93,00-99,00 bertahap"
+
+
+def test_hindari_digambar_bersyarat_dan_jalurnya_tidak_mulai_dari_harga_kini():
+    r, _ = gambar.periksa_rencana(rencana("HINDARI"), candle([105.0] * 40))
+    assert r["kotak"]
+    assert gambar._masuk(r, 105.0).startswith("baru masuk kalau turun")
+    assert gambar.skenario(105.0, r, 50)[0][1] == pytest.approx(95.6)
+
+
+def test_level_salah_urai_tidak_merusak_skala():
+    r = gambar.rencana_dari_jawaban("BIAS: HINDARI\nHarga $1.0716\nInvalid $1.0595\n"
+                                    "Target $1.0930 → $10930\n")
+    assert r["target"] == [1.093]
+
+
+def test_angka_dengan_koma_penutup_kalimat():
+    # Analisa EURUSD 22 Des 2026: "Target $1.0930, imbalan 2,0%" tercatat 10930.
+    p = rapor.urai_panggilan("BIAS: HINDARI\nHarga $1.0716, turun\nInvalid $1.0595.\n"
+                             "Target $1.0930, imbalan 2,0%\n")
+    assert (p["harga_saat_panggilan"], p["level_invalid"], p["level_target"]) == (1.0716, 1.0595, [1.093])
+
+
+def test_invalid_yang_ditulis_dengan_kata():
+    p = rapor.urai_panggilan("BIAS: HINDARI entry baru\nHarga $3.620,10\n"
+                             "Invalid: close di bawah $3.310 (sekitar 4,1%)\nTarget: $3.723 → $3.881\n")
+    assert p["level_invalid"] == 3310.0
+
+
+def simpanan(hari_lalu, **ganti):
+    t = datetime.now(timezone.utc) - timedelta(days=hari_lalu)
+    return {"aset": "BTC", "bias": "TAHAN", "harga_saat_panggilan": 45232.0, "level_entry": 42450.0,
+            "level_target": [47300.0, 50000.0], "level_invalid": 39600.0, "status": "TERBUKA",
+            "tanggal_utc": t.strftime("%Y-%m-%d %H:%M"), **ganti}
+
+
+def test_rencana_tersimpan_hanya_yang_terakhir_dan_masih_terbuka():
+    lama = simpanan(3)
+    assert gambar.rencana_tersimpan("BTC", [lama])["entry"] == 42450.0
+    assert gambar.rencana_tersimpan("ETH", [lama]) is None
+    assert gambar.rencana_tersimpan("BTC", [simpanan(20)]) is None
+    # Yang terbaru sudah selesai: rencana sebelumnya tidak boleh hidup lagi.
+    assert gambar.rencana_tersimpan("BTC", [lama, simpanan(1, status="INVALID_KENA")]) is None
+
+
+@pytest.mark.parametrize("jalan, pesan", [
+    ([45232, 46000, 47900, 49359], "tanpa menyentuh harga masuk"),   # BTC 22-25 Des 2026
+    ([45232, 42000, 39000, 41000], "sudah batal"),
+    ([45232, 42400, 48000, 50500], "selesai"),
+])
+def test_rencana_basi_tidak_digambar(jalan, pesan):
+    r = gambar.rencana_tersimpan("BTC", [simpanan(1)])
+    c = candle([45232.0] * 40 + jalan, t0=int(r["tanggal"].timestamp() * 1000) - 40 * JAM4)
+    sisa, catatan = gambar.periksa_rencana(r, c)
+    assert sisa is None and pesan in catatan
+
+
+def test_rencana_yang_sudah_terisi_menuju_target_berikutnya():
+    r = gambar.rencana_tersimpan("BTC", [simpanan(1)])
+    c = candle([45232.0] * 40 + [42400.0, 48000.0], t0=int(r["tanggal"].timestamp() * 1000) - 40 * JAM4)
+    r, _ = gambar.periksa_rencana(r, c)
+    assert r["terisi"] and gambar._masuk(r, 48000.0) == "sudah masuk di 42.450"
+    assert [y for _, y in gambar.skenario(48000.0, r, 50)] == [48000.0, 50000.0]
+
+
+# ---------------------------------------------------------------- gambar
+
+@pytest.fixture
+def pasar_palsu(monkeypatch):
+    def pasang(c, asli=True):
+        monkeypatch.setattr(gambar, "ambil", lambda *a: (c, "Uji", asli))
+    return pasang
+
+
+@pytest.mark.parametrize("r, vol, asli", [
+    (None, 10.0, True), ("TAHAN", 10.0, True), ("HINDARI", 0.0, True), (None, 0.0, False)])
+def test_png_jadi_dan_ukurannya_tetap(pasar_palsu, r, vol, asli):
+    Image = pytest.importorskip("PIL.Image")
+    pasar_palsu(candle(gelombang() + [105.0] * 3, vol), asli)
+    b = gambar.susun("UJI", rencana=rencana(r) if r else None)
+    im = Image.open(io.BytesIO(gambar.png(b)))
+    assert im.format == "PNG" and im.size == (1280, 1080)
+    assert bool(b["rencana"]) == bool(r) and len(gambar.keterangan(b)) < 1024
+
+
+def test_semua_huruf_di_gambar_ada_di_fontnya(pasar_palsu):
+    # Tanda minus U+2212 tampil sebagai kotak kosong di label "Batal".
+    ImageFont = pytest.importorskip("PIL.ImageFont")
+    f = ImageFont.load_default(size=40)
+    kosong = bytes(f.getmask("\uffff"))
+    pasar_palsu(candle(gelombang() + [105.0] * 3))
+    teks = "".join(gambar.ringkas(gambar.susun("UJI", rencana=x))
+                   for x in (None, rencana(), rencana("HINDARI")))
+    teks += gambar._pct(90, 100) + gambar._pct(110, 100) + "Rata2 masuk Resistance · 3x mantul"
+    assert not [h for h in set(teks) - {" "} if bytes(f.getmask(h)) == kosong]
+
+
+def test_label_harga_tidak_bertumpuk_dan_tetap_di_bidang():
+    y = gambar._sebar([100, 105, 110, 480, 495], 60, 30, 500)
+    assert all(b - a >= 60 for a, b in zip(y, y[1:])) and y[0] >= 30 and y[-1] <= 500
+
+
+@pytest.mark.parametrize("bias, wajib", [
+    ("TAHAN", ["Sikap: TAHAN", "tunggu turun ke", "bukan ramalan"]),
+    ("HINDARI", ["Belum untuk dibeli sekarang", "baru kalau turun ke"])])
+def test_keterangan_menjelaskan_maksud_rencana(pasar_palsu, bias, wajib):
+    pasar_palsu(candle(gelombang() + [105.0] * 3))
+    ket = gambar.keterangan(gambar.susun("UJI", rencana=rencana(bias)))
+    assert all(w in ket for w in wajib)
+    assert "108,00 (+13,0%)" in ket and "90,00 (-5,9%)" in ket
+
+
+def test_tanpa_rencana_gambarnya_tetap_menjelaskan_posisi_harga(pasar_palsu):
+    pasar_palsu(candle(gelombang() + [105.0] * 3))
+    k = gambar.kondisi(gambar.susun("UJI"))
+    assert "EMA 21 & 50" in k and "support terdekat" in k and "resistance terdekat" in k
+
+
+# ---------------------------------------------------------------- pengiriman
+
+TOKEN = "123456789:" + "A" * 35
+
+
+def test_kirim_foto_multipart_utuh(monkeypatch):
+    terima = {}
+
+    class Balas(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def urlopen(req, timeout=0):
+        terima["url"], terima["tipe"], terima["isi"] = req.full_url, req.headers["Content-type"], req.data
+        return Balas(b'{"ok": true}')
+    monkeypatch.setattr(bot.urllib.request, "urlopen", urlopen)
+    isi = b"\x89PNG\r\n\x1a\n" + bytes(range(256))
+    assert bot.kirim_foto(TOKEN, 42, "BTC_4h.png", isi, "Harga 5.950 → naik 📊")
+    assert terima["url"].endswith("/sendPhoto")
+    pesan = message_from_bytes(b"Content-Type: " + terima["tipe"].encode() + b"\r\n\r\n" + terima["isi"])
+    bagian = {p.get_param("name", header="content-disposition"): p for p in pesan.get_payload()}
+    assert bagian["chat_id"].get_payload() == "42"
+    assert bagian["caption"].get_payload(decode=True).decode() == "Harga 5.950 → naik 📊"
+    assert bagian["photo"].get_filename() == "BTC_4h.png"
+    assert isi in terima["isi"]
+
+
+@pytest.mark.parametrize("galat", [
+    urllib.error.URLError(f"https://api.telegram.org/bot{TOKEN}/sendPhoto"),
+    urllib.error.HTTPError(f"https://api.telegram.org/bot{TOKEN}/x", 400, "x", {},
+                           io.BytesIO(f"bot{TOKEN} salah".encode()))])
+def test_kirim_foto_gagal_tidak_membocorkan_token(monkeypatch, capsys, galat):
+    monkeypatch.setattr(bot.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(galat))
+    assert bot.kirim_foto(TOKEN, 1, "a.png", b"x") is False
+    assert "A" * 20 not in capsys.readouterr().err
+
+
+@pytest.fixture
+def jalur(monkeypatch, tmp_path, pasar_palsu):
+    """process() asli; model, jaringan, dan Telegram diganti pencatat."""
+    pytest.importorskip("PIL")
+    catat = {"foto": [], "pesan": [], "riwayat": [], "model": 0}
+    monkeypatch.setattr(bot, "JEJAK_PATH", str(tmp_path / "j.json"))
+    monkeypatch.setattr(bot, "send_message", lambda t, c, isi: catat["pesan"].append(isi) or True)
+    monkeypatch.setattr(bot, "kirim_foto", lambda t, c, nama, isi, ket="": catat["foto"].append((nama, ket)) or True)
+    monkeypatch.setattr(bot, "simpan_riwayat", lambda c, p, b: catat["riwayat"].append((p, b)))
+    monkeypatch.setattr(bot, "_muat_riwayat", lambda: [])
+    monkeypatch.setattr(gambar, "rencana_tersimpan", lambda *a: None)
+
+    def model(*a, **k):
+        catat["model"] += 1
+        return None, "tidak boleh dipanggil"
+    monkeypatch.setattr(bot, "run_claude", model)
+    pasar_palsu(candle(gelombang() + [105.0] * 3))
+    return catat
+
+
+def test_perintah_chart_dari_awal_sampai_terkirim_tanpa_model(jalur):
+    bot.process("", "1", "chart btc dan eth 1d")
+    assert [n for n, _ in jalur["foto"]] == ["BTC_1d.png", "ETH_1d.png"]
+    assert jalur["model"] == 0 and jalur["pesan"] == [] and len(jalur["riwayat"]) == 1
+
+
+def test_chart_tanpa_aset_bertanya_balik(jalur):
+    bot.process("", "1", "chart")
+    assert jalur["foto"] == [] and "Contoh: chart btc" in jalur["pesan"][0]
+
+
+def test_data_gagal_dikabarkan_bukan_diam(jalur, monkeypatch):
+    monkeypatch.setattr(gambar, "ambil", lambda *a: (_ for _ in ()).throw(RuntimeError("HTTP 404")))
+    bot.process("", "1", "chart zzqqxx")
+    assert jalur["foto"] == [] and "tidak berhasil" in jalur["pesan"][0]
+    assert jalur["riwayat"] == []
+
+
+@pytest.mark.parametrize("rusak", [False, True])
+def test_analisa_disusul_gambar_dan_gambar_rusak_tidak_mengganggu_teks(jalur, monkeypatch, rusak):
+    monkeypatch.setattr(bot, "data_mentah_pasar", lambda *a, **k: "HARGA 105,0")
+    monkeypatch.setattr(bot, "run_claude", lambda *a, **k: (JAWABAN.format(bias="TAHAN", harga="105,0")
+                                                            + "Penjelasan. " * 30, None))
+    monkeypatch.setattr(bot, "belajar_dari", lambda *a, **k: None)
+    monkeypatch.setattr(rapor, "catat", lambda *a, **k: None)
+    if rusak:
+        monkeypatch.setattr(gambar, "png", lambda b: 1 / 0)
+    bot.process("", "1", "analisa nvda")
+    assert any("Target" in p for p in jalur["pesan"])
+    assert len(jalur["foto"]) == (0 if rusak else 1)
+    if not rusak:
+        assert jalur["foto"][0][0].startswith("NVDA") and "Sikap: TAHAN" in jalur["foto"][0][1]

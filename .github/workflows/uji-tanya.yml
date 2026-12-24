@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       teks:
-        description: "kosong = daftar bawaan; atau satu pertanyaan, mis. analisa sol"
+        description: "kosong = daftar bawaan; atau pertanyaan, dipisah || (mis. chart btc || analisa sol)"
         default: ""
 
 permissions:
@@ -68,4 +68,13 @@ jobs:
       - name: Tanya bot
         env:
           TANYA: ${{ matrix.tanya }}
+          UJI_GAMBAR: ${{ runner.temp }}/gambar
         run: python cloud/uji_tanya.py --teks "$TANYA"
+      # Kerapian gambar hanya bisa dinilai dengan melihatnya. Isinya chart harga publik.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gambar-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/gambar
+          if-no-files-found: ignore
+          retention-days: 3

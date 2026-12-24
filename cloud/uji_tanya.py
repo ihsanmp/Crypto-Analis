@@ -89,6 +89,18 @@ def jalankan(teks):
         kiriman.append(isi)
         return True
     bot.send_message = tampung
+    lampiran = []
+
+    def tampung_foto(token, chat_id, nama, isi, keterangan=""):
+        lampiran.append(keterangan)
+        if os.environ.get("UJI_GAMBAR"):
+            os.makedirs(os.environ["UJI_GAMBAR"], exist_ok=True)
+            with open(os.path.join(os.environ["UJI_GAMBAR"], nama), "wb") as f:
+                f.write(isi)
+        print(f"[uji] foto {nama} {len(isi) / 1024:.0f} KB | "
+              + keterangan.replace("\n", " / "))
+        return True
+    bot.kirim_foto = tampung_foto
     bot.JEJAK_PATH = os.path.join(tempfile.mkdtemp(prefix="uji_tanya_"), "diproses.json")
     galat = None
     # Ronde 1-5 selalu tanpa riwayat, jadi bug "Masih tentang BBCA" lolos ke pengguna.
@@ -102,6 +114,8 @@ def jalankan(teks):
         import traceback
         traceback.print_exc()
         galat = type(e).__name__
+    if lampiran and not kiriman:         # perintah "chart ..." menjawab dengan gambar saja
+        kiriman = [lampiran[0]]
     return kiriman, galat, time.time() - mulai
 
 
@@ -111,8 +125,9 @@ def main():
     p.add_argument("--teks", default="", help="pertanyaan yang diuji")
     a = p.parse_args()
     if a.daftar:
-        satu = a.teks.strip()
-        print(json.dumps([satu] if satu else PERTANYAAN, ensure_ascii=False))
+        # "chart btc || chart eth 1d" = dua pertanyaan terpisah dalam satu run.
+        minta = [x.strip() for x in a.teks.split("||") if x.strip()]
+        print(json.dumps(minta or PERTANYAAN, ensure_ascii=False))
         return 0
     if not a.teks.strip():
         p.error("isi --teks atau --daftar")
