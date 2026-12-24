@@ -229,3 +229,4 @@
 {"waktu": "2026-12-23T08:30:00-05:00", "mata_uang": "USD", "nama": "Final GDP q/q", "dampak": "tinggi", "konsensus": "4.3%", "sebelumnya": "4.3%", "aktual": null, "dicatat_utc": "2026-12-21 08:29"}
 {"waktu": "2026-12-23T08:30:00-05:00", "mata_uang": "CAD", "nama": "GDP m/m", "dampak": "tinggi", "konsensus": "0.2%", "sebelumnya": "-0.3%", "aktual": null, "dicatat_utc": "2026-12-21 08:29"}
 {"waktu": "2026-12-23T20:05:00-05:00", "mata_uang": "JPY", "nama": "BOJ Gov Ueda Speaks", "dampak": "tinggi", "konsensus": null, "sebelumnya": null, "aktual": null, "dicatat_utc": "2026-12-21 08:29"}
+{"waktu": "2026-12-23T22:44:00-05:00", "mata_uang": "JPY", "nama": "BOJ Gov Ueda Speaks", "dampak": "tinggi", "konsensus": null, "sebelumnya": null, "aktual": null, "dicatat_utc": "2026-12-24 14:38"}
