@@ -307,6 +307,10 @@ def _masuk(r, harga):
     return f"masuk di {teks}"
 
 
+# Font bawaan Pillow tidak punya ketiga garis ini; tampilnya kotak kosong.
+_GARIS = str.maketrans("\u2013\u2014\u2212", "---")
+
+
 def kondisi(b):
     """Isi chart dalam satu-dua kalimat, untuk chart tanpa rencana."""
     harga, e1, e2 = b["candles"][-1][4], b["ema21"][-1], b["ema50"][-1]
@@ -322,7 +326,7 @@ def kondisi(b):
     atas = [z for z in b["zona"] if z["bawah"] > harga]
     bawah = [z for z in b["zona"] if z["atas"] < harga]
     if di:
-        teks.append(f"sedang di area {angka(di[0]['bawah'])}–{angka(di[0]['atas'])}")
+        teks.append(f"sedang di area {angka(di[0]['bawah'])}-{angka(di[0]['atas'])}")
     if bawah:
         teks.append(f"support terdekat {angka(bawah[-1]['atas'])}")
     if atas:
@@ -566,7 +570,7 @@ def png(b, lebar=1280, tinggi=1080):
 
     # kepala: apa ini, berapa harganya, dan apa maksudnya
     ganti = round((harga / c[-2][4] - 1) * 100, 2) + 0.0
-    d.text((kiri, 12 * S), f"{b['nama']} · {b['nama_tf']}", fill=NAIK, font=f[40])
+    d.text((kiri, 12 * S), f"{b['nama']} · {b['nama_tf']}".translate(_GARIS), fill=NAIK, font=f[40])
     if r:                              # lencana sikap, terbaca sebelum yang lain
         x = kiri + d.textlength(f"{b['nama']} · {b['nama_tf']}", font=f[40]) + 22 * S
         w = {"AKUMULASI": HIJAU, "KURANGI": MERAH, "HINDARI": MERAH}.get(r["bias"], (214, 158, 46))
@@ -578,7 +582,7 @@ def png(b, lebar=1280, tinggi=1080):
     teks, n_huruf = ringkas(b), 28
     while n_huruf > 17 and d.textlength(teks, font=huruf(n_huruf)) > W - 26 * S:
         n_huruf -= 1
-    d.text((kiri, 70 * S), teks, fill=(255, 224, 130) if r else TEKS, font=huruf(n_huruf))
+    d.text((kiri, 70 * S), teks.translate(_GARIS), fill=(255, 224, 130) if r else TEKS, font=huruf(n_huruf))
     keluar = io.BytesIO()
     im.resize((lebar, tinggi), Image.LANCZOS).save(keluar, "PNG", optimize=True)
     return keluar.getvalue()

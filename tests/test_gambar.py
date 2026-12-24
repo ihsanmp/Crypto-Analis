@@ -192,16 +192,20 @@ def test_png_jadi_dan_ukurannya_tetap(pasar_palsu, r, vol, asli):
     assert bool(b["rencana"]) == bool(r) and len(gambar.keterangan(b)) < 1024
 
 
-def test_semua_huruf_di_gambar_ada_di_fontnya(pasar_palsu):
-    # Tanda minus U+2212 tampil sebagai kotak kosong di label "Batal".
-    ImageFont = pytest.importorskip("PIL.ImageFont")
-    f = ImageFont.load_default(size=40)
+def test_semua_huruf_di_gambar_ada_di_fontnya(pasar_palsu, monkeypatch):
+    # Tampil sebagai kotak kosong: minus U+2212 di label "Batal", dan en dash di
+    # "sedang di area 3.644\u20133.662" (chart emas, 25 Des 2026).
+    ImageFont, ImageDraw = pytest.importorskip("PIL.ImageFont"), pytest.importorskip("PIL.ImageDraw")
+    f, asli, tergambar = ImageFont.load_default(size=40), ImageDraw.ImageDraw.text, []
     kosong = bytes(f.getmask("\uffff"))
-    pasar_palsu(candle(gelombang() + [105.0] * 3))
-    teks = "".join(gambar.ringkas(gambar.susun("UJI", rencana=x))
-                   for x in (None, rencana(), rencana("HINDARI")))
-    teks += gambar._pct(90, 100) + gambar._pct(110, 100) + "Rata2 masuk Resistance · 3x mantul"
-    assert not [h for h in set(teks) - {" "} if bytes(f.getmask(h)) == kosong]
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text",
+                        lambda self, xy, teks, *a, **k: tergambar.append(teks) or asli(self, xy, teks, *a, **k))
+    for akhir in (105.0, 100.1, 109.9):           # di antara area, lalu di dalam area
+        pasar_palsu(candle(gelombang() + [akhir] * 3))
+        for r in (None, rencana(), rencana("HINDARI")):
+            gambar.png(gambar.susun("UJI", rencana=r, nama="Emas \u2013 XAU"))
+    assert any("sedang di area" in t for t in tergambar) and any("Batal" in t for t in tergambar)
+    assert not [h for h in set("".join(tergambar)) - {" "} if bytes(f.getmask(h)) == kosong]
 
 
 def test_label_harga_tidak_bertumpuk_dan_tetap_di_bidang():
