@@ -272,7 +272,7 @@ def susun(simbol, pasar=False, tf=None, rencana=None, nama=None):
         e = [None] * (len(tutup) - len(e)) + e
         return e[-len(c):]
     r, catatan = periksa_rencana(rencana, c)
-    lebar = max(12, round(len(c) * (MASA_DEPAN if r and r["kotak"] else .17)))
+    lebar = max(12, round(len(c) * (MASA_DEPAN if r and r["kotak"] else .26)))
     return {"nama": nama or simbol, "tf": tf, "nama_tf": NAMA_TF[tf], "sumber": sumber,
             "asli": asli, "candles": c, "ema21": garis(21), "ema50": garis(50),
             "zona": zona_harga(c) if asli else [], "tren": garis_tren(c) if asli else None,

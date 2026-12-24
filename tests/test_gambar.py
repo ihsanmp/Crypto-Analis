@@ -317,3 +317,40 @@ def test_analisa_disusul_gambar_dan_gambar_rusak_tidak_mengganggu_teks(jalur, mo
     assert len(jalur["foto"]) == (0 if rusak else 1)
     if not rusak:
         assert jalur["foto"][0][0].startswith("NVDA") and "Sikap: TAHAN" in jalur["foto"][0][1]
+
+
+# ---------------------------------------------------------------- temuan uji server 25 Des 2026
+
+@pytest.mark.parametrize("teks, aset", [
+    ("menurutmu chart btc sekarang gimana?", [("crypto", "BTC")]),
+    ("bandingkan chart btc dan eth", [("crypto", "BTC"), ("crypto", "ETH")]),
+    ("kenapa chart nvda turun", [("saham", "NVDA")]),
+    ("grafik emas bagus gak?", [("forex", "GC=F")]),
+    ("cara baca chart", []), ("btc gimana?", []), ("", []), (None, []),
+    ("grafik suku bunga pengaruhnya ke btc?", []),
+])
+def test_pertanyaan_soal_chart_disertai_chartnya(teks, aset):
+    assert bot.aset_chart_ditanya(teks) == aset
+
+
+@pytest.mark.parametrize("teks, foto", [
+    ("menurutmu chart nvda sekarang gimana?", 1), ("menurutmu nvda sekarang gimana?", 0)])
+def test_gambar_menyusul_jawaban_obrolan_yang_menanyakan_chart(jalur, monkeypatch, teks, foto):
+    monkeypatch.setattr(bot, "data_mentah_pasar", lambda *a, **k: "HARGA 105,0")
+    monkeypatch.setattr(bot, "run_claude", lambda *a, **k: ("Tren masih turun. " * 30, None))
+    monkeypatch.setattr(bot, "belajar_dari", lambda *a, **k: None)
+    monkeypatch.setattr(rapor, "catat", lambda *a, **k: None)
+    bot.process("", "1", teks)
+    assert jalur["pesan"] and len(jalur["foto"]) == foto
+
+
+@pytest.mark.parametrize("teks, simbol", [
+    ("render gimana?", "RENDER"), ("rndr gimana?", "RENDER"), ("polygon gimana?", "POL"),
+    ("matic gimana?", "POL"), ("beli rndr di 5?", "RENDER"), ("$POL gimana?", "POL")])
+def test_ticker_yang_berganti_nama(teks, simbol):
+    assert bot.aset_dari_pesan(teks) == ("crypto", simbol)
+
+
+def test_pol_sebagai_kata_biasa_bukan_koin():
+    assert bot.aset_dari_pesan("bagus pol nih botnya") == (None, None)
+    assert bot.jenis_aset("matic") == ("crypto", "POL") and bot.jenis_aset("rndr")[1] == "RENDER"

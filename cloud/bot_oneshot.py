@@ -331,6 +331,24 @@ def perintah_chart(teks):
     return {"aset": aset, "tf": tf, "catatan": catatan}
 
 
+def aset_chart_ditanya(teks):
+    """Aset yang chart-nya sedang DITANYAKAN ("menurutmu chart btc gimana?"), maksimal 2.
+
+    Pertanyaannya dijawab model, tapi menjawab soal chart tanpa menunjukkan chartnya
+    janggal (uji 25 Des 2026). "grafik suku bunga ke btc?" bukan soal chart BTC.
+    """
+    low = (teks or "").lower()
+    makro = {"cpi", "ppi", "pce", "nfp", "gdp", "fomc", "fed", "inflasi", "likuiditas",
+             "dominance", "dominasi", "funding", "etf", "bunga", "pengangguran"}
+    if not _KATA_CHART.search(low) or makro & set(re.findall(r"[a-z]+", low)):
+        return []
+    satu = aset_dari_pesan(teks)
+    if satu[1]:
+        return [satu]
+    return [("forex", s) if s in _FX_SIMBOL else jenis_aset(s)
+            for s in sorted(_semua_aset(teks))[:2]]
+
+
 def kirim_chart(token, chat_id, jenis, simbol, rencana=None, tf=None, tambahan=""):
     """Gambar lalu kirim satu chart. Return keterangannya, atau None kalau tidak terkirim."""
     _pastikan_path(BASE_DIR)
@@ -720,7 +738,7 @@ def jenis_aset(sisa):
     # "analisa koin nvda" tetap token; "analisa nvda" berarti sahamnya.
     if not sebut_koin and saham_populer(simbol):
         return "saham", saham_populer(simbol)
-    return "crypto", simbol
+    return "crypto", _TICKER_BARU.get(simbol, simbol)
 
 
 # ---- ungkapan screening narasi (diperluas 27 Sep 2026) -----------------------------------
@@ -2249,9 +2267,9 @@ def bobot_chat(text, ada_konteks):
 # lebih merugikan daripada tidak mendeteksi sama sekali (kalau meleset, perilakunya
 # kembali seperti sebelum tugas ini — model mencari sendiri).
 _TICKER_UMUM = {
-    "BTC", "ETH", "SOL", "BNB", "XRP", "ADA", "AVAX", "DOT", "MATIC", "LINK", "UNI",
+    "BTC", "ETH", "SOL", "BNB", "XRP", "ADA", "AVAX", "DOT", "POL", "LINK", "UNI",
     "ATOM", "LTC", "TRX", "NEAR", "APT", "SUI", "TON", "ICP", "FIL", "ARB", "OP",
-    "INJ", "TIA", "SEI", "PEPE", "DOGE", "SHIB", "BONK", "WIF", "RNDR", "FET", "TAO",
+    "INJ", "TIA", "SEI", "PEPE", "DOGE", "SHIB", "BONK", "WIF", "RENDER", "FET", "TAO",
     "ONDO", "ENA", "JUP", "PYTH", "AAVE", "MKR", "CRV", "LDO", "SNX", "COMP", "GRT",
     "IMX", "SAND", "MANA", "AXS", "HBAR", "XLM", "ALGO", "VET", "STX", "RUNE", "KAS",
 }
@@ -2261,13 +2279,17 @@ _TICKER_UMUM = {
 _ALIAS_KOIN = {
     "bitcoin": "BTC", "ethereum": "ETH", "solana": "SOL", "cardano": "ADA",
     "ripple": "XRP", "dogecoin": "DOGE", "polkadot": "DOT", "avalanche": "AVAX",
-    "chainlink": "LINK", "polygon": "MATIC", "litecoin": "LTC", "cosmos": "ATOM",
+    "chainlink": "LINK", "polygon": "POL", "matic": "POL", "litecoin": "LTC", "cosmos": "ATOM",
     "arbitrum": "ARB", "optimism": "OP", "injective": "INJ", "celestia": "TIA",
     "aptos": "APT", "toncoin": "TON", "hedera": "HBAR", "stellar": "XLM",
-    "algorand": "ALGO", "render": "RNDR", "bittensor": "TAO", "uniswap": "UNI",
+    "algorand": "ALGO", "render": "RENDER", "rndr": "RENDER", "bittensor": "TAO", "uniswap": "UNI",
     "shiba inu": "SHIB", "binance coin": "BNB", "tron": "TRX", "filecoin": "FIL",
 }
-_KATA_BUKAN_TICKER = {"ADA", "OP", "ATAU", "INI", "ITU", "DAN", "APA", "KE", "DI",
+# Ticker yang sudah berganti nama. Yang lama tidak ada lagi di bursa: "chart render" gagal
+# di keempat bursa (25 Des 2026), dan analisanya ikut kehilangan candle.
+_TICKER_BARU = {"RNDR": "RENDER", "MATIC": "POL"}
+# "POL" juga kata Indonesia ("bagus pol"); "$POL" dan "polygon" tetap dikenali.
+_KATA_BUKAN_TICKER = {"ADA", "OP", "POL", "ATAU", "INI", "ITU", "DAN", "APA", "KE", "DI",
                       # "MANA" adalah ticker Decentraland SEKALIGUS kata tanya Indonesia.
                       # "bagusan mana sol atau eth" sempat terbaca menyebut tiga aset.
                       # Bentuk "$MANA" tetap dikenali lewat jalur dolar di bawah.
@@ -2496,7 +2518,7 @@ def aset_dari_pesan(teks, dalam=False):
                 and atas not in _BUKAN_TICKER_SAHAM
                 and atas not in ("ETF", "ETFS", "TOKEN", "COIN")
                 and atas not in ("DARI", "UNTUK", "DENGAN")):
-            return "crypto", atas
+            return "crypto", _TICKER_BARU.get(atas, atas)
 
     # 2c. Nama panjang ("solana", "bitcoin"). Dicek sebelum daftar ticker karena kata
     #     panjang tidak tertangkap oleh pemindaian 2-6 huruf di atas.
@@ -5447,12 +5469,16 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
         # Gambarnya menyusul SETELAH teks terkirim: chart yang gagal tidak boleh menahan
         # atau merusak jawabannya.
         try:
-            if aset_rapor:
+            if jawaban_nyata:
+                _pastikan_path(BASE_DIR)
                 from gambar import rencana_dari_jawaban
-                rencana = rencana_dari_jawaban(body)
-                if kind == "analisa" or (rencana and rencana["target"]):
-                    kirim_chart(token, chat_id, jenis_rapor or jenis_aset(aset_rapor)[0],
-                                aset_rapor, rencana)
+                rencana = rencana_dari_jawaban(body) if aset_rapor else None
+                ditanya = aset_chart_ditanya(text) if kind == "chat" else []
+                if aset_rapor and (kind == "analisa" or ditanya
+                                   or (rencana and rencana["target"])):
+                    ditanya = [(jenis_rapor or jenis_aset(aset_rapor)[0], aset_rapor)]
+                for jenis_g, simbol_g in ditanya:
+                    kirim_chart(token, chat_id, jenis_g, simbol_g, rencana)
         except Exception as e:
             print(f"[chart] gagal menggambar ({type(e).__name__}: {str(e)[:120]}) — diabaikan",
                   file=sys.stderr)
