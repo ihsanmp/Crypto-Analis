@@ -273,10 +273,11 @@ def test_kirim_foto_gagal_tidak_membocorkan_token(monkeypatch, capsys, galat):
 def jalur(monkeypatch, tmp_path, pasar_palsu):
     """process() asli; model, jaringan, dan Telegram diganti pencatat."""
     pytest.importorskip("PIL")
-    catat = {"foto": [], "pesan": [], "riwayat": [], "model": 0}
+    catat = {"foto": [], "pesan": [], "riwayat": [], "model": 0, "urutan": []}
     monkeypatch.setattr(bot, "JEJAK_PATH", str(tmp_path / "j.json"))
-    monkeypatch.setattr(bot, "send_message", lambda t, c, isi: catat["pesan"].append(isi) or True)
-    monkeypatch.setattr(bot, "kirim_foto", lambda t, c, nama, isi, ket="": catat["foto"].append((nama, ket)) or True)
+    monkeypatch.setattr(bot, "send_message", lambda t, c, isi: catat["urutan"].append("teks") or catat["pesan"].append(isi) or True)
+    monkeypatch.setattr(bot, "kirim_foto", lambda t, c, nama, isi, ket="": catat["urutan"].append("foto")
+                        or catat["foto"].append((nama, ket)) or True)
     monkeypatch.setattr(bot, "simpan_riwayat", lambda c, p, b: catat["riwayat"].append((p, b)))
     monkeypatch.setattr(bot, "_muat_riwayat", lambda: [])
     monkeypatch.setattr(gambar, "rencana_tersimpan", lambda *a: None)
@@ -358,3 +359,90 @@ def test_ticker_yang_berganti_nama(teks, simbol):
 def test_pol_sebagai_kata_biasa_bukan_koin():
     assert bot.aset_dari_pesan("bagus pol nih botnya") == (None, None)
     assert bot.jenis_aset("matic") == ("crypto", "POL") and bot.jenis_aset("rndr")[1] == "RENDER"
+
+
+# ---------------------------------------------------------------- temuan analisa BTC asli 25 Des 2026
+
+TANPA_HARGA = """📊 PASAR
+NVDA $105,0 · Dominasi 54,44% · Fear & Greed 15
+
+BIAS SPOT: TAHAN
+Entry   40% $97,0-99,0
+        60% $93,0-95,0
+Invalid $90,0 (close harian di bawah ini)
+Target  $108,0 → $115,0
+""" + "Penjelasan. " * 30
+
+
+@pytest.fixture
+def analisa(jalur, monkeypatch):
+    jalur["rapor"] = []
+    monkeypatch.setattr(bot, "data_mentah_pasar", lambda *a, **k: "DATA")
+    monkeypatch.setattr(bot, "run_claude", lambda *a, **k: (jalur.get("jawaban", TANPA_HARGA), None))
+    monkeypatch.setattr(bot, "belajar_dari", lambda *a, **k: None)
+    monkeypatch.setattr(rapor, "catat", lambda *a: jalur["rapor"].append(a))
+    return jalur
+
+
+def test_gambar_di_atas_penjelasan_di_bawah(analisa):
+    bot.process("", "1", "analisa nvda")
+    assert analisa["urutan"][-2:] == ["foto", "teks"] and "Target" in analisa["pesan"][-1]
+    ket = analisa["foto"][0][1]
+    assert "Sikap: TAHAN" in ket and ket.endswith("👇 Penjelasannya di bawah.")
+    assert analisa["rapor"][0][1] == "NVDA" and analisa["rapor"][0][4] == 105.0
+
+
+def test_rencana_tergambar_walau_harganya_tidak_ditulis_sama_sekali(analisa):
+    analisa["jawaban"] = TANPA_HARGA.replace("NVDA $105,0 · ", "")
+    assert rapor.urai_panggilan(analisa["jawaban"]) is None
+    bot.process("", "1", "analisa nvda")
+    assert "108,00" in analisa["foto"][0][1] and "90,00" in analisa["foto"][0][1]
+    assert analisa["rapor"][0][4] == 105.0
+
+
+def test_chart_lambat_tidak_menahan_teks(analisa, monkeypatch):
+    import time
+    asli = bot.siapkan_chart
+    monkeypatch.setattr(bot, "CHART_TUNGGU", 0.05)
+    monkeypatch.setattr(bot, "siapkan_chart", lambda *a, **k: time.sleep(0.4) or asli(*a, **k))
+    bot.process("", "1", "analisa nvda")
+    assert analisa["urutan"][-2:] == ["teks", "foto"] and "Target" in analisa["pesan"][-1]
+    assert "di bawah." not in analisa["foto"][0][1].splitlines()[-1]
+
+
+@pytest.mark.parametrize("nama", ["aset_chart_jawaban", "siapkan_chart"])
+def test_kegagalan_gambar_tidak_menahan_teks(analisa, monkeypatch, nama):
+    monkeypatch.setattr(bot, nama, lambda *a, **k: 1 / 0)
+    bot.process("", "1", "analisa nvda")
+    assert analisa["foto"] == [] and "Target" in analisa["pesan"][-1] and analisa["rapor"]
+
+
+def test_foto_ditolak_telegram_teks_tetap_terkirim(analisa, monkeypatch, capsys):
+    monkeypatch.setattr(bot, "kirim_foto", lambda *a: False)
+    bot.process("", "1", "analisa nvda")
+    assert "Target" in analisa["pesan"][-1] and "GAGAL DIKIRIM" in capsys.readouterr().err
+
+
+def test_jawaban_gagal_tidak_disertai_gambar(analisa, monkeypatch):
+    monkeypatch.setattr(bot, "run_claude", lambda *a, **k: (None, "gagal"))
+    bot.process("", "1", "analisa nvda")
+    assert analisa["foto"] == [] and analisa["pesan"]
+
+
+@pytest.mark.parametrize("baris, harga", [
+    ("Harga $105,0 · EMA21", 105.0), ("Harga kini: $105,0", 105.0), ("• Harga: $105,0", 105.0),
+    ("📊 SOL $105,0 · 24j -2%", 105.0),
+    ("BTC $49.416 · Dominasi 54%", None),        # aset lain: jangan dipakai
+    ("Harga 24 jam naik\nSOL $105,0", 24.0),     # perilaku lama, tidak diubah
+])
+def test_harga_di_jawaban(baris, harga):
+    p = rapor.urai_panggilan(baris + "\nBIAS: TAHAN\nInvalid $90,0\nTarget $108,0 → $115,0\n")
+    assert (p and p["harga_saat_panggilan"]) == harga
+
+
+def test_angka_kunci_menyimpan_harga_aset_bukan_level_lain():
+    teks = ("Kalau harga menembus $4.688 trennya pulih.\nBIAS: HINDARI\nHarga $3.620,10\n"
+            "Invalid $3.310\nTarget $3.723 → $3.881\n")
+    assert "harga=3.620,10" in bot.angka_kunci(teks)
+    assert "harga=4.688" not in bot.angka_kunci(teks)
+    assert "harga=4.688" in bot.angka_kunci("Kalau harga menembus $4.688 trennya pulih.")

@@ -83,16 +83,18 @@ def nilai(kiriman, galat=None):
 
 def jalankan(teks):
     import bot_oneshot as bot
-    kiriman = []
+    kiriman, urutan = [], []
 
     def tampung(token, chat_id, isi):
         kiriman.append(isi)
+        urutan.append("teks")
         return True
     bot.send_message = tampung
     lampiran = []
 
     def tampung_foto(token, chat_id, nama, isi, keterangan=""):
         lampiran.append(keterangan)
+        urutan.append("foto")
         if os.environ.get("UJI_GAMBAR"):
             os.makedirs(os.environ["UJI_GAMBAR"], exist_ok=True)
             with open(os.path.join(os.environ["UJI_GAMBAR"], nama), "wb") as f:
@@ -114,6 +116,7 @@ def jalankan(teks):
         import traceback
         traceback.print_exc()
         galat = type(e).__name__
+    print("[uji] urutan kirim: " + (" -> ".join(urutan) or "tidak ada"))
     if lampiran and not kiriman:         # perintah "chart ..." menjawab dengan gambar saja
         kiriman = [lampiran[0]]
     return kiriman, galat, time.time() - mulai

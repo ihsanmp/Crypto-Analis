@@ -140,14 +140,17 @@ def garis_tren(c):
     return None
 
 
-def rencana_dari_jawaban(isi):
-    """Rencana yang tertulis di jawaban bot, memakai pengurai rapor.py. None bila tak terbaca."""
+def rencana_dari_jawaban(isi, harga=None):
+    """Rencana yang tertulis di jawaban bot, memakai pengurai rapor.py. None bila tak terbaca.
+
+    `harga` dari candle lebih dipercaya daripada harga di teks, yang kadang tidak ditulis.
+    """
     import rapor
-    p = rapor.urai_panggilan(isi or "")
+    p = rapor.urai_panggilan(isi or "", harga)
     if not p:
         return None
     e = rapor.urai_entry(isi)
-    h = p["harga_saat_panggilan"]
+    h = harga or p["harga_saat_panggilan"]
 
     def wajar(y):                      # satu angka salah urai membuat seluruh candle jadi garis
         return y and h / 4 < y < h * 4
@@ -248,8 +251,11 @@ def skenario(harga, r, lebar):
     return [[a * lebar, b] for a, b in titik]
 
 
-def susun(simbol, pasar=False, tf=None, rencana=None, nama=None):
-    """Bahan gambar: candle + semua garis. Timeframe dipilih supaya rencananya muat."""
+def susun(simbol, pasar=False, tf=None, rencana=None, nama=None, jawaban=""):
+    """Bahan gambar: candle + semua garis. Timeframe dipilih supaya rencananya muat.
+
+    `jawaban` = teks analisa; rencananya dibaca dari sana.
+    """
     minta = tf
     if pasar:
         import market
@@ -257,6 +263,8 @@ def susun(simbol, pasar=False, tf=None, rencana=None, nama=None):
     tf = tf or ("1d" if pasar and not simbol.endswith(("=X", "=F")) else "4h")
     semua, sumber, asli = ambil(simbol, pasar, tf)
     c = semua[-N_TAMPIL[tf]:]
+    if jawaban:
+        rencana = rencana_dari_jawaban(jawaban, c[-1][4])
     if not minta and tf == "4h" and rencana:
         lo, hi = min(x[3] for x in c), max(x[2] for x in c)
         level = [y for y in [rencana["batal"], *rencana["target"]] if y]

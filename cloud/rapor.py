@@ -70,6 +70,12 @@ _RE_INVALID = re.compile(r"Invalid(?:asi)?\s*\$?\s*([\d.,]+)", re.I)
 _RE_INVALID_KATA = re.compile(r"(?:^|\n)[ \t>•*-]*Invalid(?:asi)?\b[^\n$]{0,40}\$\s*([\d.,]+)", re.I)
 _RE_TARGET = re.compile(r"Target\s*:?\s*([$\d.,\s→>-]+)", re.I)
 _RE_HARGA = re.compile(r"(?:^|\n)\s*Harga\s*\$?\s*([\d.,]+)", re.I)
+# Cadangan bila tidak ada baris "Harga $...": "Harga kini: $...", lalu "BTC $49.416 ·
+# Dominasi ..." (analisa BTC 25 Des 2026: harganya hanya ditulis di blok PASAR, sehingga
+# panggilannya tidak tercatat dan gambarnya terkirim tanpa rencana).
+_RE_HARGA_LAIN = (
+    re.compile(r"(?:^|\n)[^\w\n$]*Harga\b[^$\n\d]{0,20}\$\s*(\d[\d.,]*)", re.I),
+    re.compile(r"(?:^|\n)[^\w\n$]*[A-Z][A-Z0-9.]{1,9}\s+\$\s*(\d[\d.,]*)"))
 # Blok "Entry" rencana: baris pertama + baris bertahap sesudahnya ("35% $42.450–43.000").
 _RE_ENTRY = re.compile(r"(?:^|\n)[ \t>•*-]*Entry\b[ \t:]*([^\n]*(?:\n[ \t•*-]*\d{1,3}\s*%[^\n]*)*)",
                        re.I)
@@ -120,8 +126,30 @@ def urai_entry(balasan):
     return {"rata": rata, "tahap": [h for _, h in tahap], "zona": zona}
 
 
-def urai_panggilan(balasan):
+def _cari_harga(teks, acuan):
+    """Harga aset yang dianalisa, sebagai teks. Cadangannya harus sepadan dengan level
+    rencana: di analisa SOL, "BTC $49.416" bukan harga SOL."""
+    m = _RE_HARGA.search(teks)
+    if m:
+        return m.group(1)
+    for pola in _RE_HARGA_LAIN:
+        for m in pola.finditer(teks):
+            n = _angka(m.group(1))
+            if n and acuan and 0.5 <= n / acuan <= 2:
+                return m.group(1)
+    return None
+
+
+def teks_harga(balasan):
+    """Harga di jawaban persis seperti ditulis ("49.416"), atau None bila tak ada rencana."""
+    p = urai_panggilan(balasan)
+    return p and _cari_harga(_rupiah(balasan), p["level_invalid"] or p["level_target"][0])
+
+
+def urai_panggilan(balasan, harga=None):
     """Tarik panggilan dari teks balasan. Return dict, atau None kalau tidak layak dicatat.
+
+    `harga` = harga pasar dari luar teks (candle), dipakai bila jawabannya tidak menulisnya.
 
     Diekstraksi oleh KODE, bukan dengan bertanya ke model — supaya tidak bisa dilewatkan
     dan tidak menambah biaya giliran.
@@ -136,7 +164,6 @@ def urai_panggilan(balasan):
         else:
             return None
 
-    harga = _angka(_RE_HARGA.search(teks).group(1)) if _RE_HARGA.search(teks) else None
     mi = _RE_INVALID.search(teks) or _RE_INVALID_KATA.search(teks)
     invalid = _angka(mi.group(1)) if mi else None
 
@@ -151,6 +178,8 @@ def urai_panggilan(balasan):
             n = _angka(potong)
             if n:
                 target.append(n)
+
+    harga = _angka(_cari_harga(teks, invalid or (target[0] if target else None))) or harga
 
     skor = None
     ms = _RE_SKOR.search(teks)
@@ -226,13 +255,13 @@ def _tulis_semua(entri):
             f.write(json.dumps(e, ensure_ascii=False) + "\n")
 
 
-def catat(balasan, aset, jenis, mode="analisa"):
+def catat(balasan, aset, jenis, mode="analisa", harga=None):
     """Simpan satu panggilan. Return id, atau None kalau tidak layak dicatat.
 
     Kegagalan di sini TIDAK BOLEH menggagalkan pengiriman balasan ke user — pemanggil
     membungkusnya dengan try/except.
     """
-    p = urai_panggilan(balasan)
+    p = urai_panggilan(balasan, harga)
     if not p or not aset:
         return None
     sekarang = datetime.now(timezone.utc)

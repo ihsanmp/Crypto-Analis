@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -157,7 +158,7 @@ HELP_TEXT = (
     "   • timeframe: 1 jam, 4 jam, harian, mingguan\n"
     "   • sudah digambari: support/resistance, garis tren, dan rencana analisa terakhir\n"
     "     (masuk, target, batal) selama rencananya masih berlaku\n"
-    "   • setiap analisa juga disusul gambar chart-nya\n\n"
+    "   • setiap analisa dibuka dengan gambar chart-nya\n\n"
     "Analisa & screening narasi makan waktu beberapa menit. Ngobrol biasanya lebih cepat.\n"
     "📌 Fokusku SPOT saja — tidak memberi saran short/leverage/futures.\n"
     "⚠️ Semua output riset berbasis data, bukan saran keuangan."
@@ -349,19 +350,64 @@ def aset_chart_ditanya(teks):
             for s in sorted(_semua_aset(teks))[:2]]
 
 
-def kirim_chart(token, chat_id, jenis, simbol, rencana=None, tf=None, tambahan=""):
-    """Gambar lalu kirim satu chart. Return keterangannya, atau None kalau tidak terkirim."""
+def siapkan_chart(jenis, simbol, rencana=None, tf=None, tambahan="", jawaban=""):
+    """Gambar satu chart tanpa mengirimnya: {"simbol", "berkas", "png", "ket", "harga"}."""
     _pastikan_path(BASE_DIR)
     import gambar
     nama = (_NAMA_INDEKS.get(simbol) or _NAMA_TAMPIL.get(simbol)
             or re.sub(r"(?:\.JK|=X)$", "", simbol))
-    b = gambar.susun(simbol, jenis != "crypto", tf, rencana, nama[0].upper() + nama[1:])
+    b = gambar.susun(simbol, jenis != "crypto", tf, rencana, nama[0].upper() + nama[1:],
+                     jawaban)
     ket = "\n".join(x for x in (gambar.keterangan(b), tambahan) if x)
     berkas = re.sub(r"[^A-Za-z0-9]+", "_", f"{nama}_{b['tf']}").strip("_")
-    if not kirim_foto(token, chat_id, berkas + ".png", gambar.png(b), ket):
-        return None
-    print(f"[chart] {simbol} {b['tf']} TERKIRIM", file=sys.stderr)
-    return ket
+    print(f"[chart] {berkas} digambar, rencana {'ADA' if b['rencana'] else 'TIDAK ada'}",
+          file=sys.stderr)
+    return {"simbol": simbol, "berkas": berkas + ".png", "png": gambar.png(b), "ket": ket,
+            "harga": b["candles"][-1][4]}
+
+
+def kirim_chart(token, chat_id, g):
+    """Kirim satu hasil siapkan_chart(). Return keterangannya, atau None bila gagal."""
+    ok = kirim_foto(token, chat_id, g["berkas"], g["png"], g["ket"])
+    print(f"[chart] {g['berkas']} {'TERKIRIM' if ok else 'GAGAL DIKIRIM'}", file=sys.stderr)
+    return g["ket"] if ok else None
+
+
+# Gambar dikirim SEBELUM penjelasannya (permintaan user 25 Des 2026). Biasanya siap dalam
+# 3 detik; bila sumber harganya macet, teks jalan dulu dan gambarnya menyusul.
+CHART_TUNGGU, CHART_SUSULAN = 25, 60
+
+
+def aset_chart_jawaban(kind, text, body, aset, jenis):
+    """[(jenis, simbol)] yang digambar untuk sebuah jawaban; kosong = tanpa gambar."""
+    ditanya = aset_chart_ditanya(text) if kind == "chat" else []
+    if not aset:
+        return ditanya
+    _pastikan_path(BASE_DIR)
+    import rapor
+    # Yang ditanya di sini hanya "ada target atau tidak", jadi harganya boleh sembarang.
+    p = rapor.urai_panggilan(body, 1.0)
+    if kind == "analisa" or ditanya or (p and p["level_target"]):
+        return [(jenis or jenis_aset(aset)[0], aset)]
+    return []
+
+
+def gambar_di_latar(kind, text, body, aset, jenis):
+    """(daftar hasil, penanda selesai). Kegagalan hanya dicatat: teksnya tetap dikirim."""
+    hasil, selesai = [], threading.Event()
+
+    def kerja():
+        simbol_g = aset
+        try:
+            for jenis_g, simbol_g in aset_chart_jawaban(kind, text, body, aset, jenis):
+                hasil.append(siapkan_chart(jenis_g, simbol_g, jawaban=body))
+        except Exception as e:
+            print(f"[chart] {simbol_g} gagal digambar ({type(e).__name__}: {str(e)[:120]}) "
+                  "— diabaikan", file=sys.stderr)
+        finally:
+            selesai.set()
+    threading.Thread(target=kerja, daemon=True).start()
+    return hasil, selesai
 
 
 def jalankan_chart(token, chat_id, text, balas=None):
@@ -379,8 +425,8 @@ def jalankan_chart(token, chat_id, text, balas=None):
     terkirim = []
     for jenis, simbol in aset:
         try:
-            ket = kirim_chart(token, chat_id, jenis, simbol, rencana_tersimpan(simbol), p["tf"],
-                              p["catatan"])
+            ket = kirim_chart(token, chat_id, siapkan_chart(
+                jenis, simbol, rencana_tersimpan(simbol), p["tf"], p["catatan"]))
         except Exception as e:
             print(f"[chart] {simbol} gagal: {type(e).__name__}: {str(e)[:120]}", file=sys.stderr)
             ket = None
@@ -1403,9 +1449,13 @@ def angka_kunci(teks):
         if butir not in keluar and len(keluar) < _ANGKA_MAKS:
             keluar.append(butir)
 
-    m = _RE_AK_HARGA.search(teks)
-    if m:
-        tambah(f"harga={m.group(1).strip(' .,;:')}")
+    # Harga rencananya lebih dulu. "harga ... $" pertama di teks sering milik aset lain atau
+    # sebuah level: emas tersimpan 4.688 (harganya 3.620), BBCA 141,44 (itu NVDA).
+    _pastikan_path(BASE_DIR)
+    import rapor
+    harga, m = rapor.teks_harga(teks), _RE_AK_HARGA.search(teks)
+    if harga or m:
+        tambah(f"harga={(harga or m.group(1)).strip(' .,;:')}")
     else:
         # Tidak ada kata "harga" — ambil nilai dolar pertama dari baris yang tidak
         # membicarakan mcap/volume/TVL, supaya yang tersimpan tetap harga aset.
@@ -5436,6 +5486,15 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
             print(f"[audit] kaki sumber DIKIRIM ke user ({len(kaki)} karakter)",
                   file=sys.stderr)
 
+    aset_rapor = (simbol if kind == "analisa" else simbol_chat) if jawaban_nyata else None
+    jenis_rapor = jenis if kind == "analisa" else jenis_chat
+    gambar_g, siap, di_atas = [], None, True
+    if jawaban_nyata:
+        gambar_g, siap = gambar_di_latar(kind, text, body, aset_rapor, jenis_rapor)
+        di_atas = siap.wait(CHART_TUNGGU)
+    if di_atas:
+        for g in gambar_g:
+            kirim_chart(token, chat_id, {**g, "ket": g["ket"] + "\n👇 Penjelasannya di bawah."})
     if send_message(token, chat_id, body):
         print(f"[proses] balasan {len(body)} karakter TERKIRIM ke Telegram", file=sys.stderr)
         # Vonis lengkap tetap dicetak utuh ke log, bukan hanya yang terparah.
@@ -5454,34 +5513,21 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
         # giliran. DIBUNGKUS try/except: pencatatan rapor tidak boleh menggagalkan apa pun —
         # balasannya sendiri sudah terkirim di baris atas.
         try:
-            aset_rapor = simbol if kind == "analisa" else simbol_chat
-            if not jawaban_nyata:
-                aset_rapor = None
-            jenis_rapor = jenis if kind == "analisa" else jenis_chat
             if aset_rapor:
                 _pastikan_path(BASE_DIR)
                 from rapor import catat as catat_rapor
-                rid = catat_rapor(body, aset_rapor, jenis_rapor, kind)
+                harga_g = next((g["harga"] for g in gambar_g if g["simbol"] == aset_rapor), None)
+                rid = catat_rapor(body, aset_rapor, jenis_rapor, kind, harga_g)
                 if rid:
                     print(f"[rapor] panggilan dicatat: {rid}", file=sys.stderr)
+                elif kind == "analisa":
+                    print("[rapor] TIDAK dicatat: bias, harga, atau level tidak terbaca",
+                          file=sys.stderr)
         except Exception as e:
             print(f"[rapor] gagal mencatat ({type(e).__name__}) — diabaikan", file=sys.stderr)
-        # Gambarnya menyusul SETELAH teks terkirim: chart yang gagal tidak boleh menahan
-        # atau merusak jawabannya.
-        try:
-            if jawaban_nyata:
-                _pastikan_path(BASE_DIR)
-                from gambar import rencana_dari_jawaban
-                rencana = rencana_dari_jawaban(body) if aset_rapor else None
-                ditanya = aset_chart_ditanya(text) if kind == "chat" else []
-                if aset_rapor and (kind == "analisa" or ditanya
-                                   or (rencana and rencana["target"])):
-                    ditanya = [(jenis_rapor or jenis_aset(aset_rapor)[0], aset_rapor)]
-                for jenis_g, simbol_g in ditanya:
-                    kirim_chart(token, chat_id, jenis_g, simbol_g, rencana)
-        except Exception as e:
-            print(f"[chart] gagal menggambar ({type(e).__name__}: {str(e)[:120]}) — diabaikan",
-                  file=sys.stderr)
+        if not di_atas and siap.wait(CHART_SUSULAN):
+            for g in gambar_g:
+                kirim_chart(token, chat_id, g)
         if jejak:
             print(f"[audit] {jejak}", file=sys.stderr)
         if asal:
