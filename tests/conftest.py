@@ -13,6 +13,9 @@ berikutnya yang menulisi produksi tidak akan pernah ketahuan.
 import hashlib
 import os
 import subprocess
+import sys
+
+import pytest
 
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(AKAR, "cloud", "data")
@@ -99,3 +102,22 @@ def pytest_sessionfinish(session, exitstatus):
         print("  - " + n)
     print("Arahkan penulisan ke tmp_path/tempfile, jangan ke cloud/data/.")
     session.exitstatus = 1
+
+
+@pytest.fixture(autouse=True)
+def _gambar_topik_tanpa_jaringan(request, monkeypatch):
+    """process() kini menggambar kalender/makro/berita di latar, dan itu mengambil data.
+
+    Tes mana pun yang pesannya soal jadwal atau berita jadi ikut menembak BLS dan menulis
+    jadwal_cache.json (run 51825728303). Yang menguji gambarnya sendiri memasang data sendiri.
+    """
+    if request.node.path.name == "test_gambar_topik.py":
+        return
+    cloud = os.path.join(AKAR, "cloud")
+    if cloud not in sys.path:
+        sys.path.insert(0, cloud)
+    import gambar_topik
+    monkeypatch.setattr(gambar_topik, "acara_ekonomi", lambda kini: [])
+    monkeypatch.setattr(gambar_topik, "cari_berita", lambda topik: [])
+    monkeypatch.setattr(gambar_topik, "gerak_pasar", lambda teks, hari: [])
+    monkeypatch.setattr(gambar_topik, "_deret_makro", lambda kunci: None)
