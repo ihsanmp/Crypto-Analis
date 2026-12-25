@@ -5437,7 +5437,7 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
     # Audit lain dijalankan SEBELUM pengiriman supaya vonisnya bisa ikut ke user.
     jejak = audit_angka(brief, body)
     asal = audit_sumber(brief)
-    imbalan = audit_imbalan(body)
+    imbalan = audit_imbalan(body, brief)
     outlook = audit_outlook(brief, body, kind)
     keyakinan = audit_keyakinan(brief, body)
     if not body.startswith("❌"):
@@ -5457,7 +5457,7 @@ def process(token, chat_id, text, photo_file_id=None, balas=None, dokumen=None):
             # kalau perbaikannya sendiri tidak lolos hitung ulang.
             body, hitung = perbaiki_hitung(body, hitung, imbalan=imbalan)
             if not hitung:
-                imbalan = audit_imbalan(body)      # levelnya mungkin ikut berubah
+                imbalan = audit_imbalan(body, brief)      # levelnya mungkin ikut berubah
         catatan = peringatan_audit(jejak, asal, kesegaran, imbalan, outlook, keyakinan,
                                    hitung)
         if langgar:
@@ -5550,7 +5550,22 @@ _TGL_RE = re.compile(
 _TGL_PENDEK_RE = re.compile(r"\b\d{1,2}\s+(?:" + "|".join(_BULAN_ID) + r")\b", re.I)
 
 
-def audit_imbalan(body):
+_RE_HARGA_DATA = re.compile(r'"harga_(?:usd|terakhir)"\s*:\s*([0-9]+(?:\.[0-9]+)?)')
+
+
+def _harga_data(brief, body):
+    """Harga aset dari data mentah, untuk jawaban yang tidak menulis harganya. Harus sepadan
+    dengan level rencananya: data mentah juga memuat harga aset pembanding."""
+    import rapor
+    p = rapor.urai_panggilan(body or "", 1.0)
+    acuan = p and (p["level_invalid"] or p["level_target"][0])
+    for m in _RE_HARGA_DATA.finditer(brief or "") if acuan else ():
+        if 0.5 <= float(m.group(1)) / acuan <= 2:
+            return float(m.group(1))
+    return None
+
+
+def audit_imbalan(body, brief=""):
     """Hitung rasio imbalan:risiko dari level yang BARU SAJA ditulis. None kalau tak lengkap.
 
     analisa.md sudah lama mewajibkan R:R minimal 1:2, dan seluruh 10 panggilan pertama yang
@@ -5565,7 +5580,7 @@ def audit_imbalan(body):
         _pastikan_path(os.path.join(REPO_ROOT, "cloud"))
         import rapor
         import statistik
-        p = rapor.urai_panggilan(body or "")
+        p = rapor.urai_panggilan(body or "", _harga_data(brief, body))
         if not p:
             return None
         rr = rapor.imbalan_rencana(p, body)
@@ -5673,7 +5688,7 @@ def audit_keyakinan(brief, body):
     try:
         _pastikan_path(os.path.join(REPO_ROOT, "cloud"))
         import rapor
-        p = rapor.urai_panggilan(body)
+        p = rapor.urai_panggilan(body, 1.0)      # hanya skornya yang dipakai
         skor = (p or {}).get("skor")
     except Exception:
         return None
@@ -6119,10 +6134,10 @@ def _panggilan_selamat(asli, baru):
     try:
         _pastikan_path(os.path.join(REPO_ROOT, "cloud"))
         import rapor
-        lama = rapor.urai_panggilan(asli or "")
+        lama = rapor.urai_panggilan(asli or "", 1.0)      # hanya biasnya yang dibandingkan
         if not lama:
             return True
-        kini = rapor.urai_panggilan(baru or "")
+        kini = rapor.urai_panggilan(baru or "", 1.0)
         return bool(kini) and kini.get("bias") == lama.get("bias")
     except Exception as e:
         print(f"[audit] pemeriksaan jejak panggilan dilewati ({type(e).__name__})",

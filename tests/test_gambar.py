@@ -446,3 +446,39 @@ def test_angka_kunci_menyimpan_harga_aset_bukan_level_lain():
     assert "harga=3.620,10" in bot.angka_kunci(teks)
     assert "harga=4.688" not in bot.angka_kunci(teks)
     assert "harga=4.688" in bot.angka_kunci("Kalau harga menembus $4.688 trennya pulih.")
+
+
+# Potongan jawaban asli "analisa btc" 26 Des 2026 (run 51818863365): tidak ada baris harga.
+BTC_ASLI = """⚡ TLDR
+BTC memantul +9,4% sepekan ke $49.510, tapi belum terbukti berbalik arah. Masuk di harga
+sekarang belum sepadan risikonya. Tunggu pullback ke $44.300–47.700.
+
+🧮 SKOR 61/100 (Fund 88 · Tek 47)
+🎯 BIAS SPOT: TAHAN
+EMA21 harian $48.712 (harga di atas 1,6%) · RSI harian 47
+
+🧭 RENCANA SPOT (bersyarat)
+Entry   40% $46.700–47.700
+        35% $45.700–46.700
+        25% $44.300–45.700
+Invalid $42.450 (close harian di bawah ini)
+Target  $51.078 → $55.922 → $58.267
+R:R     1:2,3 dari rata-rata entry ~$46.300, risiko ~8,3%
+"""
+
+
+def test_jawaban_btc_asli_tanpa_baris_harga():
+    assert rapor.urai_panggilan(BTC_ASLI) is None
+    r = gambar.rencana_dari_jawaban(BTC_ASLI, 49484.0)
+    assert (r["entry"], r["batal"], r["target"]) == (46300.0, 42450.0, [51078.0, 55922.0, 58267.0])
+    assert "harga=49.510" in bot.angka_kunci(BTC_ASLI)
+
+
+def test_audit_rasio_tetap_jalan_tanpa_baris_harga():
+    data = '{"pembanding": {"harga_usd": 1576.2}, "harga_usd": 49484.0}'
+    rr = bot.audit_imbalan(BTC_ASLI, data)
+    assert rr["rasio_imbalan_risiko"] == pytest.approx(2.28, abs=0.01)
+    assert not bot._rasio_meleset(2.3, rr) and bot._rasio_meleset(4.0, rr)
+    # Data mentah tanpa harga yang sepadan: diam, bukan menebak.
+    assert bot.audit_imbalan(BTC_ASLI, '{"harga_usd": 1576.2}') is None
+    assert bot.audit_imbalan(BTC_ASLI) is None

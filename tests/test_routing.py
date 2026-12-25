@@ -6484,7 +6484,7 @@ def test_perbaikan_dipanggil_sebelum_peringatan():
     antara = src[i:j]
     assert "perbaiki_hitung(body, hitung, imbalan=imbalan)" in antara, \
         "perbaikan harus sebelum peringatan, dan membawa level untuk rasio R:R"
-    assert "imbalan = audit_imbalan(body)" in antara, "level bisa ikut berubah"
+    assert "imbalan = audit_imbalan(body, brief)" in antara, "level bisa ikut berubah"
 
 
 def test_evaluasi_meninggalkan_jejak_di_log():
