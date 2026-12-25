@@ -198,13 +198,84 @@ def test_429_dicoba_ulang_sekali(monkeypatch):
         panggilan.append(1)
         raise gmgn.urllib.error.HTTPError("u", 429, "Too Many", {}, None)
 
-    tidur = []
-    monkeypatch.setattr(gmgn.urllib.request, "urlopen", palsu)
-    monkeypatch.setattr(gmgn.time, "sleep", lambda d: tidur.append(d))
+    jam = _jam_palsu(monkeypatch, palsu)
     d = gmgn.try_json("https://openapi.gmgn.ai/v1/token/info?chain=sol&address=A")
     assert d["__err"] == "HTTP 429"
     assert len(panggilan) == 2, "tepat satu kali coba ulang"
-    assert tidur and 0 < tidur[0] <= 5
+    # Blokirnya 30 detik dan diperpanjang bila dicoba di dalamnya: jeda 2 dan 6 detik yang
+    # lama membuat semua panggilan sesudahnya ikut ditolak (run 51821172230, 51824203113).
+    assert 30 < max(jam["tidur"]) <= 32
+
+
+def _jam_palsu(monkeypatch, urlopen, berkas=None):
+    """Jam yang maju hanya lewat sleep(), supaya urutan tunggunya bisa dihitung persis."""
+    jam = {"t": 1_798_220_990.0, "tidur": []}
+    monkeypatch.setattr(gmgn.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(gmgn, "_boleh_lagi", [0.0])
+    monkeypatch.setattr(gmgn, "_BERKAS_LAJU", str(berkas or "tidak/ada/laju.txt"))
+    monkeypatch.setattr(gmgn.time, "time", lambda: jam["t"])
+    monkeypatch.setattr(gmgn.time, "sleep", lambda d: (
+        jam["tidur"].append(d), jam.__setitem__("t", jam["t"] + d)))
+    return jam
+
+
+class _Balasan:
+    headers = {}
+
+    def read(self):
+        return b'{"ok": 1}'
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_lama_blokir_dibaca_dari_server_dan_url_disegarkan(monkeypatch):
+    lihat = []
+
+    def palsu(req, timeout=0):
+        lihat.append((gmgn.time.time(), req.full_url))
+        if len(lihat) == 1:
+            raise gmgn.urllib.error.HTTPError("u", 429, "x", {"Retry-After": "12"}, None)
+        return _Balasan()
+    _jam_palsu(monkeypatch, palsu)
+    assert gmgn.try_json(gmgn._url(gmgn.BASIS + "/x", {"chain": "sol"})) == {"ok": 1}
+    (t1, u1), (t2, u2) = lihat
+    assert t2 - t1 == pytest.approx(13)
+    # URL lama ditolak: timestamp-nya lewat 5 detik dan client_id-nya kembar.
+    assert f"timestamp={int(t2)}" in u2 and "chain=sol" in u2
+    assert u1.split("client_id=")[1] != u2.split("client_id=")[1]
+
+
+def test_blokir_panjang_tidak_dicoba_sama_sekali(monkeypatch, tmp_path):
+    panggilan = []
+
+    def palsu(req, timeout=0):
+        panggilan.append(1)
+        raise gmgn.urllib.error.HTTPError("u", 429, "x", {"Retry-After": "120"}, None)
+    berkas = tmp_path / "laju.txt"
+    jam = _jam_palsu(monkeypatch, palsu, berkas)
+    for _ in range(3):
+        assert gmgn.try_json("https://openapi.gmgn.ai/v1/x")["__err"] == "HTTP 429"
+    assert len(panggilan) == 1 and max(jam["tidur"]) < 2
+    # Proses lain (ingatannya kosong) tahu dari berkas.
+    monkeypatch.setattr(gmgn, "_boleh_lagi", [0.0])
+    assert gmgn.try_json("https://openapi.gmgn.ai/v1/x")["__err"] == "HTTP 429"
+    assert len(panggilan) == 1
+    berkas.write_text("rusak")
+    assert gmgn._bebas() == 0.0
+    berkas.write_text(str(jam["t"] + 9999))
+    assert gmgn._bebas() == 0.0
+
+
+def test_panggilan_beruntun_diberi_jarak(monkeypatch):
+    """Jatahnya 5 bobot per detik, satu panggilan memakan sampai 4."""
+    tidur = _jam_palsu(monkeypatch, lambda *a, **k: _Balasan())["tidur"]
+    for _ in range(3):
+        gmgn.try_json("https://openapi.gmgn.ai/v1/x")
+    assert tidur[0] == 0 and all(d > 1 for d in tidur[1:]), tidur
 
 
 def test_galat_selain_429_tidak_diulang(monkeypatch):

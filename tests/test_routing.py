@@ -7664,7 +7664,7 @@ def _btc_fixture():
 def test_sentix_desain_baru_cocok_dengan_label_resmi_dan_harga_btc():
     """Desember 2026 sentix mendesain ulang grafiknya: alamat gambar pindah, warna & zona
     berubah, dan sumbu waktu hanya teks bulan. Sumbu nilai dari garis nol + grid 0,2 (dicek
-    silang 0,6 & -0,4); sumbu waktu dari pencocokan garis BTC di grafik dengan harga asli."""
+    silang ke batas zona 0,35); sumbu waktu dari pencocokan garis BTC di grafik dengan harga asli."""
     pytest.importorskip("PIL")
     from datetime import date
     sx = _sx()
@@ -7676,6 +7676,29 @@ def test_sentix_desain_baru_cocok_dengan_label_resmi_dan_harga_btc():
     nilai = [v for _, v in deret]
     assert 100 <= len(nilai) <= 108                       # ~2 tahun mingguan
     assert min(nilai) < -0.25 and max(nilai) > 0.45       # sebaran sesuai grafik
+
+
+def test_sentix_sumbu_yang_memanjang_tetap_terbaca():
+    """20 Des 2026 sentimen jatuh ke -0,40 dan sumbunya memanjang ke -0,6. Kalibrasi lama
+    menuntut garis bawah di -0,4, jadi blok Sentix gagal di semua analisa crypto."""
+    Image = pytest.importorskip("PIL.Image")
+    sx = _sx()
+    im = Image.open(os.path.join(AKAR, "tests", "fixtures", "sentix_20261220.png")).convert("RGB")
+    kal = sx.kalibrasi_2(im.load(), *im.size)
+    assert abs((kal["bawah"] - kal["nol"]) / kal["px_per_satuan"] - 0.6) < 0.01
+    garis = sx._garis(im.load(), kal, sx.WARNA_GARIS_2, 30)
+    akhir = (kal["nol"] - garis[max(garis)]) / kal["px_per_satuan"]
+    assert abs(akhir - (-0.22)) <= 0.01                                # label resminya -0.22
+
+
+def test_sentix_grid_berganti_skala_tetap_ditolak(monkeypatch):
+    """Bila garis bantu kelak berarti 0,25 per langkah, angkanya salah 25% tanpa tanda apa pun."""
+    Image = pytest.importorskip("PIL.Image")
+    sx = _sx()
+    monkeypatch.setattr(sx, "LANGKAH_GRID_2", 0.25)
+    im = Image.open(FIXTURE_SENTIX_2).convert("RGB")
+    with pytest.raises(sx.GagalKalibrasi, match="batas zona merah"):
+        sx.kalibrasi_2(im.load(), *im.size)
 
 
 def test_sentix_desain_baru_menolak_bila_garis_btc_tak_cocok():
@@ -7703,7 +7726,8 @@ def test_sentix_menolak_grafik_yang_tata_letaknya_berubah(tmp_path):
         sx.digitasi(kosong, date(2026, 9, 5))
 
 
-@pytest.mark.parametrize("v,kata", [(0.45, "OPTIMIS EKSTREM"), (0.30, "OPTIMIS EKSTREM"),
+@pytest.mark.parametrize("v,kata", [(0.45, "OPTIMIS EKSTREM"), (0.35, "OPTIMIS EKSTREM"),
+                                    (0.32, "netral condong optimis"),
                                     (0.1, "netral condong optimis"),
                                     (-0.1, "netral condong pesimis"),
                                     (-0.35, "PESIMIS EKSTREM")])

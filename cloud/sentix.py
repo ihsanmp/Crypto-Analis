@@ -13,7 +13,7 @@ Divalidasi terhadap angka resmi di legenda: digitasi titik terakhir 0,315 vs leg
 
 DESAIN BARU (±Des 2026): warna, zona, dan sumbu berubah; label waktu hanya teks bulan
 berjarak tak seragam. Skala nilai dari garis nol + garis bantu tiap 0,2 (dicek silang:
-zona merah mulai di 0,6, garis bawah -0,4). Sumbu WAKTU ditanggali dengan mencocokkan garis
+batas dalam zona merah selalu 0,35; ujung sumbunya ikut data). Sumbu WAKTU ditanggali dengan mencocokkan garis
 harga BTC (abu) di grafik ke harga BTC asli — korelasi 0,994, rentang 3 Des 2024 s/d
 29 Nov 2026. Validasi: titik terakhir -0,152 vs label resmi -0,15 (3 Des 2026).
 
@@ -58,8 +58,8 @@ TOLERANSI_WARNA = 18
 # Survei mingguan: bacaan lebih tua dari ini sudah melewati satu siklus survei.
 UMUR_BASI_HARI = 9
 # Ambang zona ekstrem, dibaca dari arsiran zona pada grafik resminya.
-AMBANG_OPTIMIS = 0.30
-AMBANG_PESIMIS = -0.30
+AMBANG_OPTIMIS = 0.35             # diukur ulang di dua grafik desain baru (3 & 20 Des 2026)
+AMBANG_PESIMIS = -0.35
 
 
 # Desain grafik BARU (±Des 2026): garis biru terang, zona optimis merah muda di atas, garis
@@ -68,8 +68,9 @@ AMBANG_PESIMIS = -0.30
 WARNA_GARIS_2 = (64, 140, 255)
 WARNA_ZONA_MERAH_2 = (249, 217, 211)
 WARNA_GRID_2 = (219, 227, 238)
+ZONA_MERAH_2 = 0.35           # batas dalam zona optimis: tetap, berapa pun panjang sumbunya
 WARNA_BTC_2 = (122, 136, 156)  # garis harga BTC (abu) — dipakai menanggali sumbu waktu
-LANGKAH_GRID_2 = 0.2          # dicek silang: tepi atas zona merah = 0,6; garis bawah = -0,4
+LANGKAH_GRID_2 = 0.2          # dicek silang: batas dalam zona merah = 0,35
 
 
 class GagalKalibrasi(Exception):
@@ -294,12 +295,14 @@ def kalibrasi_2(px, W, H):
             raise GagalKalibrasi("garis bantu tidak berjarak rata dari garis nol")
     ppu = langkah / LANGKAH_GRID_2
     bawah = max(garis)
-    # Dua jangkar independen untuk asumsi "grid tiap 0,2": zona merah mulai di 0,6 dan
-    # garis bawah sumbu di -0,4. Salah satunya meleset = skala/desain berubah -> tolak.
-    if abs((nol - atas) / ppu - 0.6) > 0.02:
-        raise GagalKalibrasi(f"tepi atas zona merah {((nol - atas) / ppu):.3f}, harusnya 0,6")
-    if abs((bawah - nol) / ppu - 0.4) > 0.02:
-        raise GagalKalibrasi(f"garis bawah {(-(bawah - nol) / ppu):.3f}, harusnya -0,4")
+    # Jangkar independen untuk asumsi "grid tiap 0,2": batas dalam zona merah, 0,35. Dulu yang
+    # dipakai ujung sumbu (0,6 dan -0,4), padahal ujungnya ikut data: 20 Des 2026 sentimen jatuh
+    # ke -0,40, sumbunya memanjang ke -0,6, dan grafik yang benar ditolak setiap kali.
+    batas = (nol - baris_merah[-1] - 1) / ppu
+    if abs(batas - ZONA_MERAH_2) > 0.015:
+        raise GagalKalibrasi(f"batas zona merah {batas:.3f}, harusnya {ZONA_MERAH_2}")
+    if atas >= nol or bawah <= nol:
+        raise GagalKalibrasi("garis nol di luar sumbu")
     return {"kiri": kiri, "kanan": kanan, "atas": atas, "bawah": bawah, "nol": nol,
             "px_per_satuan": ppu, "desain": 2}
 
