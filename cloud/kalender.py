@@ -224,7 +224,7 @@ def kalender_rilis(pekan_depan=False, paksa=False):
     if not isinstance(data, list):
         resmi = _pekan_depan_resmi() if pekan_depan else None
         if resmi is not None:
-            hasil.update(rilis=resmi, jumlah=len(resmi), waktu_ambil_utc=datetime.now(
+            hasil.update(resmi, jumlah=len(resmi["rilis"]), waktu_ambil_utc=datetime.now(
                 timezone.utc).strftime("%Y-%m-%d %H:%M"), dari_cache=False, cadangan=True,
                 sumber="jadwal resmi BLS, BEA, The Fed, dan FRED",
                 jenis="Hanya rilis utama AS, tanpa konsensus.")
@@ -263,7 +263,7 @@ def kalender_rilis(pekan_depan=False, paksa=False):
 
 
 def _pekan_depan_resmi(kini=None):
-    """Senin-Minggu pekan depan (WIB) dari sumber resmi; None bila gagal.
+    """{"rilis", "diperiksa", "berikutnya"} pekan depan (WIB) dari sumber resmi; None bila gagal.
 
     ff_calendar_nextweek.json membalas 404 (26 Des 2026, dari runner maupun dari rumah).
     SoSoValue sempat dicoba: tanggalnya meleset sehari pada sebagian acara (NFP 7 Jan 2027,
@@ -273,7 +273,15 @@ def _pekan_depan_resmi(kini=None):
     senin = hari + timedelta(days=7 - hari.weekday())
     try:
         import jadwal
-        return jadwal.rilis_resmi(senin, senin + timedelta(days=6))
+        periksa = []
+        semua = jadwal.rilis_resmi(senin, senin + timedelta(days=60), diperiksa=periksa)
+        batas = (senin + timedelta(days=7)).isoformat()
+
+        def hari_wib(r):
+            return (datetime.fromisoformat(r["waktu"]) + timedelta(hours=7)).date().isoformat()
+        return {"rilis": [r for r in semua if hari_wib(r) < batas], "diperiksa": periksa,
+                "berikutnya": [r for r in semua if hari_wib(r) >= batas
+                               and r["dampak"] == "tinggi"][:4]} if periksa else None
     except Exception as e:
         print(f"[kalender] jadwal resmi gagal: {type(e).__name__}", file=sys.stderr)
         return None
@@ -452,15 +460,18 @@ def main():
                 batas = (" Pekan depan: hanya rilis utama AS dari jadwal resmi; kalender "
                          "lengkapnya belum terbit.")
         if kal.get("cadangan"):
-            print(f"Sumber: {kal['sumber']}. Kalender lengkap pekan depan belum terbit, jadi "
-                  "daftar ini HANYA memuat rilis utama AS; rilis lain dan konsensusnya belum "
-                  "diketahui, bukan tidak ada.")
+            print(f"Sumber: {kal['sumber']}. Yang sudah diperiksa untuk pekan depan: "
+                  f"{', '.join(kal['diperiksa'])}; dari daftar itu, yang tidak muncul di bawah "
+                  "memang TIDAK rilis pekan depan. Yang belum diketahui: rilis negara lain, "
+                  "pidato pejabat, dan konsensus.")
         else:
             print(f"Sumber: {kal['sumber']}. Konsensusnya kompilasi, bukan survei resmi. "
                   f"Diambil {kal.get('waktu_ambil_utc')} UTC.{batas}")
         print(baris_wib(kal) or ("Tidak ada rilis utama AS di jadwal resmi pekan itu."
                                  if kal.get("cadangan") else
                                  "Tidak ada rilis berdampak tinggi, maupun sedang untuk USD."))
+        if kal.get("berikutnya"):
+            print("Rilis utama sesudah pekan itu:\n" + baris_wib({"rilis": kal["berikutnya"]}))
         if not args.tujuh_hari and not kal.get("cadangan") and cakupan(kal):
             print(cakupan(kal))
         return

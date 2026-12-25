@@ -28,7 +28,9 @@ Pemakaian:
 import argparse
 import json
 import os
+import re
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -113,42 +115,86 @@ def _url(basis, param):
     return basis + "?" + urllib.parse.urlencode(p)
 
 
-# Diukur dari runner 26 Des 2026: jatahnya 5 bobot per detik dan satu panggilan market/rank
-# memakan 4, jadi dua panggilan beruntun pasti ditolak; berjarak >= 1 detik selalu diterima.
-# Ditolak = blokir 5 detik yang DIPERPANJANG tiap kali dicoba lagi. Jeda lama (2 detik, hanya
-# sesudah 429) jatuh tepat di dalam masa itu, sehingga semua panggilan berikutnya ikut gagal.
+# Diukur dari runner 26 Des 2026 (run 51824511554): jatahnya 5 bobot per detik dan satu
+# panggilan market/rank memakan 4, jadi dua panggilan beruntun pasti ditolak; berjarak >= 1
+# detik selalu diterima. Ditolak = blokir 30 DETIK, dan tiap percobaan di dalamnya menambah
+# 5 detik. Waktu bebasnya ditulis server di header, jadi dibaca dari sana, bukan ditebak.
 JEDA_MIN = 1.3
-JEDA_429 = 6.0
+JEDA_429 = 31.0         # dipakai bila header-nya tidak ada
+JEDA_MAKS = 40.0        # blokir yang lebih lama tidak ditunggu, dan juga tidak dicoba
 _KUNCI_LAJU = threading.Lock()
 _boleh_lagi = [0.0]
+# Bot menjalankan tiap script sebagai proses sendiri. Tanpa berkas ini, proses kedua memanggil
+# 0,1 detik sesudah proses pertama dan langsung terblokir.
+_BERKAS_LAJU = os.environ.get("GMGN_LAJU") or os.path.join(tempfile.gettempdir(),
+                                                          "gmgn_laju.txt")
 _HEADER_BATAS = {}  # header batas laju dari jawaban terakhir — dibaca --periksa
 
 
+def _bebas():
+    """Waktu (detik epoch) paling cepat untuk memanggil lagi, dari proses ini maupun lainnya."""
+    try:
+        with open(_BERKAS_LAJU, encoding="ascii") as f:
+            lain = float(f.read())
+    except (OSError, ValueError):
+        lain = 0.0
+    # Blokir terlama 5 menit; nilai yang lebih jauh berarti berkasnya rusak.
+    return max(_boleh_lagi[0], lain if lain < time.time() + 330 else 0.0)
+
+
+def _tahan(sampai):
+    _boleh_lagi[0] = sampai
+    try:
+        with open(_BERKAS_LAJU, "w", encoding="ascii") as f:
+            f.write(str(sampai))
+    except OSError:
+        pass
+
+
+def _lama_blokir(header):
+    """Detik sampai blokirnya lepas, dari Retry-After; JEDA_429 bila tidak tertulis."""
+    try:
+        return max(1.0, float((header or {}).get("Retry-After"))) + 1.0
+    except (TypeError, ValueError):
+        return JEDA_429
+
+
+def _segarkan(url):
+    """timestamp & client_id baru: server menolak timestamp > 5 detik dan client_id kembar."""
+    url = re.sub(r"(?<=[?&]timestamp=)\d+", str(int(time.time())), url)
+    return re.sub(r"(?<=[?&]client_id=)[^&]+", str(uuid.uuid4()), url)
+
+
 def try_json(url, kunci_api=None):
-    """Satu permintaan GET. Pada 429 dicoba ULANG TEPAT SEKALI.
+    """Satu permintaan GET. Pada 429 dicoba ULANG TEPAT SEKALI, sesudah blokirnya lepas.
 
     Batas laju GMGN = plan weight / bobot endpoint, dan "plan weight" tidak tertulis di
     halaman akun (dicek 21 Sep 2026). Daripada menebak angkanya, kode bertahan sendiri.
     Percobaannya tepat satu: dokumen GMGN memperingatkan permintaan beruntun selama
-    cooldown justru MEMPERPANJANG blokir 5 detik tiap kali, sampai 5 menit.
+    cooldown justru MEMPERPANJANG blokir 5 detik tiap kali, sampai 5 menit. Itu juga
+    sebabnya panggilan LAIN ikut menunggu, atau menyerah tanpa mencoba bila terlalu lama.
     """
     h = {"X-APIKEY": kunci_api or kunci(), "accept": "application/json",
          "User-Agent": "Mozilla/5.0 (compatible; riset-koin/1.0)"}
     for percobaan in (1, 2):
         with _KUNCI_LAJU:
-            time.sleep(max(0.0, _boleh_lagi[0] - time.time()))
-            _boleh_lagi[0] = time.time() + JEDA_MIN
+            tunggu = max(0.0, _bebas() - time.time())
+            if tunggu > JEDA_MAKS:
+                return {"__err": "HTTP 429"}
+            time.sleep(tunggu)
+            _tahan(time.time() + JEDA_MIN)
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=h),
+            with urllib.request.urlopen(urllib.request.Request(_segarkan(url), headers=h),
                                         timeout=TIMEOUT) as r:
                 _HEADER_BATAS.clear()
                 _HEADER_BATAS.update({k: v for k, v in r.headers.items()
                                       if "ratelimit" in k.lower().replace("-", "")})
                 return json.loads(r.read().decode())
         except urllib.error.HTTPError as e:
-            if e.code == 429 and percobaan == 1:
-                _boleh_lagi[0] = time.time() + JEDA_429
-                continue
+            if e.code == 429:
+                _tahan(time.time() + _lama_blokir(e.headers))
+                if percobaan == 1:
+                    continue
             return {"__err": f"HTTP {e.code}"}
         except Exception as e:
             return {"__err": f"{type(e).__name__}"}

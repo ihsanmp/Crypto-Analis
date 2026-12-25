@@ -71,7 +71,14 @@ def _alihkan_cache_lain():
         os.environ[nama_env] = d
 
 
+def _alihkan_laju_gmgn():
+    """Blokir GMGN yang dicatat satu tes tidak boleh menahan tes lain atau pemakaian nyata."""
+    import tempfile
+    os.environ["GMGN_LAJU"] = os.path.join(tempfile.mkdtemp(prefix="gmgn_"), "laju.txt")
+
+
 def pytest_sessionstart(session):
+    _alihkan_laju_gmgn()
     _alihkan_cache_sec()
     _alihkan_cache_lain()
     _sidik.update(_sidik_data())

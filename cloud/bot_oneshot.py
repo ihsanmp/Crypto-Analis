@@ -6487,6 +6487,8 @@ def jejak_sumber(brief, simbol=None, jenis=None):
                      else "https://www.coingecko.com"))
         terpakai.add("CoinGecko")
     for modul, nama, url in _SUMBER_TAUT:
+        if modul == "kalender.py" and "Sumber: jadwal resmi BLS" in brief:
+            nama, url = "BLS", "https://www.bls.gov/schedule/"      # cadangan pekan depan
         if _bagian_terisi(brief, modul) and modul not in gagal and nama not in terpakai:
             taut.append((nama, url))
             terpakai.add(nama)

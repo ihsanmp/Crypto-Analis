@@ -155,6 +155,9 @@ def test_pekan_depan_memakai_jadwal_resmi_bila_feed_mati(monkeypatch, capsys):
     monkeypatch.setattr(jadwal, "rilis_fred", lambda ada=(), peta=None: (
         [{"acara": "Unemployment Claims", "tanggal": "2027-01-14"}], None))
     r = kalender._pekan_depan_resmi(datetime(2027, 1, 6, tzinfo=timezone.utc))
+    assert r["diperiksa"] == ["CPI", "PPI", "PCE", "FOMC", "Unemployment Claims"]
+    assert [x["nama"] for x in r["berikutnya"]] == ["Keputusan FOMC", "PCE"]
+    r = r["rilis"]
     assert [(x["nama"], x["dampak"]) for x in r] == [
         ("CPI", "tinggi"), ("PPI", "tinggi"), ("Unemployment Claims", "sedang")]
     assert r[0]["waktu"] == "2027-01-13T13:30:00+00:00" and r[0]["konsensus"] is None
@@ -252,6 +255,8 @@ def test_berita_disaring_media_relevansi_umur_dan_kembar():
               berita("Iran blokade Hormuz menurut blog", "BlogAcak"),
               berita("Cek Fakta: Iran blokade Hormuz", "Tempo.co"),
               berita("Israel juara basket", "detiksport"),
+              berita("5 Jenderal Paling Berpengaruh di Perang Iran Israel", "CNBC Indonesia"),
+              berita("Peristiwa Besar 2026: Iran, Israel, Hormuz", "CNBC Indonesia"),
               berita("Iran blokade Hormuz tahun lalu", "Reuters", 24 * 30)]
     assert [b["media"] for b in g.pilih_berita(daftar, JAWAB_IRAN, KINI)] == [
         "Reuters", "Kompas.com"]
@@ -271,6 +276,9 @@ def test_kartu_berita_butuh_dua_berita():
 def test_kata_cari_tidak_memuat_isi_pesan():
     pesan = "nama saya Budi rekening 12345, gimana dampak perang iran?"
     assert g.topik_berita(pesan, "") == ["Iran"]
+    assert g.topik_berita("dampak perang iran israel ke harga emas", "") == ["Iran", "harga emas"]
+    assert g.topik_berita("perang iran israel", "") == ["Iran", "Israel"]
+    assert g.topik_berita("btc dan eth hari ini", "") == ["Bitcoin", "Ethereum"]
     assert g.topik_berita("berita nvda hari ini", "Ekspor ke China, China lagi", "NVDA") == ["NVDA"]
 
 
@@ -359,3 +367,19 @@ def test_kalender_tampil_di_atas_jawabannya(monkeypatch, tmp_path):
     nyata = [x for x in urutan if x[0] == "kalender.png" or "Core PCE" in x[1]]
     assert [x[0] for x in nyata] == ["kalender.png", "teks"]
     assert nyata[0][1].endswith("👇 Penjelasannya di bawah.")
+
+
+def test_kalender_cadangan_menyebut_yang_diperiksa(monkeypatch, capsys):
+    """Run 51824194809: bot menulis CPI/NFP/FOMC "belum ada jadwalnya", padahal sudah dicek."""
+    monkeypatch.setattr(kalender, "ambil", lambda *a, **k: (None, False, None, "HTTP 404"))
+    cpi = {"nama": "CPI", "mata_uang": "USD", "dampak": "tinggi", "konsensus": None,
+           "sebelumnya": None, "aktual": None, "waktu": "2099-01-13T13:30:00+00:00"}
+    monkeypatch.setattr(kalender, "_pekan_depan_resmi", lambda kini=None: {
+        "rilis": [], "diperiksa": ["NFP", "CPI", "FOMC"], "berikutnya": [cpi]})
+    monkeypatch.setattr(sys, "argv", ["kalender.py", "--baris", "--pekan-depan"])
+    kalender.main()
+    keluar = capsys.readouterr().out
+    assert "NFP, CPI, FOMC" in keluar and "memang TIDAK rilis pekan depan" in keluar
+    assert "sesudah pekan itu:\n- Selasa 13 Jan 20:30 WIB · USD · CPI" in keluar
+    kaki = bot.jejak_sumber("### KALENDER RILIS EKONOMI (kalender.py)\n" + keluar)
+    assert "bls.gov/schedule" in kaki and "forexfactory" not in kaki

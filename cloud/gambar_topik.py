@@ -384,7 +384,8 @@ def kartu_kalender(teks, jawaban, ditanya, kini=None, acara=None):
         if angka:
             k.teks(x_isi, yb + 37, "   ".join(angka), 30, warna)
         y += t + 12
-    sumber = ("jadwal resmi BLS, BEA, The Fed" if all(r.get("resmi") for r in isi)
+    sumber = ("jadwal resmi BLS, BEA, The Fed, FRED (rilis utama AS)"
+              if all(r.get("resmi") for r in isi)
               else "Forex Factory" + (", BLS, BEA, The Fed" if any(r.get("resmi") for r in isi)
                                       else ""))
     k.kaki((f"+{lebih} rilis lain. " if lebih else "") + "Sumber: " + sumber)
@@ -585,6 +586,8 @@ def kartu_makro(teks, jawaban, ambil=None):
 
 # Kata pencarian hanya dari daftar ini, bukan kalimat user: isi pesannya tidak ikut terkirim
 # ke layanan luar. (pola di pesan/jawaban, kata cari Indonesia)
+# Topik sesudah PASAR_MULAI adalah pasar, bukan peristiwa.
+PASAR_MULAI = "IHSG"
 TOPIK = tuple((re.compile(p, re.I), q) for p, q in (
     (r"\biran\b|teheran", "Iran"), (r"\bisrael\b|netanyahu|eisenkot", "Israel"),
     (r"hormuz", "Selat Hormuz"), (r"\bgaza\b|\bhamas\b|palestina", "Gaza"),
@@ -627,6 +630,12 @@ _KATA_UMUM = set("yang dari dengan untuk pada akan bisa jadi juga dalam lebih at
                  "tidak kata sebut baru hari tahun ini itu oleh bagi soal hingga karena setelah "
                  "masih makin kembali with from that this have will into over after says "
                  "their about amid more than what when".split())
+# Rangkuman akhir tahun dan daftar tokoh bukan kabar terbaru walau terbit hari ini.
+_BUKAN_KABAR = re.compile(
+    r"hoaks|hoax|cek fakta|^\s*\d+\s+\w+ (?:paling|ter\w+)|paling berpengaruh|peristiwa besar|"
+    r"kaleidoskop|kilas balik|^\s*(?:foto|video|infografis)\b", re.I)
+_KATA_PASAR = set("harga minyak emas pasar saham ekonomi bursa investor rupiah dolar inflasi bunga "
+                  "bitcoin kripto pasokan ekspor impor energi obligasi yield".split())
 UMUR_BERITA_HARI = 4
 PASAR = (("Minyak Brent", "BZ=F"), ("Emas", "GC=F"), ("Dolar (DXY)", "DX-Y.NYB"),
           ("S&P 500", "^GSPC"), ("Bitcoin", "BTC-USD"))
@@ -643,6 +652,12 @@ def soal_berita(teks):
 def topik_berita(teks, jawaban, aset="", maks=2):
     """Kata cari: topik di pertanyaan, lalu asetnya, lalu yang paling dibahas jawaban."""
     pilih = [q for p, q in TOPIK if p.search(teks or "")] or ([aset] if aset else [])
+    nama = [q for _, q in TOPIK]
+    pasar = [q for q in pilih if q in nama and nama.index(q) >= nama.index(PASAR_MULAI)]
+    if pasar and pasar[0] != pilih[0]:
+        # "dampak perang iran israel ke emas": "Iran harga emas" memberi berita yang menjawab,
+        # "Iran Israel" memberi berita politiknya saja (diuji 26 Des 2026).
+        pilih = [pilih[0], pasar[0]]
     if not pilih:
         ramai = sorted(((len(p.findall(jawaban or "")), -i, q)
                         for i, (p, q) in enumerate(TOPIK)), reverse=True)
@@ -693,8 +708,8 @@ def pilih_berita(daftar, jawaban, kini, maks=3):
         sama = len(kata & isi)
         umur = (kini - b["waktu"]).total_seconds() / 86400
         if (MEDIA.match(b["media"]) and sama >= 2 and -0.1 < umur <= UMUR_BERITA_HARI
-                and not re.search(r"hoaks|hoax|cek fakta", b["judul"], re.I)):
-            calon.append((sama - umur * .6, b, kata))
+                and not _BUKAN_KABAR.search(b["judul"])):
+            calon.append((sama + 1.5 * bool(kata & _KATA_PASAR) - umur * .6, b, kata))
     hasil = []
     for _, b, kata in sorted(calon, key=lambda x: -x[0]):
         if all(len(kata & k) / max(1, min(len(kata), len(k))) < .5 for _, k in hasil):

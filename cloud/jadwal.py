@@ -235,18 +235,21 @@ _JAM_ET = {"JOLTS Job Openings": "10:00", "ADP Employment Change": "08:15", "FOM
 _DAMPAK_SEDANG = {"Unemployment Claims", "JOLTS Job Openings", "ADP Employment Change"}
 
 
-def rilis_resmi(awal, akhir, lain=True):
+def rilis_resmi(awal, akhir, lain=True, diperiksa=None):
     """Rilis AS dari sumber RESMI saja (BLS, BEA, The Fed, FRED) dengan awal <= tanggal <= akhir.
 
     Bentuknya sama dengan kalender.kalender_rilis()["rilis"], tanpa konsensus: sumber resmi
     tidak menerbitkan konsensus, dan angka itu tidak boleh dikarang. `lain=False`: hanya NFP,
-    CPI, PPI, PCE, FOMC.
+    CPI, PPI, PCE, FOMC. `diperiksa` (list) diisi nama rilis yang jadwalnya memang terbaca,
+    supaya "tidak ada di daftar" bisa dibedakan dari "tidak sempat dicek".
     """
     acara = list(rilis_bls().get("berikutnya") or [])
-    if lain:
-        acara += rilis_fred(peta=RILIS_FRED_LAIN)[0]
     acara += [{"acara": "FOMC", "tanggal": r["tanggal_keputusan"]}
               for r in fomc().get("berikutnya") or []]
+    if lain:
+        acara += rilis_fred(peta=RILIS_FRED_LAIN)[0]
+    if diperiksa is not None:
+        diperiksa += dict.fromkeys(a["acara"] for a in acara)
     keluar = []
     for a in acara:
         if not awal.isoformat() <= a["tanggal"] <= akhir.isoformat():
