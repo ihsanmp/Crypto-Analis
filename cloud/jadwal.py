@@ -25,6 +25,7 @@ Pemakaian:
 """
 
 import argparse
+import html
 import json
 import os
 import re
@@ -39,6 +40,7 @@ CACHE_UMUR = 12 * 3600
 
 ICS_URL = "https://www.bls.gov/schedule/news_release/bls.ics"
 FOMC_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+FED_URL = "https://www.federalreserve.gov/json/calendar.json"
 BLS_API = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 UA = {"User-Agent": "Crypto-Analis Research bot"}
 TIMEOUT = 45
@@ -74,8 +76,11 @@ def _simpan_cache(c):
         print(f"[jadwal] gagal menyimpan cache: {e}")
 
 
-def _ambil(kunci, url, data=None, headers=None, paksa=False):
-    """Ambil dengan cache 12 jam. Return (teks, dari_cache, error)."""
+def _ambil(kunci, url, data=None, headers=None, paksa=False, urai=None):
+    """Ambil dengan cache 12 jam. Return (teks, dari_cache, error).
+
+    `urai` meringkas isinya SEBELUM disimpan, karena cache ini ikut ter-commit.
+    """
     cache = _muat_cache()
     simpan = cache.get(kunci) or {}
     if not paksa and simpan.get("teks") and time.time() - simpan.get("waktu", 0) < CACHE_UMUR:
@@ -87,6 +92,8 @@ def _ambil(kunci, url, data=None, headers=None, paksa=False):
         with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h),
                                     timeout=TIMEOUT) as r:
             teks = r.read().decode(errors="replace")
+        if urai:
+            teks = urai(teks)
     except Exception as e:
         kode = getattr(e, "code", None)
         pesan = f"{type(e).__name__}" + (f" {kode}" if kode else "")
@@ -235,12 +242,50 @@ _JAM_ET = {"JOLTS Job Openings": "10:00", "ADP Employment Change": "08:15", "FOM
 _DAMPAK_SEDANG = {"Unemployment Claims", "JOLTS Job Openings", "ADP Employment Change"}
 
 
+def _urai_fed(teks):
+    """Risalah FOMC, pidato Ketua The Fed, dan hari libur dari kalender The Fed (JSON).
+
+    Berkas aslinya 570 KB dan mulai dari 2012, jadi hanya yang belum lewat yang disimpan.
+    Pejabat selain Ketua dilewati: Forex Factory pun menandai pidatonya berdampak rendah.
+    """
+    batas = (datetime.now(timezone.utc).date() - timedelta(days=2)).isoformat()
+    keluar = {"acara": [], "libur": []}
+    for e in json.loads(teks.lstrip("\ufeff"))["events"]:
+        judul = html.unescape(e.get("title") or "")
+        libur = re.match(r"Holiday - (.+)", judul)
+        if judul == "FOMC Minutes":
+            nama = "FOMC Meeting Minutes"
+        elif e.get("type") in ("Speeches", "Testimony") and re.search(
+                r"(?<!Vice )\bChair(?:man|woman)?\b", judul):
+            nama = ("Kesaksian" if e["type"] == "Testimony" else "Pidato") + " Ketua The Fed"
+        elif not libur:
+            continue
+        m = re.match(r"(\d{1,2}):(\d\d) ([ap])", e.get("time") or "")
+        for hari in re.findall(r"\d+", e.get("days") or ""):
+            tgl = f"{e.get('month')}-{int(hari):02d}"
+            if tgl < batas:
+                continue
+            if libur:
+                keluar["libur"].append({"tanggal": tgl, "nama": libur.group(1).strip()})
+            elif m:
+                jam = int(m.group(1)) % 12 + 12 * (m.group(3) == "p")
+                keluar["acara"].append({"acara": nama, "tanggal": tgl,
+                                        "jam": f"{jam:02d}:{m.group(2)}"})
+    return json.dumps(keluar)
+
+
+def acara_fed():
+    """{"acara", "libur"} dari kalender resmi The Fed; None bila tidak terbaca."""
+    teks, _, _ = _ambil("fed_kalender", FED_URL, urai=_urai_fed)
+    return json.loads(teks) if teks else None
+
+
 def rilis_resmi(awal, akhir, lain=True, diperiksa=None):
     """Rilis AS dari sumber RESMI saja (BLS, BEA, The Fed, FRED) dengan awal <= tanggal <= akhir.
 
     Bentuknya sama dengan kalender.kalender_rilis()["rilis"], tanpa konsensus: sumber resmi
     tidak menerbitkan konsensus, dan angka itu tidak boleh dikarang. `lain=False`: hanya NFP,
-    CPI, PPI, PCE, FOMC. `diperiksa` (list) diisi nama rilis yang jadwalnya memang terbaca,
+    CPI, PPI, PCE, FOMC, dan acara The Fed. `diperiksa` (list) diisi nama rilis yang jadwalnya memang terbaca,
     supaya "tidak ada di daftar" bisa dibedakan dari "tidak sempat dicek".
     """
     acara = list(rilis_bls().get("berikutnya") or [])
@@ -250,6 +295,12 @@ def rilis_resmi(awal, akhir, lain=True, diperiksa=None):
         acara += rilis_fred(peta=RILIS_FRED_LAIN)[0]
     if diperiksa is not None:
         diperiksa += dict.fromkeys(a["acara"] for a in acara)
+    # Run 51826886060: risalah FOMC 30 Des tidak disebut, padahal berdampak tinggi.
+    fed = acara_fed()
+    if fed:
+        acara += fed["acara"]
+        if diperiksa is not None:
+            diperiksa.append("risalah FOMC")
     keluar = []
     for a in acara:
         if not awal.isoformat() <= a["tanggal"] <= akhir.isoformat():
@@ -257,8 +308,8 @@ def rilis_resmi(awal, akhir, lain=True, diperiksa=None):
         nama = a["acara"]
         keluar.append({
             "nama": "Keputusan FOMC" if nama == "FOMC" else nama,
-            "mata_uang": "USD", "waktu": waktu_utc(a["tanggal"], _JAM_ET.get(nama, "08:30"))
-            .isoformat(), "dampak": "sedang" if nama in _DAMPAK_SEDANG else "tinggi",
+            "mata_uang": "USD", "waktu": waktu_utc(
+                a["tanggal"], a.get("jam") or _JAM_ET.get(nama, "08:30")).isoformat(), "dampak": "sedang" if nama in _DAMPAK_SEDANG else "tinggi",
             "konsensus": None, "sebelumnya": None, "aktual": None, "resmi": True})
     return sorted(keluar, key=lambda x: x["waktu"])
 

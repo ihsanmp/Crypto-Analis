@@ -6492,6 +6492,8 @@ def jejak_sumber(brief, simbol=None, jenis=None):
         if _bagian_terisi(brief, modul) and modul not in gagal and nama not in terpakai:
             taut.append((nama, url))
             terpakai.add(nama)
+    if "Sumber: jadwal resmi BLS" in brief:
+        taut.append(("The Fed", "https://www.federalreserve.gov/newsevents/calendar.htm"))
     # Harga banding.py datang dari bursa mana pun yang menjawab lebih dulu ("ETH (kraken)").
     for bursa in dict.fromkeys(re.findall(r'"sumber":\s*"[^"(]*\((\w+)\)"', brief)):
         nama, url = _BURSA_TAUT.get(bursa.lower(), (None, None))

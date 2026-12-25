@@ -154,12 +154,20 @@ def test_pekan_depan_memakai_jadwal_resmi_bila_feed_mati(monkeypatch, capsys):
         {"tanggal_keputusan": "2027-01-27"}]})
     monkeypatch.setattr(jadwal, "rilis_fred", lambda ada=(), peta=None: (
         [{"acara": "Unemployment Claims", "tanggal": "2027-01-14"}], None))
+    monkeypatch.setattr(jadwal, "acara_fed", lambda: {
+        "acara": [{"acara": "FOMC Meeting Minutes", "tanggal": "2027-01-13", "jam": "14:00"}],
+        "libur": [{"tanggal": "2027-01-18", "nama": "MLK"}, {"tanggal": "2027-01-15",
+                                                              "nama": "Uji"}]})
     r = kalender._pekan_depan_resmi(datetime(2027, 1, 6, tzinfo=timezone.utc))
-    assert r["diperiksa"] == ["CPI", "PPI", "PCE", "FOMC", "Unemployment Claims"]
+    assert r["diperiksa"] == ["CPI", "PPI", "PCE", "FOMC", "Unemployment Claims",
+                              "risalah FOMC"]
+    assert [x["nama"] for x in r["libur"]] == ["Uji"]
     assert [x["nama"] for x in r["berikutnya"]] == ["Keputusan FOMC", "PCE"]
     r = r["rilis"]
     assert [(x["nama"], x["dampak"]) for x in r] == [
-        ("CPI", "tinggi"), ("PPI", "tinggi"), ("Unemployment Claims", "sedang")]
+        ("CPI", "tinggi"), ("FOMC Meeting Minutes", "tinggi"), ("PPI", "tinggi"),
+        ("Unemployment Claims", "sedang")]
+    assert r[1]["waktu"] == "2027-01-13T19:00:00+00:00"
     assert r[0]["waktu"] == "2027-01-13T13:30:00+00:00" and r[0]["konsensus"] is None
     f = jadwal.rilis_resmi(date(2027, 1, 25), date(2027, 1, 31), lain=False)
     assert [(x["nama"], x["waktu"][11:16]) for x in f] == [("Keputusan FOMC", "19:00"),
@@ -375,11 +383,56 @@ def test_kalender_cadangan_menyebut_yang_diperiksa(monkeypatch, capsys):
     cpi = {"nama": "CPI", "mata_uang": "USD", "dampak": "tinggi", "konsensus": None,
            "sebelumnya": None, "aktual": None, "waktu": "2099-01-13T13:30:00+00:00"}
     monkeypatch.setattr(kalender, "_pekan_depan_resmi", lambda kini=None: {
-        "rilis": [], "diperiksa": ["NFP", "CPI", "FOMC"], "berikutnya": [cpi]})
+        "rilis": [], "diperiksa": ["NFP", "CPI", "FOMC"], "berikutnya": [cpi],
+        "libur": [{"tanggal": "2027-01-01", "nama": "New Year's Day"}]})
     monkeypatch.setattr(sys, "argv", ["kalender.py", "--baris", "--pekan-depan"])
     kalender.main()
     keluar = capsys.readouterr().out
+    assert keluar.startswith("Pekan depan: Senin ") and "Libur bank AS: Jumat 1 Jan" in keluar
     assert "NFP, CPI, FOMC" in keluar and "memang TIDAK rilis pekan depan" in keluar
     assert "sesudah pekan itu:\n- Selasa 13 Jan 20:30 WIB · USD · CPI" in keluar
     kaki = bot.jejak_sumber("### KALENDER RILIS EKONOMI (kalender.py)\n" + keluar)
-    assert "bls.gov/schedule" in kaki and "forexfactory" not in kaki
+    assert "bls.gov/schedule" in kaki and "federalreserve.gov/newsevents" in kaki and "forexfactory" not in kaki
+
+
+def test_kalender_fed_diringkas_sebelum_disimpan(monkeypatch, tmp_path):
+    import json
+    acara = [
+        {"title": "FOMC Minutes", "type": "FOMC", "month": "2099-12", "days": "30",
+         "time": "2:00 p.m."},
+        {"title": "FOMC Minutes", "type": "FOMC", "month": "2020-01", "days": "3",
+         "time": "2:00 p.m."},
+        {"title": "Speech - Chair A. Contoh", "type": "Speeches", "month": "2099-12",
+         "days": "1, 2", "time": "12:30 p.m."},
+        {"title": "Speech - Vice Chair B. Contoh", "type": "Speeches", "month": "2099-12",
+         "days": "1", "time": "9:00 a.m."},
+        {"title": "Holiday - New Year&#39;s Day", "type": "Other", "month": "2099-01",
+         "days": "1"},
+        {"title": "H.15 - Selected Interest Rates", "type": "Stat", "month": "2099-12",
+         "days": "1", "time": "4:15 p.m."}, {"title": None}]
+    isi = ("\ufeff" + json.dumps({"events": acara})).encode()
+    monkeypatch.setattr(jadwal, "CACHE_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setattr(jadwal.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(isi))
+    assert jadwal.acara_fed() == {"acara": [
+        {"acara": "FOMC Meeting Minutes", "tanggal": "2099-12-30", "jam": "14:00"},
+        {"acara": "Pidato Ketua The Fed", "tanggal": "2099-12-01", "jam": "12:30"},
+        {"acara": "Pidato Ketua The Fed", "tanggal": "2099-12-02", "jam": "12:30"}],
+        "libur": [{"tanggal": "2099-01-01", "nama": "New Year's Day"}]}
+    assert "H.15" not in (tmp_path / "c.json").read_text(encoding="utf-8")
+    # Halaman berubah bentuk: gagal dengan tenang, bukan menjatuhkan seluruh kalender.
+    monkeypatch.setattr(jadwal, "CACHE_PATH", str(tmp_path / "d.json"))
+    monkeypatch.setattr(jadwal.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"<html>"))
+    assert jadwal.acara_fed() is None
+
+
+def test_pekan_depan_senin_sampai_minggu_menurut_wib():
+    f = kalender.rentang_pekan_depan
+    assert f(datetime(2026, 12, 25, 18, 9, tzinfo=timezone.utc)) == (
+        "Pekan depan: Senin 28 Des 2026 sampai Minggu 3 Jan 2027.")
+    # Minggu 17:30 UTC sudah Senin di WIB, jadi "pekan depan" ikut bergeser.
+    assert "Senin 4 Jan 2027" in f(datetime(2026, 12, 27, 17, 30, tzinfo=timezone.utc))
+
+
+def test_pidato_ketua_the_fed_tidak_kembar_dengan_forex_factory():
+    assert g.kelompok("Fed Chairman Warsh Speaks") == g.kelompok("Pidato Ketua The Fed") == "ketua"
+    assert g.kelompok("FOMC Minutes") == g.kelompok("FOMC Meeting Minutes") == "risalah"

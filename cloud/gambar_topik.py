@@ -139,6 +139,8 @@ def _tgl(d, tahun=False):
 # "FOMC Meeting Minutes" bukan keputusan bunga, "Unemployment Claims" bukan angka pengangguran.
 ACARA = tuple((k, re.compile(p, re.I), a) for k, p, a in (
     ("risalah", r"\bminutes\b|risalah", "catatan rapat bank sentral"),
+    ("ketua", r"fed chair(?:man|woman)?\b.*\b(?:speaks|testif\w+)|"
+              r"(?:pidato|kesaksian) (?:ketua the fed|warsh)", "arah suku bunga"),
     ("klaim", r"(?:unemployment|jobless) claims?|klaim (?:awal )?(?:tunjangan )?pengangguran",
      "klaim pengangguran mingguan"),
     ("adp", r"\badp\b", "tenaga kerja swasta"),
