@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -112,7 +113,14 @@ def _url(basis, param):
     return basis + "?" + urllib.parse.urlencode(p)
 
 
-JEDA_429 = 2.0     # detik; batas GMGN dihitung per DETIK, jadi jeda pendek sudah cukup
+# Diukur dari runner 26 Des 2026: jatahnya 5 bobot per detik dan satu panggilan market/rank
+# memakan 4, jadi dua panggilan beruntun pasti ditolak; berjarak >= 1 detik selalu diterima.
+# Ditolak = blokir 5 detik yang DIPERPANJANG tiap kali dicoba lagi. Jeda lama (2 detik, hanya
+# sesudah 429) jatuh tepat di dalam masa itu, sehingga semua panggilan berikutnya ikut gagal.
+JEDA_MIN = 1.3
+JEDA_429 = 6.0
+_KUNCI_LAJU = threading.Lock()
+_boleh_lagi = [0.0]
 _HEADER_BATAS = {}  # header batas laju dari jawaban terakhir — dibaca --periksa
 
 
@@ -127,6 +135,9 @@ def try_json(url, kunci_api=None):
     h = {"X-APIKEY": kunci_api or kunci(), "accept": "application/json",
          "User-Agent": "Mozilla/5.0 (compatible; riset-koin/1.0)"}
     for percobaan in (1, 2):
+        with _KUNCI_LAJU:
+            time.sleep(max(0.0, _boleh_lagi[0] - time.time()))
+            _boleh_lagi[0] = time.time() + JEDA_MIN
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=h),
                                         timeout=TIMEOUT) as r:
@@ -136,7 +147,7 @@ def try_json(url, kunci_api=None):
                 return json.loads(r.read().decode())
         except urllib.error.HTTPError as e:
             if e.code == 429 and percobaan == 1:
-                time.sleep(JEDA_429)
+                _boleh_lagi[0] = time.time() + JEDA_429
                 continue
             return {"__err": f"HTTP {e.code}"}
         except Exception as e:

@@ -4,7 +4,7 @@ APA YANG GRATIS DAN APA YANG TIDAK. Diuji langsung 23 Sep 2026 tanpa kunci sama 
 pesan penolakannya sudah membedakan keduanya, jadi ini bukan tebakan:
 
     chain 1    Ethereum        -> "Missing/Invalid API Key"          = gratis, perlu kunci
-    chain 4663 Robinhood Chain -> "Missing/Invalid API Key"          = gratis, perlu kunci
+    chain 4663 Robinhood Chain -> gratis saat itu; DITOLAK sejak pemeriksaan 26 Des 2026
     chain 42161 Arbitrum       -> "Missing/Invalid API Key"          = gratis, perlu kunci
     chain 56   BNB Smart Chain -> "Free API access is not supported for this chain"
     chain 8453 Base            -> "Free API access is not supported for this chain"
@@ -25,7 +25,7 @@ halaman demi halaman — jadi dompet kecil yang tidak masuk 100 besar pun masih 
 
 Pemakaian:
     python cloud/etherscan.py --periksa
-    python cloud/etherscan.py robinhood 0x492f71fb6cb10f923b0740436f5cd39c7c9a177a
+    python cloud/etherscan.py ethereum 0x514910771af9ca656af840dff83e8264ecf986ca
 """
 
 import argparse
@@ -43,10 +43,10 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; riset-koin/1.0)", "accept": "appli
 TIMEOUT = 20
 
 # Nama chain kita -> chainid Etherscan V2.
-CHAIN = {"ethereum": 1, "robinhood": 4663, "arbitrum": 42161}
+CHAIN = {"ethereum": 1, "arbitrum": 42161}
 # Ada di V2, tapi paket gratis menolaknya. Disimpan supaya penolakannya bisa DIJELASKAN,
 # bukan muncul sebagai kekosongan tanpa sebab.
-CHAIN_BERBAYAR = {"bsc": 56, "base": 8453}
+CHAIN_BERBAYAR = {"bsc": 56, "base": 8453, "robinhood": 4663}
 # Batas paket gratis: 3 panggilan/detik — angkanya dari mulut mereka sendiri di run
 # 35814979407 ("Max calls per sec rate limit reached (3/sec)"), bukan dari dokumentasi.
 # Tanpa penahan ini, permintaan halaman kedua dan seterusnya hampir pasti ditolak, dan

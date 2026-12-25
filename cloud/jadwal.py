@@ -181,15 +181,21 @@ _HARI = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
 _BULAN = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 
 
-def jam_wib(tanggal, jam_et="08:30"):
-    """"2027-01-13" 08:30 ET -> "Rabu 13 Jan 2027 20:30 WIB". Musim panas AS dihitung sendiri
-    (Minggu ke-2 Maret s/d Minggu ke-1 November) karena runner Windows tidak punya tzdata."""
+def waktu_utc(tanggal, jam_et="08:30"):
+    """"2027-01-13" 08:30 ET -> datetime UTC. Musim panas AS dihitung sendiri (Minggu ke-2 Maret
+    s/d Minggu ke-1 November) karena Windows tidak punya tzdata."""
     t = datetime.strptime(f"{tanggal} {jam_et}", "%Y-%m-%d %H:%M")
 
     def minggu_ke(bulan, ke):
         satu = datetime(t.year, bulan, 1)
         return satu + timedelta(days=(6 - satu.weekday()) % 7 + 7 * (ke - 1), hours=2)
-    w = t + timedelta(hours=11 if minggu_ke(3, 2) <= t < minggu_ke(11, 1) else 12)
+    panas = minggu_ke(3, 2) <= t < minggu_ke(11, 1)
+    return (t + timedelta(hours=4 if panas else 5)).replace(tzinfo=timezone.utc)
+
+
+def jam_wib(tanggal, jam_et="08:30"):
+    """"2027-01-13" 08:30 ET -> "Rabu 13 Jan 2027 20:30 WIB"."""
+    w = waktu_utc(tanggal, jam_et) + timedelta(hours=7)
     return f"{_HARI[w.weekday()]} {w.day} {_BULAN[w.month - 1]} {w.year} {w:%H:%M} WIB"
 
 
@@ -222,7 +228,39 @@ RILIS_FRED = {"NFP (Employment Situation)": 50, "CPI": 10, "PPI": 46,
               "PCE (Personal Income and Outlays)": 54}
 
 
-def rilis_fred(sudah_ada=()):
+# Dipakai hanya saat kalender pekan depan Forex Factory belum terbit (404 pada 26 Des 2026).
+RILIS_FRED_LAIN = {"Unemployment Claims": 180, "JOLTS Job Openings": 192, "GDP": 53,
+                   "Retail Sales": 9, "ADP Employment Change": 194}
+_JAM_ET = {"JOLTS Job Openings": "10:00", "ADP Employment Change": "08:15", "FOMC": "14:00"}
+_DAMPAK_SEDANG = {"Unemployment Claims", "JOLTS Job Openings", "ADP Employment Change"}
+
+
+def rilis_resmi(awal, akhir, lain=True):
+    """Rilis AS dari sumber RESMI saja (BLS, BEA, The Fed, FRED) dengan awal <= tanggal <= akhir.
+
+    Bentuknya sama dengan kalender.kalender_rilis()["rilis"], tanpa konsensus: sumber resmi
+    tidak menerbitkan konsensus, dan angka itu tidak boleh dikarang. `lain=False`: hanya NFP,
+    CPI, PPI, PCE, FOMC.
+    """
+    acara = list(rilis_bls().get("berikutnya") or [])
+    if lain:
+        acara += rilis_fred(peta=RILIS_FRED_LAIN)[0]
+    acara += [{"acara": "FOMC", "tanggal": r["tanggal_keputusan"]}
+              for r in fomc().get("berikutnya") or []]
+    keluar = []
+    for a in acara:
+        if not awal.isoformat() <= a["tanggal"] <= akhir.isoformat():
+            continue
+        nama = a["acara"]
+        keluar.append({
+            "nama": "Keputusan FOMC" if nama == "FOMC" else nama,
+            "mata_uang": "USD", "waktu": waktu_utc(a["tanggal"], _JAM_ET.get(nama, "08:30"))
+            .isoformat(), "dampak": "sedang" if nama in _DAMPAK_SEDANG else "tinggi",
+            "konsensus": None, "sebelumnya": None, "aktual": None, "resmi": True})
+    return sorted(keluar, key=lambda x: x["waktu"])
+
+
+def rilis_fred(sudah_ada=(), peta=None):
     """Tanggal rilis dari FRED untuk acara yang belum ada di kalender BLS. (daftar, galat).
 
     Kalender ICS BLS hanya memuat tahun berjalan: 22 Des 2026 isinya habis di 30 Desember,
@@ -234,7 +272,7 @@ def rilis_fred(sudah_ada=()):
         return [], "FRED_API_KEY kosong"
     hari_ini = datetime.now(timezone.utc).date()
     keluar, galat = [], None
-    for acara, rid in RILIS_FRED.items():
+    for acara, rid in (peta or RILIS_FRED).items():
         if acara in sudah_ada:
             continue
         url = "https://api.stlouisfed.org/fred/release/dates?" + urllib.parse.urlencode({
@@ -326,19 +364,50 @@ def nilai_terbaru(paksa=False):
     teks, dari_cache, err = _ambil("bls_nilai", BLS_API, data=badan,
                                    headers={"Content-Type": "application/json"}, paksa=paksa)
     if err and not teks:
-        return {"tidak_tersedia": err}
+        return _nilai_dari_fred(f"BLS: {err}")
     try:
         data = json.loads(teks)
     except ValueError:
-        return {"tidak_tersedia": "balasan BLS bukan JSON"}
+        return _nilai_dari_fred("BLS: balasan bukan JSON")
     if data.get("status") != "REQUEST_SUCCEEDED":
-        return {"tidak_tersedia": f"BLS: {data.get('status')}",
-                "pesan": (data.get("message") or [None])[0]}
+        # Penolakan BLS datang sebagai HTTP 200, jadi _ambil() telanjur menyimpannya: 12 jam
+        # berikutnya semua analisa memakai penolakan yang sama. Dibuang, lalu FRED dipakai
+        # (seri dan angkanya sama; jatah BLS tanpa kunci dihitung per IP yang dipakai bersama).
+        cache = _muat_cache()
+        if cache.pop("bls_nilai", None) is not None:
+            _simpan_cache(cache)
+        return _nilai_dari_fred(f"BLS: {data.get('status')}")
 
     per_id = {s.get("seriesID"): (s.get("data") or [])
               for s in (data.get("Results") or {}).get("series", [])}
-    hasil = {"dari_cache": dari_cache,
-             "sumber": "api.bls.gov v1 (tanpa kunci, 25 permintaan/hari)"}
+    return _susun_nilai(per_id, {
+        "dari_cache": dari_cache,
+        "sumber": "api.bls.gov v1 (tanpa kunci, 25 permintaan/hari)"})
+
+
+_FRED_BLS = {"CES0000000001": "PAYEMS", "WPSFD4": "PPIFIS"}   # seri BLS yang sama di FRED
+_BULAN_EN = ("January", "February", "March", "April", "May", "June", "July", "August",
+             "September", "October", "November", "December")
+
+
+def _nilai_dari_fred(sebab):
+    import fred
+    mulai = (datetime.now(timezone.utc) - timedelta(days=200)).date().isoformat()
+    per_id, galat = {}, []
+    for sid, kode in _FRED_BLS.items():
+        data, err = fred.seri(kode, mulai)
+        if not data:
+            galat.append(f"{kode} {err}")
+            continue
+        per_id[sid] = [{"value": v, "periodName": _BULAN_EN[int(t[5:7]) - 1], "year": t[:4]}
+                       for t, v in reversed(data)]
+    if not per_id:
+        return {"tidak_tersedia": f"{sebab}; cadangan FRED: " + "; ".join(galat)}
+    return _susun_nilai(per_id, {"dari_cache": False,
+                                 "sumber": f"FRED (cadangan, {sebab}); seri dan angka BLS"})
+
+
+def _susun_nilai(per_id, hasil):
     for nama, (sid, arti) in SERI_BLS.items():
         titik = per_id.get(sid) or []
         if len(titik) < 2:

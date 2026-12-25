@@ -520,6 +520,7 @@ def test_permintaan_gagal_bukan_daftar_kosong(monkeypatch):
 
 class _ExplorerPalsu:
     CHAIN = {"ethereum": 1, "robinhood": 4663, "arbitrum": 42161}
+    CHAIN_BERBAYAR = {"bsc": 56}
     TANDA_POTONG = "dipotong di batas"
     dipakai = []
     punya_kunci = True
@@ -570,8 +571,9 @@ def test_explorer_menjangkau_alamat_di_luar_100_trader(monkeypatch, explorer):
 def test_explorer_tidak_dipakai_untuk_chain_yang_tidak_dilayani(monkeypatch, explorer):
     explorer.isi = {"0xdaddc6d4839197e684874b08f6fccc4670b309d9"}
     _gmgn_tiruan(monkeypatch, {"bsc": [("0x1", "Levera")]}, {})
-    _hasil, _catatan = cw.cari_di_token("0xda...09d9", "LEVERA bsc")
+    _hasil, catatan = cw.cari_di_token("0xda...09d9", "LEVERA bsc")
     assert explorer.dipakai == [], "bsc hanya untuk paket berbayar"
+    assert "Explorer bsc hanya untuk paket berbayar" in catatan
 
 
 def test_kunci_explorer_hilang_dikatakan_bukan_didiamkan(monkeypatch, explorer):

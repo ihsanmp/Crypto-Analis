@@ -3,8 +3,9 @@
 YANG MENENTUKAN BENTUK MODUL INI (diuji langsung 23 Sep 2026, tanpa kunci sama sekali,
 karena pesan penolakannya sudah membedakan keduanya):
 
-    chain 1 / 4663 / 42161  -> "Missing/Invalid API Key"                  = gratis
-    chain 56 / 8453         -> "Free API access is not supported ..."     = berbayar
+    chain 1 / 42161         -> "Missing/Invalid API Key"                  = gratis
+    chain 56 / 8453 / 4663  -> "Free API access is not supported ..."     = berbayar
+    (4663 Robinhood masih gratis 23 Sep 2026; ditolak sejak pemeriksaan 26 Des 2026)
 
 Jadi bscscan dan basescan tidak bisa dipakai tanpa langganan. Yang penting bukan
 faktanya, melainkan bahwa fakta itu DIKATAKAN: chain berbayar yang dibiarkan diam-diam
@@ -38,14 +39,14 @@ def test_tanpa_kunci_dikatakan_belum_diperiksa():
     assert es.NAMA_ENV in catatan and "belum diperiksa" in catatan
 
 
-@pytest.mark.parametrize("chain", ["bsc", "base"])
+@pytest.mark.parametrize("chain", ["bsc", "base", "robinhood"])
 def test_chain_berbayar_disebut_sebabnya(chain):
     """Paket gratis menolak chain ini. Kalau tidak dikatakan, penolakannya akan terbaca
     sebagai "tidak ada pemegangnya"."""
     alasan = es.alasan_chain(chain)
     assert "berbayar" in alasan and "GoPlus" in alasan
     assert es.alasan_chain("ethereum") is None
-    assert es.alasan_chain("robinhood") is None
+    assert es.alasan_chain("arbitrum") is None
 
 
 def test_chain_berbayar_tidak_ditanyakan_meski_kunci_ada(monkeypatch):
@@ -89,10 +90,10 @@ def test_alamat_dikumpulkan_dari_pengirim_dan_penerima(monkeypatch):
     a2 = "0x" + "B" * 40
     monkeypatch.setattr(es, "try_json", lambda url: {
         "status": "1", "result": [_transfer(a1, a2), _transfer(a2, a1)]})
-    alamat, catatan = es.alamat_token("robinhood", "0x1", maks_halaman=1)
+    alamat, catatan = es.alamat_token("arbitrum", "0x1", maks_halaman=1)
     # Huruf besar/kecil disamakan, kalau tidak satu dompet terhitung dua.
     assert alamat == {a1, a2.lower()}
-    assert "2 alamat" in catatan and "robinhood" in catatan
+    assert "2 alamat" in catatan and "arbitrum" in catatan
 
 
 def test_berhenti_di_halaman_pendek(monkeypatch):
@@ -143,7 +144,7 @@ def test_alamat_tidak_pernah_dicetak_ke_keluaran(monkeypatch, capsys):
     alamat = "0x" + "d" * 40
     monkeypatch.setattr(es, "try_json",
                         lambda url: {"status": "1", "result": [_transfer(alamat, alamat)]})
-    monkeypatch.setattr(sys, "argv", ["etherscan.py", "robinhood", "0x1"])
+    monkeypatch.setattr(sys, "argv", ["etherscan.py", "arbitrum", "0x1"])
     es.main()
     keluar = capsys.readouterr().out
     assert alamat not in keluar and '"jumlah_alamat": 1' in keluar

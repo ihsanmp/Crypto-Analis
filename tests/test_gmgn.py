@@ -200,11 +200,30 @@ def test_429_dicoba_ulang_sekali(monkeypatch):
 
     tidur = []
     monkeypatch.setattr(gmgn.urllib.request, "urlopen", palsu)
+    monkeypatch.setattr(gmgn, "_boleh_lagi", [0.0])
     monkeypatch.setattr(gmgn.time, "sleep", lambda d: tidur.append(d))
     d = gmgn.try_json("https://openapi.gmgn.ai/v1/token/info?chain=sol&address=A")
     assert d["__err"] == "HTTP 429"
     assert len(panggilan) == 2, "tepat satu kali coba ulang"
-    assert tidur and 0 < tidur[0] <= 5
+    # Blokirnya 5 detik dan diperpanjang bila dicoba di dalamnya: jeda 2 detik yang lama
+    # membuat semua panggilan sesudahnya ikut ditolak (run 51821172230).
+    assert 5 < max(tidur) <= 7
+
+
+def test_panggilan_beruntun_diberi_jarak(monkeypatch):
+    """Jatahnya 5 bobot per detik, satu panggilan memakan sampai 4."""
+    class Balasan:
+        headers = {}
+        def read(self): return b"{}"
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    tidur = []
+    monkeypatch.setattr(gmgn, "_boleh_lagi", [0.0])
+    monkeypatch.setattr(gmgn.urllib.request, "urlopen", lambda *a, **k: Balasan())
+    monkeypatch.setattr(gmgn.time, "sleep", lambda d: tidur.append(d))
+    for _ in range(3):
+        gmgn.try_json("https://openapi.gmgn.ai/v1/x")
+    assert tidur[0] == 0 and all(d > 1 for d in tidur[1:]), tidur
 
 
 def test_galat_selain_429_tidak_diulang(monkeypatch):

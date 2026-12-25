@@ -301,8 +301,11 @@ def _dari_explorer(f, chain, kontrak, nama, terlihat):
         import etherscan
     except Exception:
         return [], None, None
-    if (chain or "").lower() not in etherscan.CHAIN:
-        return [], None, None
+    c = (chain or "").lower()
+    if c not in etherscan.CHAIN:
+        # Tertutup bagi paket gratis: disebut, supaya "tidak ketemu" tidak terbaca "tidak ada".
+        return [], (f"Explorer {c} hanya untuk paket berbayar, jadi di {c} yang disisir hanya "
+                    "100 trader teratas." if c in etherscan.CHAIN_BERBAYAR else None), None
     if not etherscan.kunci():
         return [], etherscan.catatan_kunci(), None
     alamat, catatan = etherscan.alamat_token(chain, kontrak, HALAMAN_EXPLORER)
