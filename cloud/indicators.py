@@ -7,7 +7,7 @@ Kenapa ada file ini:
 
 Sumber OHLC dicoba berurutan sampai ada yang berhasil (lingkungan berbeda memblokir
 bursa yang berbeda: ISP Indonesia memblokir sebagian besar bursa; datacenter AS diblokir
-oleh Binance/Bybit/OKX). Sumber yang terpakai selalu dilaporkan di output.
+oleh api.binance.com/Bybit). Sumber yang terpakai selalu dilaporkan di output.
 
 Candle Weekly dibangun dengan mengagregasi candle harian (open pertama, high maks,
 low min, close terakhir) -> hasilnya persis sama dengan weekly asli.
@@ -34,7 +34,9 @@ import cgkunci  # noqa: E402  kunci Demo CoinGecko, dikirim lewat header
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; riset-koin/1.0)"}
 TIMEOUT = 8          # pendek: sumber yang diblokir harus cepat menyerah
-_DEAD = set()        # sumber yang sudah terbukti gagal -> jangan dicoba lagi run ini
+# Yang terbukti gagal -> jangan dicoba lagi run ini: "nama" = bursanya sendiri tidak terjangkau,
+# (nama, ticker, interval) = hanya pasangan itu yang tidak ada di sana.
+_DEAD = set()
 _TICKER_MEMO = {}    # hasil resolve_ticker per run: dipanggil di routing DAN di brief
 
 
@@ -119,9 +121,13 @@ def resolve_ticker(masukan):
 #   [ts_ms, open, high, low, close, volume]
 
 def src_binance(ticker, interval):
+    """Host resmi khusus data pasar. api.binance.com menjawab 451 di runner GitHub (AS).
+
+    Koin yang sudah DIHAPUS dari Binance tetap dijawab 200 dengan candle lamanya (26 Des 2026:
+    XMR berumur 1.040 hari, MATIC 837, MKR 467) -> disaring _ambil_bursa()."""
     imap = {"1d": "1d", "4h": "4h", "1h": "1h"}
-    url = ("https://api.binance.com/api/v3/klines?symbol="
-           f"{ticker}USDT&interval={imap[interval]}&limit=1000")
+    url = ("https://data-api.binance.vision/api/v3/klines?symbol="
+           f"{urllib.parse.quote(ticker)}USDT&interval={imap[interval]}&limit=1000")
     rows = http_json(url)
     return [[int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5])]
             for r in rows]
@@ -196,29 +202,57 @@ def src_coingecko_chart(cg_id, interval):
 
 
 EXCHANGES = [
-    ("binance", src_binance),
     ("kraken", src_kraken),
+    ("binance", src_binance),
     ("coinbase", src_coinbase),
     ("okx", src_okx),
 ]
 
 
+CUKUP = 300            # candle; di bawah ini bursa lain dicoba, yang terpanjang dipakai
+UMUR_MAKS = {"1d": 3, "4h": 2, "1h": 1}      # hari sejak candle terakhir DIBUKA
+
+
+def _bursa_mati(e):
+    """True bila bursanya yang tidak terjangkau, bukan sekadar pasangan koin yang tidak ada."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code in (401, 403, 418, 429, 451) or e.code >= 500
+    return isinstance(e, OSError)            # URLError, timeout, sertifikat
+
+
+def _ambil_bursa(name, fn, ticker, interval):
+    """(candles, None) atau (None, alasan). Data yang berhenti di masa lalu dianggap GAGAL."""
+    if name in _DEAD or (name, ticker, interval) in _DEAD:
+        return None, "dilewati (sudah gagal)"
+    try:
+        rows = fn(ticker, interval) or []
+    except Exception as e:
+        _DEAD.add(name if _bursa_mati(e) else (name, ticker, interval))
+        return None, type(e).__name__
+    if len(rows) < 30:
+        return None, f"data terlalu sedikit ({len(rows)})"
+    umur = (time.time() * 1000 - rows[-1][0]) / 86400000
+    if umur > UMUR_MAKS[interval]:
+        _DEAD.add((name, ticker, interval))
+        return None, f"data basi (candle terakhir {umur:.0f} hari lalu)"
+    return rows, None
+
+
 def fetch_base(ticker, cg_id, interval):
-    """Ambil candle dari sumber pertama yang berhasil.
+    """Ambil candle dari sumber pertama yang riwayatnya CUKUP; kalau semuanya pendek, yang
+    terpanjang (HYPE 26 Des 2026: Binance 93 hari, Kraken 332).
     Return: (candles, nama_sumber, kualitas, pesan_error)"""
-    errors = []
+    errors, terbaik = [], None
     for name, fn in EXCHANGES:
-        if name in _DEAD:               # sudah gagal di timeframe sebelumnya
-            errors.append(f"{name}: dilewati (sudah gagal)")
-            continue
-        try:
-            rows = fn(ticker, interval)
-            if rows and len(rows) >= 30:
-                return rows, name, "native", None
-            errors.append(f"{name}: data terlalu sedikit ({len(rows)})")
-        except Exception as e:
-            _DEAD.add(name)
-            errors.append(f"{name}: {type(e).__name__}")
+        rows, alasan = _ambil_bursa(name, fn, ticker, interval)
+        if alasan:
+            errors.append(f"{name}: {alasan}")
+        elif terbaik is None or len(rows) > len(terbaik[0]):
+            terbaik = (rows, name, "native", None)
+            if len(rows) >= CUKUP:
+                break
+    if terbaik:
+        return terbaik
     if cg_id:
         for fn, qual in ((src_coingecko_ohlc, "native"), (src_coingecko_chart, "approx_close_only")):
             try:
@@ -241,8 +275,8 @@ def mingguan_cadangan(ticker, cg_id, sumber_dipakai, n_sekarang):
     panjang. Coba sumber lain; ambil yang memberi minggu TERBANYAK (>= MIN_MINGGUAN).
     Return (weekly, sumber, kualitas) atau None."""
     terbaik = None
-    calon = [(n, lambda f=f: f(ticker, "1d"), "native") for n, f in EXCHANGES
-             if n != sumber_dipakai and n not in _DEAD]
+    calon = [(n, lambda n=n, f=f: _ambil_bursa(n, f, ticker, "1d")[0], "native")
+             for n, f in EXCHANGES if n != sumber_dipakai]
     if cg_id:
         calon.append(("coingecko", lambda: src_coingecko_chart(cg_id, "1d"),
                       "approx_close_only"))

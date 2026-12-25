@@ -9,7 +9,7 @@ memboroskan token tanpa bisa dipakai. Yang membacanya hanya mode SCAN.
 0. **Script indikator (SUMBER UTAMA TEKNIKAL — WAJIB dipakai lebih dulu).**
    Jalankan lewat Bash: `python cloud/indicators.py <TICKER>` (contoh: `python cloud/indicators.py TRX`).
    Cukup ticker-nya saja — script meresolusi sendiri id yang diperlukan untuk sumber cadangan.
-   Script ini menarik OHLC (mencoba Binance → Kraken → Coinbase → OKX → CoinGecko) dan
+   Script ini menarik OHLC (mencoba Kraken → Binance → Coinbase → OKX → CoinGecko) dan
    menghitung EMA 13/21/33/50/100/200, RSI14, Stoch(5,3,3), Bollinger+MidBand(EMA20),
    ATR14, SuperTrend, Pivot standar, swing+Fibonacci, struktur pasar, volume
    untuk timeframe **weekly / daily / H4** — candle mingguan dibangun eksak dari candle harian.

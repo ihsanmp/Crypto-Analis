@@ -91,9 +91,11 @@ def test_simbol_yang_sudah_terencode_tidak_diencode_ulang(monkeypatch):
 def test_mingguan_pakai_sumber_lain_bila_riwayat_harian_pendek(monkeypatch):
     """HYPE di Kraken ~260 hari -> 37 minggu; sumber lain dengan riwayat lebih panjang dipakai."""
     import indicators as ind
+    import time
     hari = 86400000
-    pendek = [[i * hari, 1, 1, 1, 1, 0] for i in range(260)]
-    panjang = [[i * hari, 1, 2, 0.5, 1, 0] for i in range(400)]
+    kini = int(time.time() * 1000)
+    pendek = [[kini - (259 - i) * hari, 1, 1, 1, 1, 0] for i in range(260)]
+    panjang = [[kini - (399 - i) * hari, 1, 2, 0.5, 1, 0] for i in range(400)]
     monkeypatch.setattr(ind, "_DEAD", set())
     monkeypatch.setattr(ind, "EXCHANGES", [("kraken", lambda t, i: pendek),
                                            ("okx", lambda t, i: panjang)])
