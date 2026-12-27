@@ -279,7 +279,10 @@ def _pekan_depan_resmi(kini=None):
 
         def hari_wib(r):
             return (datetime.fromisoformat(r["waktu"]) + timedelta(hours=7)).date().isoformat()
+        libur = [x for x in (jadwal.acara_fed() or {}).get("libur", [])
+                 if senin.isoformat() <= x["tanggal"] < batas]
         return {"rilis": [r for r in semua if hari_wib(r) < batas], "diperiksa": periksa,
+                "libur": libur,
                 "berikutnya": [r for r in semua if hari_wib(r) >= batas
                                and r["dampak"] == "tinggi"][:4]} if periksa else None
     except Exception as e:
@@ -317,6 +320,14 @@ def _dalam_hari(rilis, hari):
 _HARI = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
 _BULAN = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 _URUT_DAMPAK = {"tinggi": 0, "sedang": 1}
+
+
+def rentang_pekan_depan(kini=None):
+    hari = ((kini or datetime.now(timezone.utc)) + timedelta(hours=7)).date()
+    a = hari + timedelta(days=7 - hari.weekday())
+    b = a + timedelta(days=6)
+    return (f"Pekan depan: Senin {a.day} {_BULAN[a.month - 1]} {a.year} sampai "
+            f"Minggu {b.day} {_BULAN[b.month - 1]} {b.year}.")
 
 
 def baris_wib(kal, sekarang=None):
@@ -459,11 +470,18 @@ def main():
             elif depan.get("cadangan"):
                 batas = (" Pekan depan: hanya rilis utama AS dari jadwal resmi; kalender "
                          "lengkapnya belum terbit.")
+        if args.pekan_depan:
+            # Run 51826886060: tanpa ini bot menulis "29 Des-4 Jan" untuk pekan 28 Des-3 Jan.
+            print(rentang_pekan_depan())
         if kal.get("cadangan"):
             print(f"Sumber: {kal['sumber']}. Yang sudah diperiksa untuk pekan depan: "
                   f"{', '.join(kal['diperiksa'])}; dari daftar itu, yang tidak muncul di bawah "
-                  "memang TIDAK rilis pekan depan. Yang belum diketahui: rilis negara lain, "
-                  "pidato pejabat, dan konsensus.")
+                  "memang TIDAK rilis pekan depan. Yang belum diketahui: konsensus, rilis "
+                  "negara lain, dan rilis swasta AS seperti ISM serta keyakinan konsumen.")
+            for x in kal.get("libur") or []:
+                t = datetime.strptime(x["tanggal"], "%Y-%m-%d")
+                print(f"Libur bank AS: {_HARI[t.weekday()]} {t.day} {_BULAN[t.month - 1]} "
+                      f"({x['nama']}).")
         else:
             print(f"Sumber: {kal['sumber']}. Konsensusnya kompilasi, bukan survei resmi. "
                   f"Diambil {kal.get('waktu_ambil_utc')} UTC.{batas}")
